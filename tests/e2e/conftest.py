@@ -21,6 +21,13 @@ except ImportError:
 
 FRONTEND = pathlib.Path(__file__).resolve().parents[2] / "frontend"
 VISTE = ["Organizzazione", "Compilazione", "Dashboard", "Confronto", "Report", "Salva / carica"]
+# chiavi stabili usate dai test -> etichette mostrate nell'interfaccia
+ETICHETTE = {"Organizzazione": "Dati dell'organizzazione", "Compilazione": "Compila gli indicatori", "Dashboard": "Il tuo punteggio",
+             "Confronto": "Confronto tra anni", "Report": "Rapporto stampabile", "Salva / carica": "Salva e riprendi"}
+
+
+def tab(nome):
+    return f'button.nav-link:has-text("{ETICHETTE[nome]}")'
 
 
 @pytest.fixture(scope="session")
@@ -66,5 +73,5 @@ def pagina(contesto, url):
 
 
 def vai(pagina, nome):
-    pagina.click(f"button.nav-link:has-text('{nome}')")
+    pagina.click(tab(nome))
     pagina.wait_for_selector("h1")

@@ -13,6 +13,7 @@ AREE = [
         "peso": 15,
         "colore": "#1a5f7a",
         "icona": "🧭",
+        "iconaSvg": "it-flag",
         "descrizione": "Misura la coerenza dei valori, della visione e degli obiettivi di inclusione dell'organizzazione con le politiche dichiarate e i comportamenti concreti.",
         "kpi": [
             {
@@ -65,6 +66,7 @@ AREE = [
         "peso": 15,
         "colore": "#2d8a6e",
         "icona": "🏛️",
+        "iconaSvg": "it-pa",
         "descrizione": "Verifica la presenza di presidi organizzativi formali, responsabilità assegnate e risorse allocate per la gestione delle tematiche di genere.",
         "kpi": [
             {
@@ -106,6 +108,7 @@ AREE = [
         "peso": 10,
         "colore": "#5b7fa6",
         "icona": "👥",
+        "iconaSvg": "it-user",
         "descrizione": "Valuta la neutralità rispetto al genere dei principali processi di gestione del personale lungo tutto il ciclo di vita lavorativo.",
         "kpi": [
             {
@@ -152,6 +155,7 @@ AREE = [
         "peso": 20,
         "colore": "#7b5ea7",
         "icona": "📈",
+        "iconaSvg": "it-chart-line",
         "descrizione": "Misura l'effettivo accesso neutrale rispetto al genere ai percorsi di carriera e di crescita professionale.",
         "kpi": [
             # NB: oc1/oc2 e oc3/oc4 sono coppie MUTUAMENTE ESCLUSIVE: stessa metrica,
@@ -223,6 +227,7 @@ AREE = [
         "peso": 20,
         "colore": "#c4622d",
         "icona": "⚖️",
+        "iconaSvg": "it-check-circle",
         "descrizione": "Misura il differenziale retributivo tra generi in logica di total reward.",
         "kpi": [
             {
@@ -254,6 +259,7 @@ AREE = [
         "peso": 20,
         "colore": "#b8873f",
         "icona": "🌱",
+        "iconaSvg": "it-star-full",
         "descrizione": "Valuta la presenza di politiche a sostegno della genitorialità in tutte le sue forme.",
         "kpi": [
             {

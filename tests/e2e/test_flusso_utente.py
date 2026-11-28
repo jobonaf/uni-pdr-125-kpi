@@ -1,7 +1,7 @@
 # tests/e2e/test_flusso_utente.py — interazione completa, persistenza, import/export (issue #25, #27).
 import json
 
-from .conftest import vai
+from .conftest import tab, vai
 
 
 def test_flusso_completo(pagina):
@@ -10,7 +10,7 @@ def test_flusso_completo(pagina):
     vai(p, "Compilazione")
     p.select_option("#v-c1", "Parziale"); p.select_option("#v-r1", "No")
     vai(p, "Dashboard")
-    assert "Score globale: 7.5%" in p.inner_text(".alert")
+    assert "Punteggio complessivo: 7.5%" in p.inner_text(".alert")
     vai(p, "Confronto"); p.click("text=Salva l'anno 2025")
     assert "salvato nello storico" in p.inner_text(".alert")
     vai(p, "Organizzazione"); p.fill("#anno", "2026")
@@ -18,7 +18,7 @@ def test_flusso_completo(pagina):
     p.select_option("#v-c1", "Sì"); p.select_option("#v-r1", "Parziale")
     p.fill("textarea[aria-label^='Note: ']", "Verbale CdA")
     vai(p, "Confronto")
-    assert "(+17.5 pp)" in p.inner_text("p.fw-bold")
+    assert "(+17.5 punti)" in p.inner_text("p.fw-bold")
     assert p.locator("[aria-label=migliorato]").count() == 2
     vai(p, "Report")
     testo = p.inner_text("main")
@@ -64,7 +64,7 @@ def test_export_import(pagina, contesto, url, tmp_path):
     p.fill("#nome", "ARPA"); p.click("text=Fascia 1"); vai(p, "Compilazione"); p.select_option("#v-c1", "Sì")
     vai(p, "Salva / carica")
     with p.expect_download() as d:
-        p.click("text=Scarica JSON")
+        p.click("text=Scarica il file dei dati")
     dati = json.load(open(d.value.path(), encoding="utf-8"))
     assert dati["version"] == "2.0" and dati["kpi_values"]["c1"]["valore"] == "Sì"
 
@@ -79,21 +79,34 @@ def test_export_import(pagina, contesto, url, tmp_path):
     q.wait_for_selector(".alert-danger:has-text('Fascia non valida')")
     nonjson = tmp_path / "y.json"; nonjson.write_text("non è json")
     q.set_input_files("input[type=file]", str(nonjson))
-    q.wait_for_selector(".alert-danger:has-text('non è un JSON valido')")
+    q.wait_for_selector(".alert-danger:has-text('non è leggibile')")
     nuova.close()
 
 
 def test_navigazione_da_tastiera(pagina):
     """Tutto è raggiungibile e azionabile senza mouse (issue #9/#12): schede, fascia, valutazione."""
     p = pagina
-    p.focus("button.nav-link:has-text('Organizzazione')")
+    p.focus(tab("Organizzazione"))
     p.keyboard.press("Tab"); p.keyboard.press("Enter")                    # scheda successiva: Compilazione
-    assert "Compilazione" in p.inner_text("h1")
-    p.focus("button.nav-link:has-text('Organizzazione')"); p.keyboard.press("Enter")
+    assert "Compila gli indicatori" in p.inner_text("h1")
+    p.focus(tab("Organizzazione")); p.keyboard.press("Enter")
     p.focus("button[role=radio]:has-text('Fascia 2')"); p.keyboard.press("Space")
     assert p.get_attribute("button[role=radio]:has-text('Fascia 2')", "aria-checked") == "true"
-    p.focus("button.nav-link:has-text('Compilazione')"); p.keyboard.press("Enter")
+    p.focus(tab("Compilazione")); p.keyboard.press("Enter")
     p.focus("select"); p.keyboard.press("ArrowDown")                      # cambia valutazione con la tastiera
     assert p.evaluate("document.querySelector('select').value") != "N/V"
     focus = p.evaluate("getComputedStyle(document.activeElement).outlineStyle + '|' + getComputedStyle(document.activeElement).boxShadow")
     assert focus.strip("|") not in ("", "none|none"), "indicatore di focus non visibile"
+
+
+def test_icona_aiuto_apribile_da_tastiera(pagina):
+    """Le icone (i) sono pulsanti: si aprono con Invio, espongono lo stato (aria-expanded) e si richiudono."""
+    p = pagina
+    b = p.locator("button[aria-controls='aiuto-nome']")
+    b.focus(); assert b.get_attribute("aria-expanded") == "false" and not p.is_visible("#aiuto-nome")
+    p.keyboard.press("Enter")
+    assert b.get_attribute("aria-expanded") == "true" and "Compare nel rapporto" in p.inner_text("#aiuto-nome")
+    p.keyboard.press("Enter")
+    assert b.get_attribute("aria-expanded") == "false" and not p.is_visible("#aiuto-nome")
+    vai(p, "Compilazione")
+    assert p.locator("button[aria-controls^='aiuto-val-']").count() > 0 and p.locator("button[aria-controls^='aiuto-note-']").count() > 0

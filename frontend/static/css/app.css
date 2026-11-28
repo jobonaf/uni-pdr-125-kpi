@@ -22,8 +22,13 @@
   .barra, .barra > span { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   table, h2 { break-inside: avoid; }
 }
-.fascia-card { cursor: pointer; }
-.fascia-card.selected { border: 2px solid var(--bs-primary, #06c); }
+.fascia-card { cursor: pointer; border: 1px solid #5c6f82; border-radius: .25rem; background: #fff; padding: .75rem 1rem; }
+.fascia-card.selected { border-color: #06c; box-shadow: 0 0 0 2px #06c; background: #f0f6fc; }
 .kpi { border-bottom: 1px solid #ddd; padding: 1rem 0; }
 .barra { height: .6rem; background: #e6e9f2; border-radius: .3rem; overflow: hidden; }
 .barra > span { display: block; height: 100%; }
+
+/* Leggibilità (Linee guida AgID): testo base 18 px, mai sotto 14 px */
+html { font-size: 112.5%; }
+body { font-size: 1rem; line-height: 1.6; }
+.small, small { font-size: .875em; }

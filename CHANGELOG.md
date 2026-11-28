@@ -7,6 +7,14 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Modificato (leggibilità e linguaggio del frontend, Linee guida AgID)
+
+- Testo base a 18 px e nessun testo sotto i 14 px; interfaccia in italiano con «indicatori» al posto di «KPI» («KPI» solo come «(KPI)» alla prima occorrenza); schede più esplicative (Dati dell'organizzazione, Compila gli indicatori, Il tuo punteggio, Confronto tra anni, Rapporto stampabile, Salva e riprendi); «Non valutato» al posto di «N/V»; «punteggio» al posto di «score»
+- Icone SVG di Bootstrap Italia al posto delle emoji (campo `iconaSvg` per ogni area nel catalogo); frecce di variazione e spunta di selezione non affidate solo al colore
+- Icone (i) accanto ai campi dell'organizzazione, alla fascia, alla valutazione e alle note: pulsanti con `aria-expanded`, apribili da tastiera
+- Card della fascia con bordo visibile e selezione con spunta
+- Test: dimensione minima del testo, assenza di parole inglesi nelle viste, nessuna emoji, icone presenti nello sprite, aiuto (i) da tastiera
+
 ### Aggiunto (ambiente conda)
 
 - `environment.yml` (conda-forge): dipendenze dell'app e strumenti di test, alternativa a pip utile dietro proxy. Verificato con micromamba: l'ambiente si risolve e i test (esclusi gli end-to-end) passano con le versioni conda-forge

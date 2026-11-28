@@ -30,6 +30,30 @@ def test_percorsi_relativi_per_il_deploy_in_sottocartella():
         assert not re.search(r"""(?:href|src)=["']/(?!/)|fetch\(["']/|url\(["']?/(?!/)""", testo), f"percorso assoluto in {f.name}"
 
 
+def test_icone_svg_usate_esistono_nello_sprite():
+    sprite = (FRONTEND / "static" / "vendor" / "bootstrap-italia" / "svg" / "sprites.svg").read_text(encoding="utf-8")
+    ids = set(re.findall(r'id="(it-[a-z0-9\-]+)"', sprite))
+    app = (FRONTEND / "static" / "js" / "app.js").read_text(encoding="utf-8")
+    usate = set(re.findall(r'"(it-[a-z0-9\-]+)"', app))
+    assert usate and usate <= ids, f"icone mancanti: {sorted(usate - ids)}"
+
+
+def test_ogni_area_ha_icona_svg_valida():
+    import json
+    sprite = (FRONTEND / "static" / "vendor" / "bootstrap-italia" / "svg" / "sprites.svg").read_text(encoding="utf-8")
+    catalogo = json.loads((FRONTEND / "static" / "data" / "kpi-catalog.json").read_text(encoding="utf-8"))
+    for area in catalogo["aree"]:
+        assert f'id="{area["iconaSvg"]}"' in sprite, area["id"]
+
+
+def test_nessuna_emoji_nel_frontend():
+    """Le emoji sono incoerenti tra sistemi e rumorose per i lettori di schermo: si usano icone SVG."""
+    emoji = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F]")
+    for f in [FRONTEND / "index.html", FRONTEND / "static" / "js" / "app.js"]:
+        trovate = emoji.findall(f.read_text(encoding="utf-8"))
+        assert not trovate, f"emoji in {f.name}: {trovate}"
+
+
 def test_workflow_ci_pubblica_solo_da_main():
     w = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     assert "refs/heads/main" in w and "deploy-pages" in w and "pages: write" in w
