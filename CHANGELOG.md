@@ -7,6 +7,10 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Deprecato
+
+- L'app Streamlit è in dismissione a favore del frontend statico: parità di funzioni e percorso di rimozione in `docs/dismissione-streamlit.md` (mancano radar, distribuzione delle valutazioni, elenco degli indicatori da rendicontare e tabella dei punteggi per area)
+
 ### Modificato (compilazione a settori, issue #18)
 
 - La pagina «Compila gli indicatori» mostra **un'area per volta**: elenco delle aree a sinistra sugli schermi larghi e in alto (due colonne) sul telefono, con stato per area («3 di 7 compilati», spunta quando è completa), indicatore «Area N di M · X di Y indicatori compilati» e pulsanti «Area precedente / successiva» (l'ultima porta a «Il tuo punteggio»); al cambio area il focus passa al titolo, annunciato dai lettori di schermo

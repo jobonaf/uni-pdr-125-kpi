@@ -1,5 +1,9 @@
 # Strumento KPI UNI/PdR 125:2022
 
+> **L'app Streamlit è in dismissione.** La versione da usare è il frontend statico (Bootstrap Italia, nessun server):
+> <https://jobonaf.github.io/uni-pdr-125-kpi/>. Funzioni, stato della parità e percorso di rimozione sono in
+> [`docs/dismissione-streamlit.md`](docs/dismissione-streamlit.md). La versione Streamlit resta nel tag `v0.2.0`.
+
 ## Descrizione
 
 Applicazione per la compilazione, il monitoraggio e la reportistica dei KPI previsti dalla **Prassi di Riferimento UNI/PdR 125:2022** sulla **parità di genere nelle organizzazioni** pubbliche e private.
