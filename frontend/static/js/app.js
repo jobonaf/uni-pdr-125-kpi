@@ -2,6 +2,7 @@
 import { calcolaScoreArea, calcolaScoreGlobale, calcolaKpiNonCompilati, kpiApplicabile, certificabile } from "./scoring.js";
 import { calcolaKpi } from "./calcolatori.js";
 import { confrontaAnni } from "./confronto.js";
+import { distribuzioneValutazioni, puntiRadar } from "./grafici.js";
 import { statoIniziale, creaExport, validaImport } from "./stato.js";
 
 const CHIAVE = "uni-pdr-125-kpi:stato";
@@ -176,21 +177,57 @@ function vistaComp() {
         el("div", { class: "d-flex justify-content-between flex-wrap gap-2 mt-4 no-print" }, indietro, avanti))));
 }
 
+const COLORE_VALUTAZIONE = { "Sì": "#0b6e4f", Parziale: "#b36b00", No: "#b30000", "N/V": "#5c6f82" };
+
+// Radar in SVG: gli assi sono numerati (1, 2, …) come le righe della tabella, che è l'alternativa testuale completa.
+function radar(aree) {
+  if (aree.length < 3) return null;
+  const NS = "http://www.w3.org/2000/svg", C = [170, 160], R = 105, n = aree.length;
+  const s = (tag, attrs = {}, ...figli) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.append(...figli); return e; };
+  const poligono = (pts, attrs) => s("polygon", { points: pts.map((q) => q.map((x) => x.toFixed(1)).join(",")).join(" "), ...attrs });
+  const pieno = Array(n).fill(100);
+  return s("svg", { viewBox: "0 0 340 330", class: "radar", role: "img", "aria-labelledby": "radar-t radar-d" },
+    s("title", { id: "radar-t" }, "Grafico radar del punteggio per area"),
+    s("desc", { id: "radar-d" }, "Scala da 0 a 100%. " + aree.map((a, i) => `${i + 1} ${a.nome} ${a.score.toFixed(0)}%`).join("; ")),
+    ...[25, 50, 75, 100].map((l) => poligono(puntiRadar(Array(n).fill(l), R, C), { fill: "none", stroke: "#8a99a8", "stroke-width": 1 })),
+    ...puntiRadar(pieno, R, C).map((q) => s("line", { x1: C[0], y1: C[1], x2: q[0], y2: q[1], stroke: "#8a99a8", "stroke-width": 1 })),
+    poligono(puntiRadar(aree.map((a) => a.score), R, C), { fill: "rgba(0,102,204,.25)", stroke: "#06c", "stroke-width": 2.5 }),
+    ...puntiRadar(pieno, R + 20, C).map((q, i) => s("text", { x: q[0], y: q[1], "text-anchor": "middle", "dominant-baseline": "middle", "font-size": 16, "font-weight": 700, fill: "#1a1a1a" }, String(i + 1))));
+}
+
 function vistaDash() {
-  const { scoreGlobale, areeDetails } = calcolaScoreGlobale(catalogo, stato.kpi_values, stato.azienda.fascia);
-  const ok = certificabile(catalogo, scoreGlobale);
-  const nc = calcolaKpiNonCompilati(catalogo, stato.kpi_values, stato.azienda.fascia).length;
+  const fascia = stato.azienda.fascia;
+  const { scoreGlobale, areeDetails } = calcolaScoreGlobale(catalogo, stato.kpi_values, fascia);
+  const ok = certificabile(catalogo, scoreGlobale), aree = areeDetails.filter((a) => a.totale > 0);
+  const nc = calcolaKpiNonCompilati(catalogo, stato.kpi_values, fascia);
+  const dist = distribuzioneValutazioni(catalogo, stato.kpi_values, fascia);
+  const totDist = Object.values(dist).reduce((x, y) => x + y, 0) || 1;
+  const soglia = catalogo.scoring.sogliaCertificazione;
   return el("section", {}, el("h1", { class: "h3" }, "Il tuo punteggio"),
     el("div", { class: "alert " + (ok ? "alert-success" : "alert-warning"), role: "status" },
-      `Punteggio complessivo: ${scoreGlobale.toFixed(1)}% — ` + (ok
-        ? `soglia di certificazione (${catalogo.scoring.sogliaCertificazione}%) raggiunta`
-        : `mancano ${(catalogo.scoring.sogliaCertificazione - scoreGlobale).toFixed(1)} punti alla soglia del ${catalogo.scoring.sogliaCertificazione}%`)),
-    nc ? el("p", {}, icona("it-info-circle", "icon icon-sm icon-primary me-1"), `${nc} indicatori da rendicontare non ancora compilati.`) : null,
-    areeDetails.filter((a) => a.totale > 0).map((a) => el("div", { class: "mb-3" },
-      el("div", {}, icona(a.iconaSvg, "icon me-1"), ` ${a.nome}: ${a.score.toFixed(1)}% (${a.completati}/${a.totale} indicatori compilati, contributo ${a.contributo.toFixed(1)} su ${a.peso})`),
-      el("div", { class: "barra", role: "img", "aria-label": `${a.nome} ${a.score.toFixed(0)}%` },
-        el("span", { style: `width:${a.score}%;background:${a.colore}` })))),
-    el("button", { class: "btn btn-outline-primary no-print", type: "button", onclick: () => window.print() }, "Stampa"));
+      `Punteggio complessivo: ${scoreGlobale.toFixed(1)}% — ` + (ok ? `soglia di certificazione (${soglia}%) raggiunta` : `mancano ${(soglia - scoreGlobale).toFixed(1)} punti alla soglia del ${soglia}%`)),
+    el("h2", { class: "h4 mt-4" }, "Punteggio per area"),
+    el("div", { class: "row" },
+      el("div", { class: "col-lg-5 mb-3" }, radar(aree)),
+      el("div", { class: "col-lg-7 tab-punteggi" }, tabella(["N.", "Area", "Punteggio", "Compilati", "Contributo"], aree.map((a, i) => [
+        String(i + 1), [icona(a.iconaSvg, "icon icon-sm me-1"), a.nome,
+          el("span", { class: "d-block small d-md-none" }, `${a.completati} di ${a.totale} compilati · contributo ${a.contributo.toFixed(1)} su ${a.peso}`)],
+        el("div", {}, `${a.score.toFixed(1)}%`, el("div", { class: "barra", "aria-hidden": "true" }, el("span", { style: `width:${a.score}%;background:${a.colore}` }))),
+        `${a.completati}/${a.totale}`, `${a.contributo.toFixed(1)}/${a.peso}`])))),
+    el("h2", { class: "h4 mt-4" }, "Distribuzione delle valutazioni"),
+    el("div", { class: "dist", "aria-hidden": "true" }, Object.entries(dist).filter(([, n]) => n > 0).map(([v, n]) =>
+      el("span", { style: `width:${(n / totDist) * 100}%;background:${COLORE_VALUTAZIONE[v]}` }))),
+    el("ul", { class: "list-unstyled dist-lista" }, Object.entries(dist).map(([v, n]) => el("li", {},
+      el("span", { class: "chip", style: `background:${COLORE_VALUTAZIONE[v]}`, "aria-hidden": "true" }), `${lab(v)}: ${n} (${Math.round((n / totDist) * 100)}%)`))),
+    el("h2", { class: "h4 mt-4" }, "Indicatori da rendicontare non ancora compilati"),
+    nc.length === 0 ? el("p", {}, "Nessuno: tutti gli indicatori da rendicontare sono compilati.") : el("details", { open: "" },
+      el("summary", {}, `${nc.length} da compilare`),
+      el("ul", { class: "list-unstyled mt-2", id: "da-compilare" }, nc.map((m) => el("li", { class: "mb-2" },
+        el("strong", {}, m.area), " — ", m.kpi.testo, " ",
+        el("button", { class: "btn btn-sm btn-outline-primary ms-1 no-print", type: "button",
+          onclick: () => { vista = "comp"; apriArea(catalogo.aree.find((a) => a.nome === m.area).id); } }, "Compila")))),
+    ),
+    el("button", { class: "btn btn-outline-primary mt-3 no-print", type: "button", onclick: () => window.print() }, "Stampa"));
 }
 
 const tabella = (intest, righe) => el("div", { class: "table-responsive" }, el("table", { class: "table table-sm" },

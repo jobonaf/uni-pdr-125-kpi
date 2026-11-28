@@ -54,3 +54,16 @@ body { font-size: 1rem; line-height: 1.6; }
 
 .settore, .settore span { overflow-wrap: anywhere; }
 @media (max-width: 767.98px) { .settore { padding: .5rem; } }
+
+.radar { width: 100%; max-width: 26rem; height: auto; }
+.dist { display: flex; height: 1rem; border-radius: .5rem; overflow: hidden; margin-bottom: .75rem; background: #e6e9f2; }
+.dist span { display: block; height: 100%; }
+.chip { display: inline-block; width: .9rem; height: .9rem; border-radius: .2rem; margin-right: .5rem; vertical-align: -.1rem; }
+
+@media (max-width: 767.98px) {
+  .table th, .table td { padding: .4rem .3rem; }
+  .table td .icon { display: none; }
+}
+@media (max-width: 767.98px) {
+  .tab-punteggi th:nth-child(n+4), .tab-punteggi td:nth-child(n+4) { display: none; }   /* sul telefono: dati sotto il nome dell'area */
+}

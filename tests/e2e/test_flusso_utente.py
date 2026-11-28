@@ -178,3 +178,24 @@ def test_ultima_area_porta_al_punteggio(pagina):
         p.click("text=Area successiva")
     p.click("text=Vedi il punteggio")
     assert "Il tuo punteggio" in p.inner_text("h1")
+
+
+def test_pagina_punteggio_parita_con_streamlit(pagina):
+    """Radar, tabella per area, distribuzione delle valutazioni ed elenco da compilare (docs/dismissione-streamlit.md)."""
+    import re
+    from .conftest import _CATALOGO
+    p = pagina
+    p.click("text=Fascia 1"); vai(p, "Compilazione"); area(p, "cultura"); p.select_option("#v-c1", "Sì")
+    vai(p, "Dashboard")
+    assert p.get_attribute("svg.radar", "role") == "img" and "Grafico radar" in p.text_content("svg.radar title")
+    righe = p.locator("section table").first.locator("tbody tr").count()
+    assert righe >= 3 and p.locator("svg.radar text").count() == righe          # un asse numerato per ogni riga della tabella
+    assert "1 Cultura" in p.text_content("svg.radar desc")
+    applicabili = sum(1 for a in _CATALOGO["aree"] for k in a["kpi"] if 1 in k["fasceRichieste"])
+    voci = p.locator("ul.dist-lista li").all_inner_texts()
+    assert sum(int(re.search(r": (\d+) ", v).group(1)) for v in voci) == applicabili
+    assert any(v.startswith("Sì: 1 ") for v in voci)
+    n = int(re.match(r"(\d+) da compilare", p.inner_text("details summary")).group(1))
+    assert n > 0 and p.locator("#da-compilare li").count() == n
+    p.locator("#da-compilare li button").first.click()
+    assert "Compila gli indicatori" in p.inner_text("h1") and p.evaluate("document.activeElement.id") == "titolo-area"

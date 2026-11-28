@@ -7,6 +7,11 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto (parità con Streamlit nella pagina «Il tuo punteggio»)
+
+- Tabella dei punteggi per area con barre, indicatori compilati e contributo; grafico radar in SVG con assi numerati e descrizione testuale; distribuzione delle valutazioni (barra segmentata con elenco e percentuali); elenco degli indicatori da rendicontare non ancora compilati con pulsante «Compila» che apre l'area corrispondente
+- `static/js/grafici.js` (`puntiRadar`, `distribuzioneValutazioni`) con test
+
 ### Deprecato
 
 - L'app Streamlit è in dismissione a favore del frontend statico: parità di funzioni e percorso di rimozione in `docs/dismissione-streamlit.md` (mancano radar, distribuzione delle valutazioni, elenco degli indicatori da rendicontare e tabella dei punteggi per area)
