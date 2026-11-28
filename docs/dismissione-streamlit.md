@@ -2,7 +2,7 @@
 
 **Decisione:** il frontend statico (Bootstrap Italia, pubblicato su GitHub Pages) sostituisce l'app Streamlit.
 Non si attende un confronto di prestazioni: conta la parità di funzioni e la conformità alle Linee guida AgID.
-La versione Streamlit resta consultabile nel tag `v0.2.0`.
+**Stato: completata nella versione 0.3.0.** L'ultima versione con Streamlit resta consultabile nel tag `streamlit-ultima-versione` (la versione 0.2.0 è nel tag `v0.2.0`).
 
 ## Parità di funzioni
 
@@ -29,6 +29,6 @@ icone di aiuto, test di accessibilità automatici, interfaccia in italiano senza
 
 1. **Parità**: completata (radar, distribuzione delle valutazioni, elenco degli indicatori da rendicontare, tabella dei punteggi per area).
 2. **Annuncio**: avviso di deprecazione nel README (fatto) e rinvio alla versione online.
-3. **Rimozione**: eliminare `streamlit_app.py`, `src/ui/`, i test di interfaccia Streamlit e le dipendenze `streamlit`, `plotly`, `pandas` e `numpy` da `requirements.txt` ed `environment.yml`; rilasciare la versione 0.3.0.
+3. **Rimozione** (fatta nella 0.3.0): eliminati `streamlit_app.py`, `src/ui/`, i test di interfaccia Streamlit e le dipendenze `streamlit`, `plotly`, `pandas` e `numpy` da `requirements.txt` ed `environment.yml`; rilasciare la versione 0.3.0.
 4. **Cosa resta di Python**: `src/data/kpi_catalog.py` (sorgente del catalogo, da cui si genera il JSON) e `src/logic/` (implementazione di riferimento con cui si confrontano i test JavaScript).
    Se in futuro il catalogo diventasse un JSON modificato a mano, anche questi moduli si potrebbero eliminare, perdendo però i commenti del catalogo e l'oracolo dei test.

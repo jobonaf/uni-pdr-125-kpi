@@ -1,5 +1,5 @@
 # src/logic/calcolatori.py
-# Logica pura dei calcolatori per i KPI quantitativi (nessuna dipendenza da Streamlit).
+# Logica pura dei calcolatori per i KPI quantitativi (nessuna dipendenza esterna).
 # La configurazione dichiarativa è in src.data.kpi_catalog.CALCOLATORI_KPI.
 from src.data.kpi_catalog import CALCOLATORI_KPI
 

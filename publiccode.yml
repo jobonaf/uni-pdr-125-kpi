@@ -3,8 +3,8 @@ name: Strumento KPI UNI/PdR 125:2022
 applicationSuite: null
 url: https://github.com/jobonaf/uni-pdr-125-kpi
 landingURL: https://github.com/jobonaf
-softwareVersion: 0.2.0
-releaseDate: 2026-04-18
+softwareVersion: 0.3.0
+releaseDate: 2026-11-28
 platforms:
   - web
   - linux
@@ -42,7 +42,7 @@ description:
 
       Deploy pubblico disponibile su:
 
-      https://uni-pdr-125-kpi.streamlit.app/
+      https://jobonaf.github.io/uni-pdr-125-kpi/
 
 
       L'applicazione non archivia dati, non trasmette informazioni a server

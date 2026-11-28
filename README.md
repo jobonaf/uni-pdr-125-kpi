@@ -1,8 +1,8 @@
 # Strumento KPI UNI/PdR 125:2022
 
-> **L'app Streamlit è in dismissione.** La versione da usare è il frontend statico (Bootstrap Italia, nessun server):
-> <https://jobonaf.github.io/uni-pdr-125-kpi/>. Funzioni, stato della parità e percorso di rimozione sono in
-> [`docs/dismissione-streamlit.md`](docs/dismissione-streamlit.md). La versione Streamlit resta nel tag `v0.2.0`.
+> **L'app Streamlit è stata rimossa nella versione 0.3.0.** Si usa il frontend statico (Bootstrap Italia, nessun server):
+> <https://jobonaf.github.io/uni-pdr-125-kpi/>. L'ultima versione con Streamlit è nel tag `streamlit-ultima-versione`
+> (motivi e parità di funzioni in [`docs/dismissione-streamlit.md`](docs/dismissione-streamlit.md)).
 
 ## Descrizione
 
@@ -38,152 +38,87 @@ Il punteggio calcolato da questa applicazione non sostituisce in alcun modo il g
 
 ## Tecnologie
 
-> ⚙️ **Nota:** l'interfaccia è attualmente basata su **Streamlit**. È in corso la migrazione verso **Bootstrap Italia** (Design System .italia) per conformità alle Linee Guida di Design AGID.
-
-- **Python** ≥ 3.9
-- **Streamlit** ≥ 1.28 — framework per l'interfaccia web
-- **Pandas** ≥ 2.0 — elaborazione dati
-- **Plotly** ≥ 5.17 — grafici interattivi (radar chart, bar chart)
+- **Frontend:** HTML, CSS e JavaScript senza framework né server, con [Bootstrap Italia](https://italia.github.io/bootstrap-italia/) 2.18 (incluso nel repository) e font Titillium Web
+- **Catalogo e riferimento dei test:** Python ≥ 3.9, solo libreria standard (`src/data`, `src/logic`)
+- **Test:** pytest, Node.js ≥ 20 (`node --test`), Playwright (Chromium) e axe-core per l'accessibilità
+- **Pubblicazione:** GitHub Pages, tramite GitHub Actions
 
 ## Struttura del repository
 
 ```
-uni-pdr-125-kpi/
-├── src/                         # codice sorgente Python
-│   ├── data/
-│   │   └── kpi_catalog.py       # AREE, CLUSTER, KPI_DA_RENDICONTARE_PER_FASCIA
-│   ├── logic/
-│   │   └── scoring.py           # calcolo score, validazione KPI
-│   └── ui/                      # componenti dell'interfaccia Streamlit
-│       ├── anagrafica.py
-│       ├── compilazione.py
-│       ├── confronto.py
-│       ├── dashboard.py
-│       ├── import_export.py
-│       ├── report.py
-│       └── sidebar.py
-├── docs/                        # documentazione tecnica e utente
-├── tests/                       # test automatizzati
-├── AUTHORS.md
-├── CHANGELOG.md
-├── CONTRIBUTING.md
-├── README.md
-├── publiccode.yml
-├── streamlit_app.py             # app Streamlit
-└── requirements.txt
+├── frontend/                    # sito statico pubblicato su GitHub Pages
+│   ├── index.html
+│   ├── static/
+│   │   ├── js/                  # app.js (interfaccia) e moduli di logica pura (scoring, calcolatori, stato, …)
+│   │   ├── css/                 # stili e font
+│   │   ├── data/kpi-catalog.json  # generato da scripts/export_catalog.py
+│   │   └── vendor/bootstrap-italia/
+│   └── tests/                   # test JavaScript (node --test)
+├── src/                         # catalogo e implementazione di riferimento in Python
+│   ├── data/kpi_catalog.py      # AREE, CLUSTER, calcolatori, parametri di scoring
+│   └── logic/                   # scoring, calcolatori, utilità del catalogo
+├── scripts/                     # esportazione del catalogo JSON e delle fixture di test
+├── tests/                       # test Python (logica, catalogo, documentazione) ed end-to-end (tests/e2e)
+├── docs/                        # documentazione tecnica
+├── .github/workflows/ci.yml     # test e pubblicazione su GitHub Pages
+├── environment.yml · requirements.txt · requirements-dev.txt
+└── AUTHORS.md · CHANGELOG.md · CONTRIBUTING.md · README.md · publiccode.yml
 ```
 
-## Installazione
+## Uso
 
-### Requisiti di sistema
+**Online:** <https://jobonaf.github.io/uni-pdr-125-kpi/>. I dati restano nel browser dell'utente e non vengono trasmessi.
 
-- Python ≥ 3.9 (verificare con `python --version` o `python3 --version`)
-- pip (incluso nelle installazioni Python standard)
+**In locale** (nessuna installazione: basta un server web statico):
 
-### Procedura
-
-**1. Clona il repository**
 ```bash
-git clone https://github.com/jobonaf/uni-pdr-125-kpi.git
-cd uni-pdr-125-kpi
+python -m http.server -d frontend 8000     # poi aprire http://localhost:8000
 ```
 
-**2. Crea un ambiente virtuale** (raccomandato)
-```bash
-# Linux / macOS
-python3 -m venv .venv
-source .venv/bin/activate
+## Sviluppo
 
-# Windows (Command Prompt)
-python -m venv .venv
-.venv\Scripts\activate.bat
+Servono Python ≥ 3.9 (catalogo e test) e Node.js ≥ 20 (test JavaScript).
 
-# Windows (PowerShell)
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-```
-
-**3. Installa le dipendenze**
-```bash
-pip install -r requirements.txt
-```
-
-**4. Avvia l'applicazione**
-```bash
-streamlit run streamlit_app.py
-```
-
-L'app si aprirà automaticamente nel browser su `http://localhost:8501`.
-
-> **Windows — se `streamlit` non viene trovato nel PATH:**
-> ```bash
-> python -m streamlit run streamlit_app.py
-> # oppure, se l'eseguibile è in .venv:
-> .venv\Scripts\python.exe -m streamlit run streamlit_app.py
-> ```
-
-### Alternativa con conda (utile se pip non raggiunge i repository, ad esempio dietro proxy)
+**Con conda** (consigliato se pip non raggiunge i repository, ad esempio dietro proxy):
 
 ```bash
 conda env create -f environment.yml
 conda activate uni-pdr
-streamlit run streamlit_app.py
 ```
 
-`environment.yml` installa da conda-forge le dipendenze dell'app e gli strumenti di test (pytest, Node.js e i binding Python di
-Playwright) senza passare da pip. Per i test end-to-end serve poi scaricare il browser: `python -m playwright install chromium`
-(dietro proxy impostare prima `HTTPS_PROXY`). `requirements.txt` resta la fonte per la CI e per pip; un test verifica che i due
-file dichiarino le stesse dipendenze.
+**Con pip:**
 
-## Versione online
+```bash
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements-dev.txt
+```
 
-Il frontend statico (Bootstrap Italia, nessun server) viene pubblicato su GitHub Pages dal ramo `main`:
-<https://jobonaf.github.io/uni-pdr-125-kpi/> (vedi `frontend/README.md` per l'attivazione).
+Dopo ogni modifica a `src/data/kpi_catalog.py` rigenerare il catalogo del frontend: `python scripts/export_catalog.py`.
 
 ## Test
 
-```
-pip install pytest
-python -m pytest -q tests
-```
-
-I test end-to-end e di accessibilità (`tests/e2e/`, Chromium + axe-core) richiedono Playwright (`pip install playwright`, oppure già incluso in `environment.yml`) e
-`python -m playwright install chromium`; senza, vengono saltati (in CI sono obbligatori).
-
-Per la logica JavaScript del frontend serve Node 20+ (nessun `npm install`):
-
-```
-cd frontend
-node --test
+```bash
+python -m pytest -q tests          # Python: logica, catalogo, documentazione e test end-to-end
+cd frontend && node --test         # JavaScript
 ```
 
-I test sulla logica (`src/data`, `src/logic`) non richiedono Streamlit; quelli di
-interfaccia (`tests/test_ui_calcolatori.py`) vengono saltati se Streamlit non è installato.
+I test end-to-end e di accessibilità (`tests/e2e/`, Chromium + axe-core) richiedono Playwright e
+`python -m playwright install chromium` (dietro proxy impostare prima `HTTPS_PROXY`); senza, vengono saltati (in CI sono obbligatori).
 
-## Catalogo JSON per il frontend statico
+## Come si usa
 
-Dopo ogni modifica a `src/data/kpi_catalog.py` rigenerare il catalogo e committarlo:
-
-```
-python scripts/export_catalog.py
-```
-
-`python scripts/export_catalog.py --check` verifica che sia aggiornato (lo fa anche la suite di test).
-
-## Utilizzo
-
-1. Nella scheda **Anagrafica**, inserire il nome dell'organizzazione, selezionare il settore ATECO e la fascia dimensionale (1–4 in base al numero di addetti)
-2. Nella scheda **KPI**, compilare gli indicatori per ciascuna delle 6 aree tematiche, scegliendo tra: `Sì`, `No`, `Parziale`, `N/V` (non ancora valutato)
-3. Nella scheda **Dashboard**, verificare lo score globale ponderato e il dettaglio per area; lo score deve essere ≥ 60% per accedere alla certificazione
-4. Nella scheda **Confronto**, confrontare i risultati con annualità precedenti salvate
-5. Nella scheda **Report**, generare e stampare il report in PDF tramite la funzione di stampa del browser (Ctrl+P / Cmd+P)
-6. Nella scheda **Dati**, esportare i dati in JSON per conservarli o importarli in sessioni successive
+1. In **Dati dell'organizzazione** inserire nome, settore e anno, e scegliere la fascia dimensionale (1–4, in base al numero di addetti)
+2. In **Compila gli indicatori** passare area per area (sono 6) scegliendo per ogni indicatore tra `Sì`, `Parziale`, `No` e `Non valutato`; sei dei 13 indicatori quantitativi hanno un calcolatore
+3. In **Il tuo punteggio** verificare il punteggio complessivo (deve essere ≥ 60% per accedere alla certificazione), il radar, il dettaglio per area e gli indicatori ancora da compilare
+4. In **Confronto tra anni** salvare l'annualità e confrontarla con quelle precedenti
+5. In **Rapporto stampabile** stampare o salvare in PDF con la funzione di stampa del browser (Ctrl+P / Cmd+P)
+6. In **Salva e riprendi** scaricare il file dei dati per conservarlo e riaprirlo in un'altra sessione
 
 ## Accessibilità
 
 Lo strumento è sviluppato con attenzione alle **Linee Guida AGID sull'accessibilità** (WCAG 2.1 livello AA).
 
-La dichiarazione di accessibilità sarà pubblicata a seguito della migrazione dell'interfaccia al Design System .italia (Bootstrap Italia), attualmente in corso.
+L'interfaccia usa il Design System .italia (Bootstrap Italia). A ogni modifica la CI esegue una scansione automatica WCAG 2.1 AA (axe-core) su tutte le viste, oltre a controlli su dimensione del testo, navigazione da tastiera e responsività. Questi controlli coprono solo una parte dei requisiti: la dichiarazione di accessibilità sarà pubblicata dopo una verifica manuale con lettori di schermo.
 
 Per segnalare problemi di accessibilità: <https://github.com/jobonaf/uni-pdr-125-kpi/issues>
 

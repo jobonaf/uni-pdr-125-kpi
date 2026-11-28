@@ -199,3 +199,12 @@ def test_pagina_punteggio_parita_con_streamlit(pagina):
     assert n > 0 and p.locator("#da-compilare li").count() == n
     p.locator("#da-compilare li button").first.click()
     assert "Compila gli indicatori" in p.inner_text("h1") and p.evaluate("document.activeElement.id") == "titolo-area"
+
+
+def test_nota_sugli_indicatori_equivalenti(pagina):
+    """Issue #14: oc1/oc2 e oc3/oc4 spiegano a quale fascia si applicano e dove trovare l'altro indicatore."""
+    p = pagina
+    p.click("text=Fascia 1"); vai(p, "Compilazione"); area(p, "crescita")
+    assert "Applicabile alle organizzazioni di fascia 1–2" in p.inner_text("main") and "benchmark di settore" in p.inner_text("main")
+    vai(p, "Organizzazione"); p.click("text=Fascia 3"); vai(p, "Compilazione"); area(p, "crescita")
+    assert "Applicabile alle organizzazioni di fascia 3–4" in p.inner_text("main") and "biennio precedente" in p.inner_text("main")

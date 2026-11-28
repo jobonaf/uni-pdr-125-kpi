@@ -306,7 +306,7 @@ CLUSTER = [
 ]
 
 # Parametri di scoring (UNI/PdR 125:2022, §5.1). Unica fonte di verità: li usano
-# sia l'app Streamlit sia l'esportazione JSON per il frontend statico.
+# sia la logica Python di riferimento sia l'esportazione JSON per il frontend statico.
 SOGLIA_CERTIFICAZIONE = 60      # score globale minimo (%) per la certificazione
 FATTORE_PARZIALE = 0.5          # frazione dei punti assegnata a una valutazione "Parziale"
 VALUTAZIONI = ["N/V", "No", "Parziale", "Sì"]   # "N/V" = non valutato (non conta come compilato)

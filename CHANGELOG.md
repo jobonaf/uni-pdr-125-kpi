@@ -7,14 +7,24 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [0.3.0] - 2026-11-28
+
+### Rimosso
+
+- L'app Streamlit (`streamlit_app.py`, `src/ui/`, test di interfaccia) e le dipendenze `streamlit`, `plotly`, `pandas` e `numpy`: la parità di funzioni è in `docs/dismissione-streamlit.md` e l'ultima versione con Streamlit resta nel tag `streamlit-ultima-versione`. `requirements.txt` non ha più dipendenze di runtime; gli strumenti di test sono in `requirements-dev.txt` (e in `environment.yml`)
+
+### Aggiunto
+
+- La nota sugli indicatori equivalenti (oc1/oc2, oc3/oc4) è presente anche nel frontend (`static/js/catalogo.js`), con test su fixture condivise con il Python: sarebbe altrimenti sparita insieme a Streamlit
+
+### Modificato
+
+- README, documentazione di architettura e `publiccode.yml` (demo pubblica su GitHub Pages, versione 0.3.0); la CI installa `requirements-dev.txt`
+
 ### Aggiunto (parità con Streamlit nella pagina «Il tuo punteggio»)
 
 - Tabella dei punteggi per area con barre, indicatori compilati e contributo; grafico radar in SVG con assi numerati e descrizione testuale; distribuzione delle valutazioni (barra segmentata con elenco e percentuali); elenco degli indicatori da rendicontare non ancora compilati con pulsante «Compila» che apre l'area corrispondente
 - `static/js/grafici.js` (`puntiRadar`, `distribuzioneValutazioni`) con test
-
-### Deprecato
-
-- L'app Streamlit è in dismissione a favore del frontend statico: parità di funzioni e percorso di rimozione in `docs/dismissione-streamlit.md` (mancano radar, distribuzione delle valutazioni, elenco degli indicatori da rendicontare e tabella dei punteggi per area)
 
 ### Modificato (compilazione a settori, issue #18)
 

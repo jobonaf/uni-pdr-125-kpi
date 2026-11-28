@@ -2,6 +2,7 @@
 import { calcolaScoreArea, calcolaScoreGlobale, calcolaKpiNonCompilati, kpiApplicabile, certificabile } from "./scoring.js";
 import { calcolaKpi } from "./calcolatori.js";
 import { confrontaAnni } from "./confronto.js";
+import { notaEquivalente } from "./catalogo.js";
 import { distribuzioneValutazioni, puntiRadar } from "./grafici.js";
 import { statoIniziale, creaExport, validaImport } from "./stato.js";
 
@@ -125,6 +126,7 @@ function bloccoIndicatore(k) {
   return el("div", { class: "kpi" },
     el("label", { for: `v-${k.id}`, class: "fw-bold d-block" }, k.testo),
     el("div", { class: "small text-muted" }, `${k.tipo} · ${k.punti} punti` + (k.soglia ? ` · soglia: ${k.soglia}` : "")),
+    notaEquivalente(catalogo, k) ? el("div", { class: "small mt-1" }, icona("it-info-circle", "icon icon-sm icon-primary me-1"), notaEquivalente(catalogo, k)) : null,
     el("div", { class: "row mt-2" },
       el("div", { class: "col-lg-6 mb-3" }, el("div", { class: "small fw-bold" }, "Che cosa significa"), el("p", { class: "mb-0" }, k.descrizione)),
       el("div", { class: "col-lg-6" },
@@ -218,7 +220,7 @@ function vistaDash() {
     el("div", { class: "dist", "aria-hidden": "true" }, Object.entries(dist).filter(([, n]) => n > 0).map(([v, n]) =>
       el("span", { style: `width:${(n / totDist) * 100}%;background:${COLORE_VALUTAZIONE[v]}` }))),
     el("ul", { class: "list-unstyled dist-lista" }, Object.entries(dist).map(([v, n]) => el("li", {},
-      el("span", { class: "chip", style: `background:${COLORE_VALUTAZIONE[v]}`, "aria-hidden": "true" }), `${lab(v)}: ${n} (${Math.round((n / totDist) * 100)}%)`))),
+      el("span", { class: "campione", style: `background:${COLORE_VALUTAZIONE[v]}`, "aria-hidden": "true" }), `${lab(v)}: ${n} (${Math.round((n / totDist) * 100)}%)`))),
     el("h2", { class: "h4 mt-4" }, "Indicatori da rendicontare non ancora compilati"),
     nc.length === 0 ? el("p", {}, "Nessuno: tutti gli indicatori da rendicontare sono compilati.") : el("details", { open: "" },
       el("summary", {}, `${nc.length} da compilare`),
