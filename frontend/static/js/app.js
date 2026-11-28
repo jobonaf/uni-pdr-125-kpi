@@ -1,5 +1,5 @@
 // frontend/static/js/app.js — interfaccia (DOM). La logica è in scoring.js e stato.js.
-import { calcolaScoreGlobale, calcolaKpiNonCompilati, kpiApplicabile, certificabile } from "./scoring.js";
+import { calcolaScoreArea, calcolaScoreGlobale, calcolaKpiNonCompilati, kpiApplicabile, certificabile } from "./scoring.js";
 import { calcolaKpi } from "./calcolatori.js";
 import { confrontaAnni } from "./confronto.js";
 import { statoIniziale, creaExport, validaImport } from "./stato.js";
@@ -11,7 +11,7 @@ const ETICHETTA = { "N/V": "Non valutato" };
 const lab = (x) => ETICHETTA[x] ?? x;
 const TESTO_VALUTAZIONE = "Sì: l'indicatore è soddisfatto pienamente. Parziale: lo è in parte (vale metà dei punti). No: non è soddisfatto. Non valutato: non l'hai ancora compilato.";
 const TESTO_NOTE = "Scrivi i fatti, i documenti o i dati che dimostrano la tua valutazione (ad esempio: «verbale del CdA del 12 marzo»). Il testo compare nel rapporto stampabile.";
-let annoRif = null;
+let annoRif = null, areaAttiva = null;
 const SIMBOLO = { su: ["it-arrow-up", "migliorato"], giu: ["it-arrow-down", "peggiorato"], uguale: ["it-arrow-right", "invariato"], nd: [null, "non confrontabile"] };
 let catalogo, stato, vista = "org", messaggio = null;
 
@@ -109,32 +109,71 @@ function calcolatore(k, v) {
     el("button", { class: "btn btn-sm btn-outline-primary", type: "button", onclick: applica }, "Calcola e imposta valutazione"), esito);
 }
 
+function areeApplicabili() {
+  return catalogo.aree.filter((a) => a.kpi.some((k) => kpiApplicabile(k, stato.azienda.fascia)));
+}
+
+function apriArea(id) {
+  areaAttiva = id; render();
+  document.getElementById("titolo-area")?.focus();   // il lettore di schermo annuncia la nuova area
+  window.scrollTo(0, 0);
+}
+
+function bloccoIndicatore(k) {
+  const v = stato.kpi_values[k.id];
+  return el("div", { class: "kpi" },
+    el("label", { for: `v-${k.id}`, class: "fw-bold d-block" }, k.testo),
+    el("div", { class: "small text-muted" }, `${k.tipo} · ${k.punti} punti` + (k.soglia ? ` · soglia: ${k.soglia}` : "")),
+    el("div", { class: "row mt-2" },
+      el("div", { class: "col-lg-6 mb-3" }, el("div", { class: "small fw-bold" }, "Che cosa significa"), el("p", { class: "mb-0" }, k.descrizione)),
+      el("div", { class: "col-lg-6" },
+        titoloAiuto("Valutazione", `val-${k.id}`, TESTO_VALUTAZIONE),
+        el("select", { id: `v-${k.id}`, class: "form-select w-auto", onchange: (e) => { v.valore = e.target.value; salva(); render_nav(); } },
+          catalogo.scoring.valutazioni.map((o) => el("option", { value: o, selected: o === v.valore }, lab(o)))),
+        calcolatore(k, v),
+        titoloAiuto("Note / evidenze", `note-${k.id}`, TESTO_NOTE),
+        el("textarea", { class: "form-control", rows: "3", "aria-label": `Note: ${k.testo}`,
+          oninput: (e) => { v.note = e.target.value; salva(); } }, v.note))));
+}
+
+function renderNav() {
+  const fascia = stato.azienda.fascia, aree = areeApplicabili();
+  return el("ol", { class: "settori list-unstyled" }, aree.map((a) => {
+    const st = calcolaScoreArea(catalogo, a, stato.kpi_values, fascia), fatto = st.completati === st.totale;
+    return el("li", {}, el("button", { type: "button", class: "settore" + (a.id === areaAttiva ? " attivo" : ""),
+      "aria-current": a.id === areaAttiva ? "step" : false, onclick: () => apriArea(a.id) },
+      icona(a.iconaSvg, "icon icon-sm me-2"),
+      el("span", {}, a.nome, el("span", { class: "d-block small" }, `${st.completati} di ${st.totale} compilati`)),
+      fatto ? icona("it-check-circle", "icon icon-sm icon-primary ms-auto") : null));
+  }));
+}
+const render_nav = () => { const n = document.querySelector("ol.settori"); if (n) n.replaceWith(renderNav()); const c = document.getElementById("conteggio"); if (c) c.textContent = conteggio(); };
+
+function conteggio() {
+  const fascia = stato.azienda.fascia, aree = areeApplicabili();
+  const tot = aree.reduce((x, a) => { const st = calcolaScoreArea(catalogo, a, stato.kpi_values, fascia); return [x[0] + st.completati, x[1] + st.totale]; }, [0, 0]);
+  return `Area ${aree.findIndex((a) => a.id === areaAttiva) + 1} di ${aree.length} · ${tot[0]} di ${tot[1]} indicatori compilati`;
+}
+
 function vistaComp() {
-  const fascia = stato.azienda.fascia;
+  const fascia = stato.azienda.fascia, aree = areeApplicabili();
+  if (!aree.some((a) => a.id === areaAttiva)) areaAttiva = aree[0].id;
+  const i = aree.findIndex((a) => a.id === areaAttiva), area = aree[i];
+  const indietro = i > 0 ? el("button", { class: "btn btn-outline-primary", type: "button", onclick: () => apriArea(aree[i - 1].id) },
+    icona("it-chevron-left", "icon icon-sm icon-primary me-1"), `Area precedente: ${aree[i - 1].nome}`) : el("span");
+  const avanti = i < aree.length - 1
+    ? el("button", { class: "btn btn-primary", type: "button", onclick: () => apriArea(aree[i + 1].id) }, `Area successiva: ${aree[i + 1].nome}`, icona("it-chevron-right", "icon icon-sm icon-white ms-1"))
+    : el("button", { class: "btn btn-primary", type: "button", onclick: () => { vista = "dash"; render(); } }, "Vedi il punteggio");
   return el("section", {}, el("h1", { class: "h3" }, `Compila gli indicatori — fascia ${fascia}`),
     el("p", { class: "text-muted" }, "Per ogni indicatore (KPI) scegli la valutazione e, se vuoi, annota le evidenze. Il punteggio si aggiorna da solo."),
-    catalogo.aree.map((area) => {
-      const kpi = area.kpi.filter((k) => kpiApplicabile(k, fascia));
-      if (!kpi.length) return null;
-      return el("details", { class: "mb-3", open: "" },
-        el("summary", { class: "h5" }, icona(area.iconaSvg, "icon me-2"), `${area.nome} (peso ${area.peso}%)`),
+    el("div", { class: "comp" },
+      el("nav", { "aria-label": "Aree di compilazione", class: "no-print" }, renderNav()),
+      el("div", {},
+        el("p", { class: "text-muted mb-1", id: "conteggio", "aria-live": "polite" }, conteggio()),
+        el("h2", { id: "titolo-area", tabindex: "-1", class: "h4" }, icona(area.iconaSvg, "icon me-2"), `${area.nome} (peso ${area.peso}%)`),
         el("p", { class: "text-muted" }, area.descrizione),
-        kpi.map((k) => {
-          const v = stato.kpi_values[k.id];
-          return el("div", { class: "kpi" },
-            el("label", { for: `v-${k.id}`, class: "fw-bold d-block" }, k.testo),
-            el("div", { class: "small text-muted" }, `${k.tipo} · ${k.punti} punti` + (k.soglia ? ` · soglia: ${k.soglia}` : "")),
-            titoloAiuto("Valutazione", `val-${k.id}`, TESTO_VALUTAZIONE),
-            el("select", { id: `v-${k.id}`, class: "form-select w-auto",
-              onchange: (e) => { v.valore = e.target.value; salva(); } },
-              catalogo.scoring.valutazioni.map((o) => el("option", { value: o, selected: o === v.valore }, lab(o)))),
-            titoloAiuto("Note / evidenze", `note-${k.id}`, TESTO_NOTE),
-            el("textarea", { class: "form-control", rows: "2", "aria-label": `Note: ${k.testo}`,
-              oninput: (e) => { v.note = e.target.value; salva(); } }, v.note),
-            calcolatore(k, v),
-            el("details", { class: "mt-2" }, el("summary", { class: "small" }, "Descrizione estesa"), el("p", {}, k.descrizione)));
-        }));
-    }));
+        area.kpi.filter((k) => kpiApplicabile(k, fascia)).map(bloccoIndicatore),
+        el("div", { class: "d-flex justify-content-between flex-wrap gap-2 mt-4 no-print" }, indietro, avanti))));
 }
 
 function vistaDash() {

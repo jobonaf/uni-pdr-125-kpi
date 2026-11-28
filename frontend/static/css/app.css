@@ -32,3 +32,25 @@
 html { font-size: 112.5%; }
 body { font-size: 1rem; line-height: 1.6; }
 .small, small { font-size: .875em; }
+
+/* Compilazione a settori: elenco delle aree a sinistra (schermi larghi) o in alto (telefono) */
+.comp { display: grid; gap: 1.5rem; grid-template-columns: 1fr; }
+.comp > * { min-width: 0; }
+.settori { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.settore { display: flex; align-items: center; text-align: left; width: 100%; min-width: 0; background: #fff; border: 1px solid #5c6f82; border-radius: .25rem; padding: .5rem .75rem; }
+.settore.attivo { border-color: #06c; box-shadow: 0 0 0 2px #06c; background: #f0f6fc; font-weight: 600; }
+@media (min-width: 768px) {
+  .comp { grid-template-columns: 17rem 1fr; }
+  .comp > nav { position: sticky; top: 1rem; align-self: start; }
+  .settori { display: flex; flex-direction: column; }
+}
+
+/* Le schede principali vanno a capo invece di scorrere: nessuna scheda resta nascosta */
+#tabs { flex-wrap: wrap; overflow: visible; }
+@media (max-width: 767.98px) {
+  #tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #tabs .nav-link { width: 100%; padding: .6rem .5rem; font-size: .9rem; text-align: left; }
+}
+
+.settore, .settore span { overflow-wrap: anywhere; }
+@media (max-width: 767.98px) { .settore { padding: .5rem; } }

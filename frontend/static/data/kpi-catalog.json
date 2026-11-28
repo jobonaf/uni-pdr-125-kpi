@@ -442,7 +442,7 @@
       "peso": 20,
       "colore": "#b8873f",
       "icona": "🌱",
-      "iconaSvg": "it-star-full",
+      "iconaSvg": "it-star-outline",
       "descrizione": "Valuta la presenza di politiche a sostegno della genitorialità in tutte le sue forme.",
       "kpi": [
         {

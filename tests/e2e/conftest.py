@@ -2,6 +2,7 @@
 # Richiedono: pip install playwright && python -m playwright install chromium
 # Se Playwright o il browser mancano i test vengono saltati (in CI girano sempre).
 import functools
+import json
 import http.server
 import pathlib
 import threading
@@ -24,6 +25,16 @@ VISTE = ["Organizzazione", "Compilazione", "Dashboard", "Confronto", "Report", "
 # chiavi stabili usate dai test -> etichette mostrate nell'interfaccia
 ETICHETTE = {"Organizzazione": "Dati dell'organizzazione", "Compilazione": "Compila gli indicatori", "Dashboard": "Il tuo punteggio",
              "Confronto": "Confronto tra anni", "Report": "Rapporto stampabile", "Salva / carica": "Salva e riprendi"}
+
+
+_CATALOGO = json.loads((FRONTEND / "static" / "data" / "kpi-catalog.json").read_text(encoding="utf-8"))
+NOMI_AREE = {a["id"]: a["nome"] for a in _CATALOGO["aree"]}
+
+
+def area(pagina, id_area):
+    """Apre un'area nella pagina di compilazione (ogni indicatore sta nella sua area) e attende lo spostamento del focus."""
+    pagina.click(f'nav[aria-label="Aree di compilazione"] button:has-text("{NOMI_AREE[id_area]}")')
+    pagina.wait_for_function("document.activeElement && document.activeElement.id === 'titolo-area'")
 
 
 def tab(nome):

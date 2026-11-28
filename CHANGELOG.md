@@ -7,6 +7,13 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Modificato (compilazione a settori, issue #18)
+
+- La pagina «Compila gli indicatori» mostra **un'area per volta**: elenco delle aree a sinistra sugli schermi larghi e in alto (due colonne) sul telefono, con stato per area («3 di 7 compilati», spunta quando è completa), indicatore «Area N di M · X di Y indicatori compilati» e pulsanti «Area precedente / successiva» (l'ultima porta a «Il tuo punteggio»); al cambio area il focus passa al titolo, annunciato dai lettori di schermo
+- La **descrizione estesa** di ogni indicatore è sempre visibile, accanto a valutazione e note (una sotto l'altra su telefono)
+- Le schede principali vanno a capo invece di scorrere (prima le ultime due erano nascoste anche a 1180 px); icona dell'ultima area a contorno come le altre
+- Test: navigazione tra aree e focus, stato per area, descrizione visibile accanto alle note, posizione dell'elenco su schermo largo e stretto, percorso fino al punteggio
+
 ### Modificato (leggibilità e linguaggio del frontend, Linee guida AgID)
 
 - Testo base a 18 px e nessun testo sotto i 14 px; interfaccia in italiano con «indicatori» al posto di «KPI» («KPI» solo come «(KPI)» alla prima occorrenza); schede più esplicative (Dati dell'organizzazione, Compila gli indicatori, Il tuo punteggio, Confronto tra anni, Rapporto stampabile, Salva e riprendi); «Non valutato» al posto di «N/V»; «punteggio» al posto di «score»

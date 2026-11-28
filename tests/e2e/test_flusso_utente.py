@@ -1,21 +1,21 @@
 # tests/e2e/test_flusso_utente.py — interazione completa, persistenza, import/export (issue #25, #27).
 import json
 
-from .conftest import tab, vai
+from .conftest import NOMI_AREE, area, tab, vai
 
 
 def test_flusso_completo(pagina):
     p = pagina
     p.fill("#nome", "ARPA FVG"); p.fill("#anno", "2025"); p.click("text=Fascia 1")
     vai(p, "Compilazione")
-    p.select_option("#v-c1", "Parziale"); p.select_option("#v-r1", "No")
+    p.select_option("#v-c1", "Parziale"); area(p, "retribuzione"); p.select_option("#v-r1", "No")
     vai(p, "Dashboard")
     assert "Punteggio complessivo: 7.5%" in p.inner_text(".alert")
     vai(p, "Confronto"); p.click("text=Salva l'anno 2025")
     assert "salvato nello storico" in p.inner_text(".alert")
     vai(p, "Organizzazione"); p.fill("#anno", "2026")
-    vai(p, "Compilazione")
-    p.select_option("#v-c1", "Sì"); p.select_option("#v-r1", "Parziale")
+    vai(p, "Compilazione"); area(p, "cultura")
+    p.select_option("#v-c1", "Sì"); area(p, "retribuzione"); p.select_option("#v-r1", "Parziale")
     p.fill("textarea[aria-label^='Note: ']", "Verbale CdA")
     vai(p, "Confronto")
     assert "(+17.5 punti)" in p.inner_text("p.fw-bold")
@@ -28,7 +28,7 @@ def test_flusso_completo(pagina):
 
 def test_calcolatore(pagina):
     p = pagina
-    p.click("text=Fascia 1"); vai(p, "Compilazione")
+    p.click("text=Fascia 1"); vai(p, "Compilazione"); area(p, "retribuzione")
     box = "details.mt-2:has(#c-r1-retr_uomini)"
     p.locator(box + " > summary").click()
     p.locator(box + " button").click()
@@ -110,3 +110,71 @@ def test_icona_aiuto_apribile_da_tastiera(pagina):
     assert b.get_attribute("aria-expanded") == "false" and not p.is_visible("#aiuto-nome")
     vai(p, "Compilazione")
     assert p.locator("button[aria-controls^='aiuto-val-']").count() > 0 and p.locator("button[aria-controls^='aiuto-note-']").count() > 0
+
+
+NAV = 'nav[aria-label="Aree di compilazione"]'
+
+
+def test_compilazione_a_settori(pagina):
+    """Issue #18: una sola area per volta, con stato per area, «Area N di M» e focus spostato al cambio area."""
+    p = pagina
+    vai(p, "Compilazione")
+    n = p.locator(NAV + " button").count()
+    assert n == len(NOMI_AREE) and p.locator("h2#titolo-area").count() == 1
+    assert p.get_attribute(NAV + " li:first-child button", "aria-current") == "step"
+    assert f"Area 1 di {n}" in p.inner_text("#conteggio")
+    p.click("text=Area successiva")
+    assert f"Area 2 di {n}" in p.inner_text("#conteggio")
+    assert p.evaluate("document.activeElement.id") == "titolo-area"          # focus al titolo della nuova area
+    assert p.get_attribute(NAV + " li:nth-child(2) button", "aria-current") == "step"
+    p.click("text=Area precedente")
+    assert f"Area 1 di {n}" in p.inner_text("#conteggio")
+
+
+def test_stato_di_compilazione_per_area(pagina):
+    p = pagina
+    vai(p, "Compilazione")
+    totale = p.locator(".kpi select").count()
+    primo = NAV + " li:first-child button"
+    assert f"0 di {totale} compilati" in p.inner_text(primo)
+    assert p.inner_text("#conteggio").split("·")[1].strip().startswith("0 di ")      # nessun indicatore compilato in tutto
+    for i in range(totale):
+        p.locator(".kpi select").nth(i).select_option("Sì")
+    assert f"{totale} di {totale} compilati" in p.inner_text(primo)
+    assert p.locator(primo + " svg").count() == 2                              # icona dell'area + spunta di area completa
+    assert f"{totale} di " in p.inner_text("#conteggio")
+
+
+def test_descrizione_estesa_sempre_visibile_accanto_alle_note(pagina):
+    p = pagina
+    vai(p, "Compilazione")
+    blocco = p.locator(".kpi").first
+    assert "Che cosa significa" in blocco.inner_text()
+    desc = blocco.locator("p").first
+    assert desc.is_visible() and len(desc.inner_text()) > 30                   # non è nascosta in un riquadro da aprire
+    assert blocco.locator("textarea").is_visible()
+    d, t = desc.bounding_box(), blocco.locator("textarea").bounding_box()
+    assert t["x"] > d["x"] + d["width"] - 1                                    # a destra della descrizione (schermo largo)
+
+
+def test_posizione_elenco_aree(browser, url):
+    """A sinistra sugli schermi larghi, sopra il contenuto sul telefono."""
+    for larghezza, a_sinistra in ((1280, True), (390, False)):
+        ctx = browser.new_context(viewport={"width": larghezza, "height": 800}); q = ctx.new_page(); q.goto(url); q.wait_for_selector("h1")
+        vai(q, "Compilazione")
+        nav, corpo = q.locator(NAV).bounding_box(), q.locator("#titolo-area").bounding_box()
+        if a_sinistra:
+            assert nav["x"] + nav["width"] <= corpo["x"] + 1, "elenco non a sinistra"
+        else:
+            assert nav["y"] + nav["height"] <= corpo["y"] + 1, "elenco non sopra il contenuto"
+        assert not q.evaluate("document.documentElement.scrollWidth > innerWidth")
+        ctx.close()
+
+
+def test_ultima_area_porta_al_punteggio(pagina):
+    p = pagina
+    vai(p, "Compilazione")
+    for _ in range(len(NOMI_AREE) - 1):
+        p.click("text=Area successiva")
+    p.click("text=Vedi il punteggio")
+    assert "Il tuo punteggio" in p.inner_text("h1")
