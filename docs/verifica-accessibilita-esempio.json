@@ -1,0 +1,358 @@
+{
+  "version": "2.0",
+  "compilazione_parziale": true,
+  "kpi_compilati": 24,
+  "kpi_totali": 31,
+  "azienda": {
+    "nome": "Ente di prova",
+    "settore": "Servizi",
+    "fascia": 3,
+    "anno": 2026
+  },
+  "kpi_values": {
+    "c1": {
+      "valore": "Sì",
+      "note": "Verbale del CdA del 12 marzo",
+      "percentuale": ""
+    },
+    "c2": {
+      "valore": "Parziale",
+      "note": "",
+      "percentuale": ""
+    },
+    "c3": {
+      "valore": "No",
+      "note": "",
+      "percentuale": ""
+    },
+    "c4": {
+      "valore": "Sì",
+      "note": "",
+      "percentuale": ""
+    },
+    "c5": {
+      "valore": "Sì",
+      "note": "",
+      "percentuale": ""
+    },
+    "c6": {
+      "valore": "Parziale",
+      "note": "",
+      "percentuale": ""
+    },
+    "c7": {
+      "valore": "Sì",
+      "note": "",
+      "percentuale": ""
+    },
+    "g1": {
+      "valore": "Parziale",
+      "note": "",
+      "percentuale": ""
+    },
+    "g2": {
+      "valore": "No",
+      "note": "",
+      "percentuale": ""
+    },
+    "g3": {
+      "valore": "Sì",
+      "note": "",
+      "percentuale": ""
+    },
+    "g4": {
+      "valore": "Sì",
+      "note": "",
+      "percentuale": ""
+    },
+    "g5": {
+      "valore": "Parziale",
+      "note": "",
+      "percentuale": ""
+    },
+    "h1": {
+      "valore": "Sì",
+      "note": "",
+      "percentuale": ""
+    },
+    "h2": {
+      "valore": "Parziale",
+      "note": "",
+      "percentuale": ""
+    },
+    "h3": {
+      "valore": "No",
+      "note": "",
+      "percentuale": ""
+    },
+    "h4": {
+      "valore": "Sì",
+      "note": "",
+      "percentuale": ""
+    },
+    "h5": {
+      "valore": "Sì",
+      "note": "",
+      "percentuale": ""
+    },
+    "h6": {
+      "valore": "Parziale",
+      "note": "",
+      "percentuale": ""
+    },
+    "oc1": {
+      "valore": "N/V",
+      "note": "",
+      "percentuale": ""
+    },
+    "oc2": {
+      "valore": "Sì",
+      "note": "",
+      "percentuale": ""
+    },
+    "oc3": {
+      "valore": "N/V",
+      "note": "",
+      "percentuale": ""
+    },
+    "oc4": {
+      "valore": "Parziale",
+      "note": "",
+      "percentuale": ""
+    },
+    "oc5": {
+      "valore": "No",
+      "note": "",
+      "percentuale": ""
+    },
+    "oc6": {
+      "valore": "Sì",
+      "note": "",
+      "percentuale": ""
+    },
+    "oc7": {
+      "valore": "Sì",
+      "note": "",
+      "percentuale": ""
+    },
+    "r1": {
+      "valore": "Parziale",
+      "note": "",
+      "percentuale": ""
+    },
+    "r2": {
+      "valore": "N/V",
+      "note": "",
+      "percentuale": ""
+    },
+    "r3": {
+      "valore": "N/V",
+      "note": "",
+      "percentuale": ""
+    },
+    "ge1": {
+      "valore": "N/V",
+      "note": "",
+      "percentuale": ""
+    },
+    "ge2": {
+      "valore": "N/V",
+      "note": "",
+      "percentuale": ""
+    },
+    "ge3": {
+      "valore": "N/V",
+      "note": "",
+      "percentuale": ""
+    },
+    "ge4": {
+      "valore": "N/V",
+      "note": "",
+      "percentuale": ""
+    },
+    "ge5": {
+      "valore": "N/V",
+      "note": "",
+      "percentuale": ""
+    }
+  },
+  "calc_data": {},
+  "storico": [
+    {
+      "azienda": {
+        "nome": "Ente di prova",
+        "settore": "Servizi",
+        "fascia": 3,
+        "anno": 2025
+      },
+      "kpi_values": {
+        "c1": {
+          "valore": "Parziale",
+          "note": "",
+          "percentuale": ""
+        },
+        "c2": {
+          "valore": "No",
+          "note": "",
+          "percentuale": ""
+        },
+        "c3": {
+          "valore": "Sì",
+          "note": "",
+          "percentuale": ""
+        },
+        "c4": {
+          "valore": "Parziale",
+          "note": "",
+          "percentuale": ""
+        },
+        "c5": {
+          "valore": "No",
+          "note": "",
+          "percentuale": ""
+        },
+        "c6": {
+          "valore": "Sì",
+          "note": "",
+          "percentuale": ""
+        },
+        "c7": {
+          "valore": "Parziale",
+          "note": "",
+          "percentuale": ""
+        },
+        "g1": {
+          "valore": "No",
+          "note": "",
+          "percentuale": ""
+        },
+        "g2": {
+          "valore": "Sì",
+          "note": "",
+          "percentuale": ""
+        },
+        "g3": {
+          "valore": "Parziale",
+          "note": "",
+          "percentuale": ""
+        },
+        "g4": {
+          "valore": "No",
+          "note": "",
+          "percentuale": ""
+        },
+        "g5": {
+          "valore": "Sì",
+          "note": "",
+          "percentuale": ""
+        },
+        "h1": {
+          "valore": "Parziale",
+          "note": "",
+          "percentuale": ""
+        },
+        "h2": {
+          "valore": "No",
+          "note": "",
+          "percentuale": ""
+        },
+        "h3": {
+          "valore": "Sì",
+          "note": "",
+          "percentuale": ""
+        },
+        "h4": {
+          "valore": "Parziale",
+          "note": "",
+          "percentuale": ""
+        },
+        "h5": {
+          "valore": "No",
+          "note": "",
+          "percentuale": ""
+        },
+        "h6": {
+          "valore": "Sì",
+          "note": "",
+          "percentuale": ""
+        },
+        "oc1": {
+          "valore": "N/V",
+          "note": "",
+          "percentuale": ""
+        },
+        "oc2": {
+          "valore": "N/V",
+          "note": "",
+          "percentuale": ""
+        },
+        "oc3": {
+          "valore": "N/V",
+          "note": "",
+          "percentuale": ""
+        },
+        "oc4": {
+          "valore": "N/V",
+          "note": "",
+          "percentuale": ""
+        },
+        "oc5": {
+          "valore": "N/V",
+          "note": "",
+          "percentuale": ""
+        },
+        "oc6": {
+          "valore": "N/V",
+          "note": "",
+          "percentuale": ""
+        },
+        "oc7": {
+          "valore": "N/V",
+          "note": "",
+          "percentuale": ""
+        },
+        "r1": {
+          "valore": "N/V",
+          "note": "",
+          "percentuale": ""
+        },
+        "r2": {
+          "valore": "N/V",
+          "note": "",
+          "percentuale": ""
+        },
+        "r3": {
+          "valore": "N/V",
+          "note": "",
+          "percentuale": ""
+        },
+        "ge1": {
+          "valore": "N/V",
+          "note": "",
+          "percentuale": ""
+        },
+        "ge2": {
+          "valore": "N/V",
+          "note": "",
+          "percentuale": ""
+        },
+        "ge3": {
+          "valore": "N/V",
+          "note": "",
+          "percentuale": ""
+        },
+        "ge4": {
+          "valore": "N/V",
+          "note": "",
+          "percentuale": ""
+        },
+        "ge5": {
+          "valore": "N/V",
+          "note": "",
+          "percentuale": ""
+        }
+      }
+    }
+  ],
+  "esportato": "2026-11-28T09:00:00.000Z"
+}

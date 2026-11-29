@@ -118,7 +118,7 @@ I test end-to-end e di accessibilità (`tests/e2e/`, Chromium + axe-core) richie
 
 Lo strumento è sviluppato con attenzione alle **Linee Guida AGID sull'accessibilità** (WCAG 2.1 livello AA).
 
-L'interfaccia usa il Design System .italia (Bootstrap Italia). A ogni modifica la CI esegue una scansione automatica WCAG 2.1 AA (axe-core) su tutte le viste, oltre a controlli su dimensione del testo, navigazione da tastiera e responsività. Questi controlli coprono solo una parte dei requisiti: la dichiarazione di accessibilità sarà pubblicata dopo una verifica manuale con lettori di schermo.
+L'interfaccia usa il Design System .italia (Bootstrap Italia). A ogni modifica la CI esegue una scansione automatica WCAG 2.1 AA (axe-core) su tutte le viste, oltre a controlli su dimensione del testo, navigazione da tastiera e responsività. Questi controlli coprono solo una parte dei requisiti: la dichiarazione di accessibilità sarà pubblicata dopo una verifica manuale con lettori di schermo, per la quale c'è una lista di controllo in [`docs/verifica-accessibilita.md`](docs/verifica-accessibilita.md).
 
 Per segnalare problemi di accessibilità: <https://github.com/jobonaf/uni-pdr-125-kpi/issues>
 

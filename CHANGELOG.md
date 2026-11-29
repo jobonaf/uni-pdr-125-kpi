@@ -7,6 +7,10 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+
+- `docs/verifica-accessibilita.md`: lista di controllo per la verifica manuale di accessibilità (57 righe su tastiera, lettori di schermo, visione, telefono, stampa e linguaggio, con riferimenti WCAG 2.1), difetti già noti, registro delle sessioni e passi per la dichiarazione di accessibilità AgID; `docs/verifica-accessibilita-esempio.json` come dati di prova da importare; test di coerenza
+
 ## [0.3.0] - 2026-11-28
 
 ### Rimosso
