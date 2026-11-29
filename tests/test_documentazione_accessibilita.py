@@ -9,7 +9,7 @@ DOC = (ROOT / "docs" / "verifica-accessibilita.md").read_text(encoding="utf-8")
 
 def test_id_delle_righe_univoci():
     ids = re.findall(r"^\| ([A-HN]\d+) \|", DOC, re.M)
-    assert len(ids) > 40 and len(ids) == len(set(ids))
+    assert len(ids) > 40 and len(ids) == len(set(ids)) and {"N1", "N8"} <= set(ids)
 
 
 def test_righe_collegate_ai_difetti_noti_esistono():

@@ -67,3 +67,9 @@ body { font-size: 1rem; line-height: 1.6; }
 @media (max-width: 767.98px) {
   .tab-punteggi th:nth-child(n+4), .tab-punteggi td:nth-child(n+4) { display: none; }   /* sul telefono: dati sotto il nome dell'area */
 }
+
+/* Link «Salta al contenuto»: visibile solo quando riceve il focus */
+.salta { position: absolute; left: -9999px; top: .5rem; }
+.salta:focus { left: .5rem; z-index: 1000; background: #fff; color: #004d99; padding: .5rem 1rem; border: 2px solid #06c; }
+/* Campo file nascosto ma raggiungibile da tastiera: il focus si vede sul pulsante */
+.file-dati:focus + label { outline: 3px solid #06c; outline-offset: 2px; }

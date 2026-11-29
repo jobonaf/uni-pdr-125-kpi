@@ -14,19 +14,21 @@ Scansione axe-core su tutte le viste (contrasto, nomi e ruoli ARIA, struttura), 
 orizzontale a 360, 390, 768 e 1280 px, navigazione da tastiera tra schede, fasce e valutazioni, apertura da tastiera delle icone (i),
 assenza di parole inglesi nei testi. Vedi `tests/e2e/`.
 
-## 2. Difetti già noti (misurati il 28/11/2026 con Chromium)
+## 2. Difetti trovati prima della prima sessione (corretti: da riverificare)
 
-Vanno corretti prima della verifica oppure registrati come non conformità: altrimenti falliranno le righe indicate.
+Misurati il 28/11/2026 con Chromium e poi corretti. I test `tests/e2e/test_correzioni_accessibilita.py` impediscono che tornino, ma
+**non sostituiscono la prova con un lettore di schermo**: le righe collegate vanno comunque verificate.
 
-| ID | Difetto osservato | WCAG | Righe collegate |
-|---|---|---|---|
-| N1 | Dopo Invio su una scheda il **focus finisce su `body`**: la scheda viene ricreata e chi usa la tastiera riparte dall'inizio della pagina | 2.4.3 | A2, B3 |
-| N2 | `<main>` ha `aria-live="polite"`: a ogni cambio di vista il lettore di schermo può **rileggere l'intera pagina** | 4.1.3 | B3, B4 |
-| N3 | Il nome accessibile dei campi dell'organizzazione include il pulsante (i): è «Nome**Mostra o nascondi la spiegazione**» (anche il comando vocale «clic Nome» non funziona) | 4.1.2, 2.5.3 | C1, C3 |
-| N4 | Le card della fascia hanno `role="radio"` ma **le frecce non spostano la scelta** (comportamento atteso dal gruppo di opzioni) | 4.1.2, 2.1.1 | A4, C4 |
-| N5 | Il **titolo della pagina** è lo stesso in tutte le viste | 2.4.2 | B2 |
-| N6 | Nessun link «Salta al contenuto»; prima del contenuto ci sono sei pulsanti di navigazione (c'è il riferimento `main`) | 2.4.1 | A3, B2 |
-| N7 | Tutti i pulsanti (i) hanno lo stesso nome: non dicono a quale campo si riferiscono | 2.4.6, 4.1.2 | C3 |
+| ID | Difetto osservato | WCAG | Stato | Righe collegate |
+|---|---|---|---|---|
+| N1 | Dopo Invio su una scheda il focus finiva su `body` (la scheda veniva ricreata); lo stesso accadeva dopo molte azioni nella pagina | 2.4.3 | Corretto: il focus va al titolo della vista; nelle altre azioni resta sul controllo | A2, B3 |
+| N2 | `<main>` aveva `aria-live="polite"`: a ogni cambio di vista poteva essere riletta l'intera pagina | 4.1.3 | Corretto: tolto; si annuncia il titolo su cui va il focus | B3, B4 |
+| N3 | Il nome accessibile dei campi includeva il pulsante (i): «NomeMostra o nascondi la spiegazione» | 4.1.2, 2.5.3 | Corretto: il pulsante sta accanto all'etichetta, non dentro | C1, C3 |
+| N4 | Le card della fascia avevano `role="radio"` ma le frecce non spostavano la scelta | 4.1.2, 2.1.1 | Corretto: frecce (con ritorno al primo/ultimo) e un solo elemento nell'ordine di `Tab` | A4, C4 |
+| N5 | Il titolo della pagina era lo stesso in tutte le viste | 2.4.2 | Corretto: «Vista — Strumento di autovalutazione UNI/PdR 125:2022» | B2 |
+| N6 | Nessun link «Salta al contenuto» | 2.4.1 | Corretto: primo elemento raggiungibile con `Tab` | A3, B2 |
+| N7 | Tutti i pulsanti (i) avevano lo stesso nome | 2.4.6, 4.1.2 | Corretto: «Spiegazione: Nome», «Spiegazione: valutazione di «…»» | C3 |
+| N8 | «Apri un file salvato» usava un campo `hidden`: **non raggiungibile da tastiera** | 2.1.1 | Corretto: campo nascosto alla vista ma focalizzabile, con il focus visibile sul pulsante | A1, C6 |
 
 ## 3. Preparazione
 
@@ -152,9 +154,9 @@ all'indirizzo email dell'RTD pubblicato su IndicePA. Riferimento: <https://www.a
 
 1. **Stato di conformità** — «conforme», «parzialmente conforme» o «non conforme», ricavato contando i punti di controllo soddisfatti della UNI CEI EN 301 549; AgID mette a disposizione il *Modello di autovalutazione* (allegato 2 alle Linee guida). Le righe ✖ di questa lista, con i test automatici, sono la base.
 2. **Contenuti, sezioni e funzioni non accessibili**, se la conformità non è totale: elencare le righe ✖ rimaste aperte.
-3. **Meccanismo di feedback** con recapiti: serve un canale reale (ad esempio un indirizzo email dell'ente) e va indicato nella dichiarazione. Se l'ente non risponde entro 30 giorni, chi ha segnalato può rivolgersi al Difensore civico per il digitale (la «procedura di attuazione»).
+3. **Meccanismo di feedback** con recapiti: serve un canale reale (ad esempio un indirizzo email dell'ente, non un account GitHub) e va indicato nella dichiarazione. Se l'ente non risponde entro 30 giorni, chi ha segnalato può rivolgersi al Difensore civico per il digitale (la «procedura di attuazione»).
 4. **Informazioni sull'applicazione e sull'amministrazione**, richieste dal modello.
-5. **Pubblicazione**: al termine si riceve un link da esporre nel *footer* del sito con l'etichetta «Dichiarazione di accessibilità» (o «Accessibilità»). **Oggi la pagina non ha un footer**: va aggiunto, con il link e un riferimento al meccanismo di feedback.
+5. **Pubblicazione**: al termine si riceve un link da esporre nel *footer* del sito con l'etichetta «Dichiarazione di accessibilità» (o «Accessibilità»). Il footer c'è già, con l'avviso «dichiarazione in preparazione» e un link provvisorio di segnalazione verso GitHub: dopo la pubblicazione va sostituito con il link alla dichiarazione, e il canale di segnalazione con un recapito dell'ente (chi non ha un account GitHub non può usarlo).
 6. **Aggiornamento**: la dichiarazione va riesaminata e, se serve, aggiornata ogni anno entro il 23 settembre; gli obiettivi di accessibilità si pubblicano entro il 31 marzo.
 
 **Da chiarire con l'RTD prima di tutto:** chi è l'ente titolare dell'applicazione e se ricade nell'obbligo. Oggi il sito è pubblicato su un

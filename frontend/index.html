@@ -8,13 +8,21 @@
   <link rel="stylesheet" href="static/css/app.css">
 </head>
 <body>
+  <a class="salta" href="#main">Salta al contenuto</a>
   <header class="it-header-slim-wrapper"><div class="container py-2 text-white"><strong>Strumento di autovalutazione — UNI/PdR 125:2022</strong>
     <span class="small ms-2">strumento di autovalutazione, non sostituisce la certificazione accreditata</span></div></header>
   <nav class="container mt-3 no-print" aria-label="Sezioni">
     <ul class="nav nav-tabs" id="tabs"></ul>
   </nav>
-  <main class="container my-4" id="main" aria-live="polite">Caricamento…</main>
+  <main class="container my-4" id="main" tabindex="-1">Caricamento…</main>
   <script type="module" src="static/js/app.js"></script>
+  <footer class="container mb-4 pt-3 border-top small no-print">
+    <p class="mb-1"><strong>Accessibilità.</strong> La dichiarazione di accessibilità è in preparazione.
+      <!-- Dopo la pubblicazione su form.agid.gov.it sostituire con il link «Dichiarazione di accessibilità» -->
+    </p>
+    <p class="mb-0"><a href="https://github.com/jobonaf/uni-pdr-125-kpi/issues/new?title=Segnalazione%20di%20accessibilit%C3%A0">Segnala un problema di accessibilità</a>
+      (si apre una pagina di GitHub).</p>
+  </footer>
   <noscript>Per usare lo strumento è necessario abilitare JavaScript.</noscript>
 </body>
 </html>

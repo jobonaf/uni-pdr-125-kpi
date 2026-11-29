@@ -80,7 +80,9 @@ def pagina(contesto, url):
     p.on("response", lambda r: r.status >= 400 and p.errori.append(f"{r.status} {r.url}"))
     p.goto(url)
     p.wait_for_selector("h1")
-    return p
+    yield p
+    # in ogni test: nessun errore JavaScript in console né richiesta fallita (un errore a metà del disegno lascia la pagina rotta)
+    assert not p.errori, f"errori nella pagina: {p.errori[:3]}"
 
 
 def vai(pagina, nome):

@@ -11,6 +11,14 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 
 - `docs/verifica-accessibilita.md`: lista di controllo per la verifica manuale di accessibilità (57 righe su tastiera, lettori di schermo, visione, telefono, stampa e linguaggio, con riferimenti WCAG 2.1), difetti già noti, registro delle sessioni e passi per la dichiarazione di accessibilità AgID; `docs/verifica-accessibilita-esempio.json` come dati di prova da importare; test di coerenza
 
+### Corretto (accessibilità, difetti N1–N8 della lista di controllo)
+
+- Dopo il cambio di scheda il **focus va al titolo della vista** (prima finiva su `body`) e nelle altre azioni resta sul controllo che l'aveva; tolto `aria-live` da `<main>`; titolo della pagina diverso per ogni vista; link «Salta al contenuto»
+- Campi dell'organizzazione con nome accessibile pulito (il pulsante (i) non è più dentro l'etichetta) e pulsanti (i) con nomi distinti; card della fascia navigabili con le frecce
+- **«Apri un file salvato» ora è raggiungibile da tastiera** (il campo file era nascosto con `hidden`)
+- Aggiunto il footer con l'avviso sulla dichiarazione di accessibilità e un link provvisorio di segnalazione
+- Test: `tests/e2e/test_correzioni_accessibilita.py`
+
 ## [0.3.0] - 2026-11-28
 
 ### Rimosso
