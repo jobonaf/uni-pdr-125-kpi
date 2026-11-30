@@ -208,3 +208,47 @@ def test_nota_sugli_indicatori_equivalenti(pagina):
     assert "Applicabile alle organizzazioni di fascia 1–2" in p.inner_text("main") and "benchmark di settore" in p.inner_text("main")
     vai(p, "Organizzazione"); p.click("text=Fascia 3"); vai(p, "Compilazione"); area(p, "crescita")
     assert "Applicabile alle organizzazioni di fascia 3–4" in p.inner_text("main") and "biennio precedente" in p.inner_text("main")
+
+
+def test_calcolatore_per_ogni_indicatore_quantitativo_in_ogni_fascia(pagina):
+    """Issue #15: tutti gli indicatori quantitativi applicabili alla fascia hanno il loro calcolatore."""
+    from .conftest import _CATALOGO
+    p = pagina
+    for fascia in (1, 2, 3, 4):
+        vai(p, "Organizzazione"); p.click(f"text=Fascia {fascia}")
+        vai(p, "Compilazione")
+        attesi = {k["id"] for a in _CATALOGO["aree"] for k in a["kpi"] if k["tipo"] == "quantitativo" and fascia in k["fasceRichieste"]}
+        trovati = set()
+        for i in range(p.locator(NAV + " button").count()):
+            p.locator(NAV + " button").nth(i).click()
+            p.wait_for_function("document.activeElement && document.activeElement.id === 'titolo-area'")
+            trovati |= set(p.evaluate("[...document.querySelectorAll('input[id^=c-]')].map(e => e.id.split('-')[1])"))
+        assert trovati == attesi, f"fascia {fascia}: calcolatori {sorted(trovati)} ≠ indicatori quantitativi {sorted(attesi)}"
+
+
+def test_calcolatori_oc2_g5_r2(pagina):
+    p = pagina                                                    # fascia 3 predefinita
+    vai(p, "Compilazione"); area(p, "crescita")
+    box = "details.mt-2:has(#c-oc2-perc_donne)"
+    p.locator(box + " > summary").click()
+    assert "«Parziale» va scelto a mano" in p.locator(box).inner_text()
+    p.fill("#c-oc2-perc_donne", "45"); p.fill("#c-oc2-media_settore", "33"); p.locator(box + " button").click()
+    assert p.input_value("#v-oc2") == "Sì"
+    assert "1 di 5 compilati" in p.locator(NAV + ' button:has-text("Opportunità")').inner_text()      # il conteggio dell'area si aggiorna
+    assert "Scarto rispetto alla media di settore (punti percentuali): 12.0 → Sì" in p.locator(box + " [role=status]").inner_text()
+
+    area(p, "governance")
+    box = "details.mt-2:has(#c-g5-donne_cda)"
+    p.locator(box + " > summary").click()
+    p.fill("#c-g5-donne_cda", "2"); p.fill("#c-g5-uomini_cda", "6"); p.locator(box + " button").click()
+    assert p.input_value("#v-g5") == "No" and "25.0 → No" in p.locator(box + " [role=status]").inner_text()
+    p.fill("#c-g5-donne_cda", "3"); p.locator(box + " button").click()                      # 3 su 9 = esattamente 1/3
+    assert p.input_value("#v-g5") == "Sì"
+
+    area(p, "retribuzione")
+    box = "details.mt-2:has(#c-r2-promossi_uomini)"
+    p.locator(box + " > summary").click()
+    for campo, valore in (("promossi_uomini", "5"), ("totale_uomini", "10"), ("promosse_donne", "6"), ("totale_donne", "10")):
+        p.fill(f"#c-r2-{campo}", valore)
+    p.locator(box + " button").click()
+    assert p.input_value("#v-r2") == "Sì" and "-10.0 → Sì" in p.locator(box + " [role=status]").inner_text()

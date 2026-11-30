@@ -85,8 +85,8 @@ frontend/                   # sito statico pubblicato su GitHub Pages
 `CALCOLATORI_KPI` (in `kpi_catalog.py`) descrive ogni calcolatore **solo con dati**
 (input, tipo di formula, soglie), senza funzioni: è quindi serializzabile in JSON e
 riusabile lato client. `src/logic/calcolatori.py` ne interpreta `formula`
-(`differenza`, `percentuale`, `gap_percentuale`) e `valutazione`
-(`maggiore_uguale`, `minore`). Livelli `data` e `logic` non importano Streamlit
+(`differenza`, `percentuale`, `gap_percentuale`, `quota_minoritaria`, `percentuale_meno_riferimento`, `differenza_di_percentuali`) e `valutazione`
+(`maggiore_uguale`, `minore`, `minore_uguale`; `soglia_parziale` facoltativa). Livelli `data` e `logic` non importano Streamlit
 (verificato da `tests/test_calcolatori.py`).
 
 ## Esportazione per il frontend statico

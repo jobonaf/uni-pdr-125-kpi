@@ -7,6 +7,16 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto (calcolatori mancanti, issue #15)
+
+- Calcolatori per **g5, oc2, oc4, oc6, oc7, r2 e r3**: ora tutti i 13 indicatori quantitativi hanno il calcolatore. Le formule e le soglie vengono dalle descrizioni del catalogo (g5: almeno 1/3 del genere meno rappresentato; oc2, oc4, oc6, oc7: almeno +10 punti percentuali rispetto alla media di settore; r2, r3: parità tra uomini e donne)
+- Dove il catalogo dà **una sola soglia** il calcolatore assegna «Sì» o «No» e **non assegna mai «Parziale»**, che resta una scelta manuale (dichiarato sotto il calcolatore); `soglia_parziale` diventa facoltativa
+- Nuovi tipi di formula (`quota_minoritaria`, `percentuale_meno_riferimento`, `differenza_di_percentuali`) e di confronto (`minore_uguale`), con tolleranza di 1e-9 sulle soglie (3 su 9 = esattamente 1/3), in Python e JavaScript
+- `risultato` e `nota` facoltativi nella configurazione dei calcolatori: etichetta del valore calcolato e avvertenza mostrata nell'interfaccia
+- Test: casi calcolati a mano, 398 casi di riferimento condivisi tra Python e JavaScript (`tests/fixtures/calcolatori_nuovi_golden.json`, `scripts/export_golden_calcolatori_nuovi.py`) e prove end-to-end per ogni indicatore in ogni fascia
+- Corretto: dopo il calcolo con un calcolatore l'elenco delle aree e il conteggio «N di M indicatori compilati» non si aggiornavano (valeva anche per i calcolatori già esistenti)
+- Da verificare sul testo della norma: la regola «Sì/No» senza «Parziale», l'interpretazione di r2 e r3 (parità raggiunta se il tasso delle donne è uguale o superiore) e il confronto su totali invece che «per livello»
+
 ### Aggiunto
 
 - `docs/verifica-accessibilita.md`: lista di controllo per la verifica manuale di accessibilità (57 righe su tastiera, lettori di schermo, visione, telefono, stampa e linguaggio, con riferimenti WCAG 2.1), difetti già noti, registro delle sessioni e passi per la dichiarazione di accessibilità AgID; `docs/verifica-accessibilita-esempio.json` come dati di prova da importare; test di coerenza

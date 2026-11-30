@@ -43,8 +43,8 @@ Regole di punteggio (in `calcola_score_area`):
 
 | Funzione | Input | Output | Note |
 |---|---|---|---|
-| `calcola_valore(config, inputs)` | configurazione del calcolatore (da `CALCOLATORI_KPI`), dict degli input | `float` | `formula.tipo`: `differenza`, `percentuale`, `gap_percentuale` |
-| `valuta(config, valore)` | configurazione, valore calcolato | `"Sì"`, `"Parziale"` o `"No"` | `valutazione.confronto`: `maggiore_uguale` o `minore`, con `soglia_si` e `soglia_parziale` |
+| `calcola_valore(config, inputs)` | configurazione del calcolatore (da `CALCOLATORI_KPI`), dict degli input | `float` | `formula.tipo`: `differenza`, `percentuale`, `gap_percentuale`, `quota_minoritaria`, `percentuale_meno_riferimento`, `differenza_di_percentuali` |
+| `valuta(config, valore)` | configurazione, valore calcolato | `"Sì"`, `"Parziale"` o `"No"` | `valutazione.confronto`: `maggiore_uguale`, `minore` o `minore_uguale`, con `soglia_si` e `soglia_parziale` (facoltativa: se manca non si assegna mai «Parziale»); tolleranza di 1e-9 sui confronti con la soglia (3 su 9 vale esattamente 1/3) |
 | `calcola_kpi(kpi_id, inputs)` | id del KPI, dict degli input | `(valore, valutazione)` oppure `None` | `None` se il KPI non ha un calcolatore, manca un input (`None` o `""`) o c'è una divisione per zero |
 
 ### `src/logic/catalogo.py`

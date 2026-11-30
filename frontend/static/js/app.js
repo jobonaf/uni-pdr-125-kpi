@@ -113,10 +113,12 @@ function calcolatore(k, v) {
     if (!r) { esito.textContent = "Compila tutti i campi con valori validi (i totali devono essere maggiori di zero)."; return; }
     v.valore = r.valutazione; v.percentuale = r.valore.toFixed(1); salva();
     document.getElementById(`v-${k.id}`).value = r.valutazione;
-    esito.textContent = `Valore calcolato: ${v.percentuale} → ${r.valutazione}`;
+    render_nav();                                   // aggiorna «N di M compilati» e il conteggio
+    esito.textContent = `${cfg.risultato ?? "Valore calcolato"}: ${v.percentuale} → ${r.valutazione}`;
   };
   return el("details", { class: "mt-2" }, el("summary", { class: "small" }, "Calcolatore"),
     el("p", { class: "small fw-bold mt-2 mb-2" }, cfg.label), campi,
+    cfg.nota ? el("p", { class: "small text-muted mb-2" }, cfg.nota) : null,
     el("button", { class: "btn btn-sm btn-outline-primary", type: "button", onclick: applica }, "Calcola e imposta valutazione"), esito);
 }
 

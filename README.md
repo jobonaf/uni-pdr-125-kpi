@@ -108,7 +108,7 @@ I test end-to-end e di accessibilità (`tests/e2e/`, Chromium + axe-core) richie
 ## Come si usa
 
 1. In **Dati dell'organizzazione** inserire nome, settore e anno, e scegliere la fascia dimensionale (1–4, in base al numero di addetti)
-2. In **Compila gli indicatori** passare area per area (sono 6) scegliendo per ogni indicatore tra `Sì`, `Parziale`, `No` e `Non valutato`; sei dei 13 indicatori quantitativi hanno un calcolatore
+2. In **Compila gli indicatori** passare area per area (sono 6) scegliendo per ogni indicatore tra `Sì`, `Parziale`, `No` e `Non valutato`; tutti i 13 indicatori quantitativi hanno un calcolatore (dove il catalogo dà una sola soglia assegna «Sì» o «No», «Parziale» si sceglie a mano)
 3. In **Il tuo punteggio** verificare il punteggio complessivo (deve essere ≥ 60% per accedere alla certificazione), il radar, il dettaglio per area e gli indicatori ancora da compilare
 4. In **Confronto tra anni** salvare l'annualità e confrontarla con quelle precedenti
 5. In **Rapporto stampabile** stampare o salvare in PDF con la funzione di stampa del browser (Ctrl+P / Cmd+P)

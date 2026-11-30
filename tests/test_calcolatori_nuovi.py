@@ -1,0 +1,83 @@
+# tests/test_calcolatori_nuovi.py — calcolatori g5, oc2, oc4, oc6, oc7, r2, r3 (issue #15).
+import json
+import pathlib
+
+import pytest
+
+from src.data.kpi_catalog import AREE, CALCOLATORI_KPI
+from src.logic.calcolatori import calcola_kpi, valuta
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+GOLDEN = json.loads((ROOT / "tests" / "fixtures" / "calcolatori_nuovi_golden.json").read_text(encoding="utf-8"))
+
+# (indicatore, input, valore atteso, valutazione attesa): calcolati a mano, indipendenti dal codice
+A_MANO = [
+    ("g5", {"donne_cda": 3, "uomini_cda": 6}, 100 / 3, "Sì"),        # esattamente 1/3
+    ("g5", {"donne_cda": 6, "uomini_cda": 3}, 100 / 3, "Sì"),        # vale anche a generi invertiti
+    ("g5", {"donne_cda": 2, "uomini_cda": 6}, 25.0, "No"),
+    ("g5", {"donne_cda": 5, "uomini_cda": 5}, 50.0, "Sì"),
+    ("oc2", {"perc_donne": 45, "media_settore": 33}, 12.0, "Sì"),
+    ("oc2", {"perc_donne": 43, "media_settore": 33}, 10.0, "Sì"),    # sulla soglia
+    ("oc2", {"perc_donne": 42.5, "media_settore": 33}, 9.5, "No"),
+    ("oc4", {"perc_dirigenti_donne": 28, "media_settore": 18}, 10.0, "Sì"),
+    ("oc4", {"perc_dirigenti_donne": 20, "media_settore": 18}, 2.0, "No"),
+    ("oc6", {"donne_prima_linea": 3, "totale_prima_linea": 10, "media_dirigenti_donne": 18}, 12.0, "Sì"),
+    ("oc6", {"donne_prima_linea": 2, "totale_prima_linea": 10, "media_dirigenti_donne": 18}, 2.0, "No"),
+    ("oc7", {"donne_con_delega": 5, "totale_con_delega": 10, "media_dirigenti_donne": 40}, 10.0, "Sì"),
+    ("oc7", {"donne_con_delega": 4, "totale_con_delega": 10, "media_dirigenti_donne": 40}, 0.0, "No"),
+    ("r2", {"promossi_uomini": 5, "totale_uomini": 10, "promosse_donne": 4, "totale_donne": 10}, 10.0, "No"),
+    ("r2", {"promossi_uomini": 5, "totale_uomini": 10, "promosse_donne": 6, "totale_donne": 10}, -10.0, "Sì"),
+    ("r2", {"promossi_uomini": 1, "totale_uomini": 3, "promosse_donne": 2, "totale_donne": 6}, 0.0, "Sì"),   # tassi uguali
+    ("r3", {"uomini_con_variabile": 8, "totale_uomini_variabile": 10, "donne_con_variabile": 6, "totale_donne_variabile": 10}, 20.0, "No"),
+    ("r3", {"uomini_con_variabile": 4, "totale_uomini_variabile": 10, "donne_con_variabile": 4, "totale_donne_variabile": 10}, 0.0, "Sì"),
+]
+
+
+@pytest.mark.parametrize("kpi_id,inputs,valore,valutazione", A_MANO)
+def test_calcolati_a_mano(kpi_id, inputs, valore, valutazione):
+    r = calcola_kpi(kpi_id, inputs)
+    assert r is not None and r[0] == pytest.approx(valore, abs=1e-9) and r[1] == valutazione
+
+
+@pytest.mark.parametrize("kpi_id,inputs", [
+    ("g5", {"donne_cda": 0, "uomini_cda": 0}),
+    ("oc6", {"donne_prima_linea": 1, "totale_prima_linea": 0, "media_dirigenti_donne": 18}),
+    ("r2", {"promossi_uomini": 1, "totale_uomini": 0, "promosse_donne": 1, "totale_donne": 4}),
+    ("r3", {"uomini_con_variabile": 1, "totale_uomini_variabile": 4, "donne_con_variabile": 1, "totale_donne_variabile": 0}),
+])
+def test_totali_a_zero_non_danno_risultato(kpi_id, inputs):
+    assert calcola_kpi(kpi_id, inputs) is None
+
+
+def test_ogni_indicatore_quantitativo_ha_un_calcolatore():
+    quantitativi = {k["id"] for a in AREE for k in a["kpi"] if k["tipo"] == "quantitativo"}
+    assert quantitativi == set(CALCOLATORI_KPI) and len(quantitativi) == 13
+
+
+def test_i_nuovi_calcolatori_non_assegnano_mai_parziale():
+    """Il catalogo dà una sola soglia: «Parziale» resta una scelta manuale."""
+    for kid, casi in GOLDEN.items():
+        assert "soglia_parziale" not in CALCOLATORI_KPI[kid]["valutazione"]
+        assert {c["risultato"][1] for c in casi if c["risultato"]} <= {"Sì", "No"}, kid
+
+
+def test_nota_e_risultato_dichiarati_per_i_nuovi_calcolatori():
+    for kid in GOLDEN:
+        cfg = CALCOLATORI_KPI[kid]
+        assert "«Parziale» va scelto a mano" in cfg["nota"] and cfg["risultato"]
+
+
+def test_valuta_con_e_senza_soglia_parziale():
+    con = {"valutazione": {"confronto": "minore_uguale", "soglia_si": 0, "soglia_parziale": 5}}
+    senza = {"valutazione": {"confronto": "minore_uguale", "soglia_si": 0}}
+    assert [valuta(con, x) for x in (-1, 0, 3, 6)] == ["Sì", "Sì", "Parziale", "No"]
+    assert [valuta(senza, x) for x in (-1, 0, 3, 6)] == ["Sì", "Sì", "No", "No"]
+
+
+def test_golden_nuovi_calcolatori_aggiornati():
+    """Se fallisce: python scripts/export_golden_calcolatori_nuovi.py (e controllare la differenza)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("gen", ROOT / "scripts" / "export_golden_calcolatori_nuovi.py")
+    gen = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gen)
+    assert json.loads(json.dumps(gen.costruisci())) == GOLDEN

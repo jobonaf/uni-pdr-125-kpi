@@ -3,6 +3,8 @@
 // La configurazione dichiarativa dei calcolatori sta in kpi-catalog.json ("calcolatori").
 // Il comportamento è verificato contro tests/fixtures/calcolatori_golden.json.
 
+const EPS = 1e-9;   // tolleranza sui confronti con la soglia (es. 3 su 9 = 1/3 con il rumore dei decimali)
+
 export function calcolaValore(config, inputs) {
   const f = config.formula;
   switch (f.tipo) {
@@ -15,20 +17,33 @@ export function calcolaValore(config, inputs) {
       if (rif <= 0) return 0;
       return ((rif - inputs[f.confronto]) / rif) * 100;
     }
+    case "quota_minoritaria":            // % del genere meno rappresentato sul totale
+      return (Math.min(inputs[f.a], inputs[f.b]) / (inputs[f.a] + inputs[f.b])) * 100;
+    case "percentuale_meno_riferimento": // % calcolata da due conteggi, meno un valore di riferimento
+      return (inputs[f.parte] / inputs[f.totale]) * 100 - inputs[f.riferimento];
+    case "differenza_di_percentuali":    // (parte_a/totale_a - parte_b/totale_b) in punti percentuali
+      return (inputs[f.parte_a] / inputs[f.totale_a] - inputs[f.parte_b] / inputs[f.totale_b]) * 100;
     default:
       throw new Error(`Tipo di formula sconosciuto: ${f.tipo}`);
   }
 }
 
+/** `soglia_parziale` è facoltativa: se manca, il calcolatore non assegna mai «Parziale». */
 export function valuta(config, valore) {
   const v = config.valutazione;
+  const parziale = v.soglia_parziale;
+  const haParziale = parziale !== undefined && parziale !== null;
   if (v.confronto === "maggiore_uguale") {
-    if (valore >= v.soglia_si) return "Sì";
-    return valore >= v.soglia_parziale ? "Parziale" : "No";
+    if (valore >= v.soglia_si - EPS) return "Sì";
+    return haParziale && valore >= parziale - EPS ? "Parziale" : "No";
   }
   if (v.confronto === "minore") {
     if (valore < v.soglia_si) return "Sì";
-    return valore < v.soglia_parziale ? "Parziale" : "No";
+    return haParziale && valore < parziale ? "Parziale" : "No";
+  }
+  if (v.confronto === "minore_uguale") {
+    if (valore <= v.soglia_si + EPS) return "Sì";
+    return haParziale && valore <= parziale + EPS ? "Parziale" : "No";
   }
   throw new Error(`Tipo di confronto sconosciuto: ${v.confronto}`);
 }

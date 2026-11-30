@@ -15,7 +15,7 @@ cd frontend && node --test               # test della logica JavaScript
 Il file JSON scaricato è compatibile con quello prodotto dall'app Streamlit (versione 2.0, rimossa nella 0.3.0). A differenza di quella,
 l'import viene validato: fascia 1–4, id dei KPI noti e valori ammessi; i KPI sconosciuti vengono ignorati con un avviso.
 
-Calcolatori: disponibili per i 6 KPI quantitativi che li definiscono nel catalogo (oc1, oc3, oc5, r1, ge4, ge5).
+Calcolatori: disponibili per tutti i 13 indicatori quantitativi del catalogo.
 
 Report e confronto tra anni sono disponibili; lo storico è una funzione in più del frontend (Streamlit non lo salva nel file).
 

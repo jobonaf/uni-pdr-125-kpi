@@ -11,7 +11,7 @@ Non si attende un confronto di prestazioni: conta la parità di funzioni e la co
 | Dati dell'organizzazione (nome, settore, anno, fascia) | ✅ | con spiegazioni (i) e fascia scelta con spunta |
 | Compilazione per area | ✅ | elenco delle aree con stato, «Area N di M», avanti/indietro |
 | Descrizione estesa dell'indicatore | ✅ | sempre visibile, accanto a valutazione e note |
-| Calcolatori dei 6 indicatori quantitativi | ✅ | stessa logica, verificata con fixture condivise |
+| Calcolatori degli indicatori quantitativi | ✅ | stessa logica per i 6 di Streamlit, in più i 7 mancanti (tutti i 13), verificata con fixture condivise |
 | Punteggio complessivo e soglia di certificazione | ✅ | |
 | Punteggio per area | ✅ | tabella con barre, compilati e contributo |
 | Indicatori da rendicontare non ancora compilati | ✅ | elenco con pulsante «Compila» che apre l'area giusta |
