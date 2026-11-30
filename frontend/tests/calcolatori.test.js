@@ -38,3 +38,23 @@ test("calcolaKpi: null con input mancanti, KPI senza calcolatore o divisione per
   assert.equal(calcolaKpi(catalogo, "oc5", { donne_responsabili: 4, totale_responsabili: 0 }), null);
   assert.equal(calcolaKpi(catalogo, "c1", {}), null);
 });
+
+
+import { descriviCalcolo } from "../static/js/calcolatori.js";
+
+test("descriviCalcolo: dati inseriti, risultato e valutazione scelta a mano", () => {
+  const inputs = { perc_donne: 45, media_settore: 33 };
+  const c = descriviCalcolo(catalogo, "oc2", inputs, "Sì");
+  assert.deepEqual(c.dati.map((d) => d.valore), [45, 33]);
+  assert.equal(c.etichetta, "Scarto rispetto alla media di settore (punti percentuali)");
+  assert.ok(Math.abs(c.valore - 12) < 1e-9 && c.valutazione === "Sì" && c.sceltaAMano === false);
+  assert.equal(descriviCalcolo(catalogo, "oc2", inputs, "Parziale").sceltaAMano, true);   // valutazione diversa da quella calcolata
+  assert.equal(descriviCalcolo(catalogo, "oc2", inputs, "N/V").sceltaAMano, false);
+});
+
+test("descriviCalcolo: null se il calcolo non è completo o non definito", () => {
+  assert.equal(descriviCalcolo(catalogo, "oc2", { perc_donne: 45 }, "Sì"), null);
+  assert.equal(descriviCalcolo(catalogo, "g5", { donne_cda: 0, uomini_cda: 0 }, "Sì"), null);   // totale a zero
+  assert.equal(descriviCalcolo(catalogo, "c1", { x: 1 }, "Sì"), null);                          // indicatore senza calcolatore
+  assert.equal(descriviCalcolo(catalogo, "oc2", undefined, "Sì"), null);
+});

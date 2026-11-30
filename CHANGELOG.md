@@ -7,6 +7,11 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Modificato (rapporto stampabile)
+
+- La tabella del rapporto ha **due colonne** (Indicatore, Valutazione): le colonne «Valore» e «Note», quasi sempre vuote, sono state tolte. Sotto l'indicatore compaiono, **solo quando esistono**, una riga «Calcolo» (dati inseriti nel calcolatore, risultato e, se diversa da quella calcolata, «valutazione scelta a mano»), una riga «Valore indicato» (file importati da Streamlit con un valore ma senza calcolo) e una riga «Note / evidenze»
+- `descriviCalcolo()` in `static/js/calcolatori.js`, con test
+
 ### Aggiunto (calcolatori mancanti, issue #15)
 
 - Calcolatori per **g5, oc2, oc4, oc6, oc7, r2 e r3**: ora tutti i 13 indicatori quantitativi hanno il calcolatore. Le formule e le soglie vengono dalle descrizioni del catalogo (g5: almeno 1/3 del genere meno rappresentato; oc2, oc4, oc6, oc7: almeno +10 punti percentuali rispetto alla media di settore; r2, r3: parità tra uomini e donne)
