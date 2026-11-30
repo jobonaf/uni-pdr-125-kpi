@@ -73,3 +73,6 @@ body { font-size: 1rem; line-height: 1.6; }
 .salta:focus { left: .5rem; z-index: 1000; background: #fff; color: #004d99; padding: .5rem 1rem; border: 2px solid #06c; }
 /* Campo file nascosto ma raggiungibile da tastiera: il focus si vede sul pulsante */
 .file-dati:focus + label { outline: 3px solid #06c; outline-offset: 2px; }
+
+/* Le voci dei dettagli nel rapporto hanno lo stesso corpo delle altre righe «small» */
+.small li { font-size: inherit; }

@@ -65,3 +65,21 @@ export function calcolaKpi(catalogo, kpiId, inputs) {
   if (!Number.isFinite(valore)) return null;
   return { valore, valutazione: valuta(config, valore) };
 }
+
+/**
+ * Descrive il calcolo fatto con un calcolatore, per il rapporto: dati inseriti, risultato e se la valutazione
+ * indicata è stata scelta a mano (diversa da quella calcolata). Restituisce null se il calcolo non è completo.
+ */
+export function descriviCalcolo(catalogo, kpiId, inputs, valutazione) {
+  const cfg = catalogo.calcolatori[kpiId];
+  if (!cfg || !inputs) return null;
+  const r = calcolaKpi(catalogo, kpiId, inputs);
+  if (!r) return null;
+  return {
+    dati: cfg.inputs.map((i) => ({ etichetta: i.label, valore: inputs[i.name] })),
+    etichetta: cfg.risultato ?? "Valore calcolato",
+    valore: r.valore,
+    valutazione: r.valutazione,
+    sceltaAMano: Boolean(valutazione) && valutazione !== "N/V" && valutazione !== r.valutazione,
+  };
+}

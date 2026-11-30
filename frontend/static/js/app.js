@@ -1,6 +1,6 @@
 // frontend/static/js/app.js — interfaccia (DOM). La logica è in scoring.js e stato.js.
 import { calcolaScoreArea, calcolaScoreGlobale, calcolaKpiNonCompilati, kpiApplicabile, certificabile } from "./scoring.js";
-import { calcolaKpi } from "./calcolatori.js";
+import { calcolaKpi, descriviCalcolo } from "./calcolatori.js";
 import { confrontaAnni } from "./confronto.js";
 import { notaEquivalente } from "./catalogo.js";
 import { distribuzioneValutazioni, puntiRadar } from "./grafici.js";
@@ -248,6 +248,19 @@ const tabella = (intest, righe) => el("div", { class: "table-responsive" }, el("
   el("tbody", {}, righe.map((r) => el("tr", {}, r.map((c) => el("td", {}, c)))))));
 const pp = (x) => `${x >= 0 ? "+" : ""}${x.toFixed(1)} punti`;
 
+// Righe di dettaglio sotto l'indicatore nel rapporto: compaiono solo se ci sono (niente colonne quasi vuote).
+function dettagliReport(k, v) {
+  const riga = (titolo, ...testo) => el("div", { class: "small mt-1" }, el("strong", {}, `${titolo}: `), ...testo);
+  const nodi = [];
+  const c = v.percentuale ? descriviCalcolo(catalogo, k.id, stato.calc_data[k.id], v.valore) : null;   // percentuale piena = calcolo applicato
+  if (c) nodi.push(el("div", { class: "small mt-1" }, el("strong", {}, "Calcolo:"),
+    el("ul", { class: "mb-0 ps-3" }, c.dati.map((d) => el("li", {}, `${d.etichetta}: ${d.valore}`))),
+    el("div", {}, `${c.etichetta}: ${c.valore.toFixed(1)} → ${c.valutazione}`, c.sceltaAMano ? ` (valutazione scelta a mano: ${lab(v.valore)})` : "")));
+  else if (v.percentuale) nodi.push(riga("Valore indicato", v.percentuale));
+  if (v.note) nodi.push(riga("Note / evidenze", v.note));
+  return nodi;
+}
+
 function vistaRep() {
   const a = stato.azienda, fascia = a.fascia, cl = catalogo.cluster.find((c) => c.id === fascia);
   const { scoreGlobale, areeDetails } = calcolaScoreGlobale(catalogo, stato.kpi_values, fascia);
@@ -258,8 +271,9 @@ function vistaRep() {
     el("p", { class: "fw-bold" }, `Punteggio complessivo: ${scoreGlobale.toFixed(1)}% — soglia del ${soglia}% ${certificabile(catalogo, scoreGlobale) ? "raggiunta" : "non raggiunta"}`),
     areeDetails.filter((x) => x.totale > 0).map((area) => el("div", { class: "mb-4" },
       el("h2", { class: "h5" }, icona(area.iconaSvg, "icon me-1"), ` ${area.nome} — ${area.score.toFixed(1)}% (${area.completati}/${area.totale} indicatori compilati)`),
-      tabella(["Indicatore", "Valutazione", "Valore", "Note"], area.kpi.filter((k) => kpiApplicabile(k, fascia)).map((k) => {
-        const v = stato.kpi_values[k.id]; return [k.testo, lab(v.valore), v.percentuale || "—", v.note || ""];
+      tabella(["Indicatore", "Valutazione"], area.kpi.filter((k) => kpiApplicabile(k, fascia)).map((k) => {
+        const v = stato.kpi_values[k.id];
+        return [[el("div", {}, k.testo), ...dettagliReport(k, v)], lab(v.valore)];
       })))),
     el("p", { class: "small text-muted" }, `Generato il ${new Date().toLocaleDateString("it-IT")}. Autovalutazione: non sostituisce la certificazione rilasciata da un organismo accreditato.`),
     el("button", { class: "btn btn-primary no-print", type: "button", onclick: () => window.print() }, "Stampa / salva PDF"));

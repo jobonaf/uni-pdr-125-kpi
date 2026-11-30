@@ -252,3 +252,38 @@ def test_calcolatori_oc2_g5_r2(pagina):
         p.fill(f"#c-r2-{campo}", valore)
     p.locator(box + " button").click()
     assert p.input_value("#v-r2") == "Sì" and "-10.0 → Sì" in p.locator(box + " [role=status]").inner_text()
+
+
+def test_rapporto_con_calcoli_e_note_solo_dove_esistono(pagina, contesto, url, tmp_path):
+    """Il rapporto non ha colonne quasi vuote: calcolo e note compaiono sotto l'indicatore solo se ci sono."""
+    p = pagina                                                    # fascia 3
+    vai(p, "Compilazione"); area(p, "crescita")
+    box = "details.mt-2:has(#c-oc2-perc_donne)"
+    p.locator(box + " > summary").click()
+    p.fill("#c-oc2-perc_donne", "45"); p.fill("#c-oc2-media_settore", "33"); p.locator(box + " button").click()
+    p.locator("textarea[aria-label^='Note: ']").first.fill("Dati HR 2026")           # nota sul primo indicatore dell'area
+    vai(p, "Report")
+    for tabella in p.locator("section table").all():
+        assert [t.strip() for t in tabella.locator("thead th").all_inner_texts()] == ["Indicatore", "Valutazione"]
+    corpo = p.inner_text("main")
+    assert "Valore indicato" not in corpo and corpo.count("Calcolo:") == 1 and corpo.count("Note / evidenze:") == 1
+    assert "% donne sull'organico totale: 45" in corpo and "Scarto rispetto alla media di settore (punti percentuali): 12.0 → Sì" in corpo
+    assert "valutazione scelta a mano" not in corpo and "Dati HR 2026" in corpo
+    # se la valutazione viene cambiata a mano dopo il calcolo, il rapporto lo dice
+    vai(p, "Compilazione"); area(p, "crescita"); p.select_option("#v-oc2", "Parziale")
+    vai(p, "Report")
+    assert "valutazione scelta a mano: Parziale" in p.inner_text("main")
+
+
+def test_rapporto_valore_indicato_nei_file_importati_senza_calcolo(pagina, tmp_path):
+    import json
+    from pathlib import Path
+    dati = json.loads((Path(__file__).resolve().parents[2] / "docs" / "verifica-accessibilita-esempio.json").read_text(encoding="utf-8"))
+    dati["kpi_values"]["r1"] = {"valore": "Sì", "note": "", "percentuale": "7.5"}          # come nei file di Streamlit: valore senza calcolo
+    dati["calc_data"] = {}
+    f = tmp_path / "streamlit.json"; f.write_text(json.dumps(dati), encoding="utf-8")
+    p = pagina
+    vai(p, "Salva / carica"); p.set_input_files("input[type=file]", str(f))
+    p.wait_for_selector(".alert-success")
+    vai(p, "Report")
+    assert "Valore indicato: 7.5" in p.inner_text("main") and "Calcolo:" not in p.inner_text("main")
