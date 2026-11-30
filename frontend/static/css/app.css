@@ -22,8 +22,48 @@
   .barra, .barra > span { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   table, h2 { break-inside: avoid; }
 }
-.fascia-card { cursor: pointer; }
-.fascia-card.selected { border: 2px solid var(--bs-primary, #06c); }
+.fascia-card { cursor: pointer; border: 1px solid #5c6f82; border-radius: .25rem; background: #fff; padding: .75rem 1rem; }
+.fascia-card.selected { border-color: #06c; box-shadow: 0 0 0 2px #06c; background: #f0f6fc; }
 .kpi { border-bottom: 1px solid #ddd; padding: 1rem 0; }
 .barra { height: .6rem; background: #e6e9f2; border-radius: .3rem; overflow: hidden; }
 .barra > span { display: block; height: 100%; }
+
+/* Leggibilità (Linee guida AgID): testo base 18 px, mai sotto 14 px */
+html { font-size: 112.5%; }
+body { font-size: 1rem; line-height: 1.6; }
+.small, small { font-size: .875em; }
+
+/* Compilazione a settori: elenco delle aree a sinistra (schermi larghi) o in alto (telefono) */
+.comp { display: grid; gap: 1.5rem; grid-template-columns: 1fr; }
+.comp > * { min-width: 0; }
+.settori { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.settore { display: flex; align-items: center; text-align: left; width: 100%; min-width: 0; background: #fff; border: 1px solid #5c6f82; border-radius: .25rem; padding: .5rem .75rem; }
+.settore.attivo { border-color: #06c; box-shadow: 0 0 0 2px #06c; background: #f0f6fc; font-weight: 600; }
+@media (min-width: 768px) {
+  .comp { grid-template-columns: 17rem 1fr; }
+  .comp > nav { position: sticky; top: 1rem; align-self: start; }
+  .settori { display: flex; flex-direction: column; }
+}
+
+/* Le schede principali vanno a capo invece di scorrere: nessuna scheda resta nascosta */
+#tabs { flex-wrap: wrap; overflow: visible; }
+@media (max-width: 767.98px) {
+  #tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #tabs .nav-link { width: 100%; padding: .6rem .5rem; font-size: .9rem; text-align: left; }
+}
+
+.settore, .settore span { overflow-wrap: anywhere; }
+@media (max-width: 767.98px) { .settore { padding: .5rem; } }
+
+.radar { width: 100%; max-width: 26rem; height: auto; }
+.dist { display: flex; height: 1rem; border-radius: .5rem; overflow: hidden; margin-bottom: .75rem; background: #e6e9f2; }
+.dist span { display: block; height: 100%; }
+.chip { display: inline-block; width: .9rem; height: .9rem; border-radius: .2rem; margin-right: .5rem; vertical-align: -.1rem; }
+
+@media (max-width: 767.98px) {
+  .table th, .table td { padding: .4rem .3rem; }
+  .table td .icon { display: none; }
+}
+@media (max-width: 767.98px) {
+  .tab-punteggi th:nth-child(n+4), .tab-punteggi td:nth-child(n+4) { display: none; }   /* sul telefono: dati sotto il nome dell'area */
+}

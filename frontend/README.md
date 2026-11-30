@@ -7,7 +7,7 @@ python -m http.server -d frontend 8000   # poi aprire http://localhost:8000
 cd frontend && node --test               # test della logica JavaScript
 ```
 
-- `index.html` + `static/js/app.js`: interfaccia (Organizzazione, Compilazione, Dashboard, Confronto, Report, Salva/carica)
+- `index.html` + `static/js/app.js`: interfaccia (Dati dell'organizzazione, Compila gli indicatori (per aree), Il tuo punteggio, Confronto tra anni, Rapporto stampabile, Salva e riprendi)
 - `static/js/scoring.js`, `calcolatori.js`, `stato.js`, `confronto.js`: logica pura, testata contro il Python
 - `static/data/kpi-catalog.json`: generato da `python scripts/export_catalog.py`
 - `static/vendor/bootstrap-italia/`: Bootstrap Italia 2.18.3 incluso nel repository (solo CSS, icone, font Titillium Web) per funzionare anche dietro proxy o offline

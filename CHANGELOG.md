@@ -7,6 +7,30 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto (parità con Streamlit nella pagina «Il tuo punteggio»)
+
+- Tabella dei punteggi per area con barre, indicatori compilati e contributo; grafico radar in SVG con assi numerati e descrizione testuale; distribuzione delle valutazioni (barra segmentata con elenco e percentuali); elenco degli indicatori da rendicontare non ancora compilati con pulsante «Compila» che apre l'area corrispondente
+- `static/js/grafici.js` (`puntiRadar`, `distribuzioneValutazioni`) con test
+
+### Deprecato
+
+- L'app Streamlit è in dismissione a favore del frontend statico: parità di funzioni e percorso di rimozione in `docs/dismissione-streamlit.md` (mancano radar, distribuzione delle valutazioni, elenco degli indicatori da rendicontare e tabella dei punteggi per area)
+
+### Modificato (compilazione a settori, issue #18)
+
+- La pagina «Compila gli indicatori» mostra **un'area per volta**: elenco delle aree a sinistra sugli schermi larghi e in alto (due colonne) sul telefono, con stato per area («3 di 7 compilati», spunta quando è completa), indicatore «Area N di M · X di Y indicatori compilati» e pulsanti «Area precedente / successiva» (l'ultima porta a «Il tuo punteggio»); al cambio area il focus passa al titolo, annunciato dai lettori di schermo
+- La **descrizione estesa** di ogni indicatore è sempre visibile, accanto a valutazione e note (una sotto l'altra su telefono)
+- Le schede principali vanno a capo invece di scorrere (prima le ultime due erano nascoste anche a 1180 px); icona dell'ultima area a contorno come le altre
+- Test: navigazione tra aree e focus, stato per area, descrizione visibile accanto alle note, posizione dell'elenco su schermo largo e stretto, percorso fino al punteggio
+
+### Modificato (leggibilità e linguaggio del frontend, Linee guida AgID)
+
+- Testo base a 18 px e nessun testo sotto i 14 px; interfaccia in italiano con «indicatori» al posto di «KPI» («KPI» solo come «(KPI)» alla prima occorrenza); schede più esplicative (Dati dell'organizzazione, Compila gli indicatori, Il tuo punteggio, Confronto tra anni, Rapporto stampabile, Salva e riprendi); «Non valutato» al posto di «N/V»; «punteggio» al posto di «score»
+- Icone SVG di Bootstrap Italia al posto delle emoji (campo `iconaSvg` per ogni area nel catalogo); frecce di variazione e spunta di selezione non affidate solo al colore
+- Icone (i) accanto ai campi dell'organizzazione, alla fascia, alla valutazione e alle note: pulsanti con `aria-expanded`, apribili da tastiera
+- Card della fascia con bordo visibile e selezione con spunta
+- Test: dimensione minima del testo, assenza di parole inglesi nelle viste, nessuna emoji, icone presenti nello sprite, aiuto (i) da tastiera
+
 ### Aggiunto (ambiente conda)
 
 - `environment.yml` (conda-forge): dipendenze dell'app e strumenti di test, alternativa a pip utile dietro proxy. Verificato con micromamba: l'ambiente si risolve e i test (esclusi gli end-to-end) passano con le versioni conda-forge
