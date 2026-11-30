@@ -1,5 +1,5 @@
 # src/logic/catalogo.py
-# Utilità pure di lettura del catalogo (nessuna dipendenza da Streamlit).
+# Utilità pure di lettura del catalogo (nessuna dipendenza esterna).
 from src.data.kpi_catalog import AREE
 
 

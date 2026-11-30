@@ -1,0 +1,3 @@
+# Strumenti di test (servono anche Node.js >= 20 per i test JavaScript)
+pytest
+playwright

@@ -1,6 +1,6 @@
 # src/data/export_catalog.py
 # Costruisce la rappresentazione JSON del catalogo per il frontend statico
-# (Bootstrap Italia + GitHub Pages, issue #23). Nessuna dipendenza da Streamlit.
+# (Bootstrap Italia + GitHub Pages, issue #23). Nessuna dipendenza esterna.
 from src.data import kpi_catalog as cat
 
 SCHEMA_VERSION = 1

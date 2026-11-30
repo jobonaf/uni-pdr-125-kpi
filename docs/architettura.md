@@ -6,38 +6,29 @@ Lo strumento è strutturato in tre livelli separati:
 
 - **Dati** (`src/data/`) — catalogo KPI, pesi delle aree, fasce dimensionali
 - **Logica** (`src/logic/`) — calcolo score, validazione, gestione stato
-- **Interfaccia** (`src/ui/`) — componenti di rendering (attualmente Streamlit)
+- **Interfaccia** (`frontend/`) — pagine statiche in JavaScript con Bootstrap Italia, che usano `kpi-catalog.json` e la logica portata in JavaScript
 
-Questa separazione consente di sostituire il layer UI (es. migrazione da
-Streamlit a Bootstrap Italia) senza modificare la logica di calcolo.
+Questa separazione ha permesso di sostituire l'interfaccia (da Streamlit a Bootstrap Italia, completata nella versione 0.3.0) senza modificare la logica di calcolo.
 
 Funzioni, input/output, regole di validazione, diagrammi di flusso ed equivalenza
 Python ↔ JavaScript sono descritti in [`logica-calcolo.md`](logica-calcolo.md).
 
-## Struttura di `src/`
+## Struttura di `src/` e `frontend/`
 
 ```
-src/
-├── __init__.py
+src/                        # catalogo e implementazione di riferimento (solo libreria standard)
 ├── data/
-│   ├── __init__.py
-│   └── kpi_catalog.py      # AREE, CLUSTER, KPI_DA_RENDICONTARE_PER_FASCIA
-├── logic/
-│   ├── __init__.py
-│   ├── scoring.py          # calcola_score_area(), calcola_score_globale(),
-│   │                       # kpi_applicabile(), is_kpi_da_rendicontare(),
-│   │                       # calcola_kpi_non_compilati()
-│   ├── calcolatori.py      # calcola_valore(), valuta(), calcola_kpi()
-│   └── catalogo.py         # trova_kpi(), formatta_fasce(), nota_equivalente()
-└── ui/
-    ├── __init__.py
-    ├── anagrafica.py        # render_anagrafica()
-    ├── compilazione.py      # render_compilazione()
-    ├── confronto.py         # render_confronto()
-    ├── dashboard.py         # render_dashboard()
-    ├── import_export.py     # render_import_export()
-    ├── report.py            # render_report()
-    └── sidebar.py           # render_sidebar()
+│   ├── kpi_catalog.py      # AREE, CLUSTER, KPI_DA_RENDICONTARE_PER_FASCIA, CALCOLATORI_KPI, parametri di scoring
+│   └── export_catalog.py   # costruzione del JSON per il frontend
+└── logic/
+    ├── scoring.py          # calcola_score_area(), calcola_score_globale(), kpi_applicabile(),
+    │                       # is_kpi_da_rendicontare(), calcola_kpi_non_compilati()
+    ├── calcolatori.py      # calcola_valore(), valuta(), calcola_kpi()
+    └── catalogo.py         # trova_kpi(), formatta_fasce(), nota_equivalente()
+
+frontend/                   # sito statico pubblicato su GitHub Pages
+├── index.html
+└── static/js/              # app.js (interfaccia); scoring, calcolatori, stato, confronto, grafici, catalogo (logica pura)
 ```
 
 ## Modello dati
@@ -94,8 +85,8 @@ src/
 `CALCOLATORI_KPI` (in `kpi_catalog.py`) descrive ogni calcolatore **solo con dati**
 (input, tipo di formula, soglie), senza funzioni: è quindi serializzabile in JSON e
 riusabile lato client. `src/logic/calcolatori.py` ne interpreta `formula`
-(`differenza`, `percentuale`, `gap_percentuale`) e `valutazione`
-(`maggiore_uguale`, `minore`). Livelli `data` e `logic` non importano Streamlit
+(`differenza`, `percentuale`, `gap_percentuale`, `quota_minoritaria`, `percentuale_meno_riferimento`, `differenza_di_percentuali`) e `valutazione`
+(`maggiore_uguale`, `minore`, `minore_uguale`; `soglia_parziale` facoltativa). Livelli `data` e `logic` non importano Streamlit
 (verificato da `tests/test_calcolatori.py`).
 
 ## Esportazione per il frontend statico

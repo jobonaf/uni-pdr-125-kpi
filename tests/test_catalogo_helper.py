@@ -28,3 +28,14 @@ def test_nota_equivalente(kpi_id, contiene):
 
 def test_nessuna_nota_per_kpi_senza_equivalente():
     assert nota_equivalente(trova_kpi("c1")) is None
+
+
+def test_note_e_fasce_come_nelle_fixture_condivise_con_javascript():
+    """frontend/tests/catalogo.test.js verifica le stesse stringhe: se cambiano qui, rigenerare tests/fixtures/note_equivalenti.json."""
+    import json
+    import pathlib
+    from src.data.kpi_catalog import AREE
+    fx = json.loads((pathlib.Path(__file__).parent / "fixtures" / "note_equivalenti.json").read_text(encoding="utf-8"))
+    note = {k["id"]: nota_equivalente(k) for a in AREE for k in a["kpi"] if nota_equivalente(k)}
+    assert note == fx["note"]
+    assert all(formatta_fasce(f) == atteso for f, atteso in fx["fasce"])

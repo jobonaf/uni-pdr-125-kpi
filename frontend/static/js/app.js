@@ -2,6 +2,7 @@
 import { calcolaScoreArea, calcolaScoreGlobale, calcolaKpiNonCompilati, kpiApplicabile, certificabile } from "./scoring.js";
 import { calcolaKpi } from "./calcolatori.js";
 import { confrontaAnni } from "./confronto.js";
+import { notaEquivalente } from "./catalogo.js";
 import { distribuzioneValutazioni, puntiRadar } from "./grafici.js";
 import { statoIniziale, creaExport, validaImport } from "./stato.js";
 
@@ -34,15 +35,15 @@ function icona(id, classe = "icon icon-sm") {
   u.setAttribute("href", `${SPRITE}#${id}`); s.append(u); return s;
 }
 
-// Pulsante (i) che apre/chiude un testo di aiuto: funziona con tastiera e touch, non solo con il mouse.
-function aiuto(id, testo) {
+// Pulsante (i) che apre/chiude un testo di aiuto: funziona con tastiera e touch e ha un nome diverso per ogni campo.
+function aiuto(id, testo, nome) {
   const box = el("div", { id: `aiuto-${id}`, class: "small p-2 mb-2 bg-light border rounded", hidden: "" }, testo);
   const b = el("button", { type: "button", class: "btn btn-link p-0 ms-2 align-baseline", "aria-expanded": "false", "aria-controls": `aiuto-${id}`,
-    onclick: () => { const apri = box.hidden; box.hidden = !apri; b.setAttribute("aria-expanded", String(apri)); } },
-    icona("it-info-circle", "icon icon-sm icon-primary"), el("span", { class: "visually-hidden" }, "Mostra o nascondi la spiegazione"));
+    "data-foco": `aiuto-btn-${id}`, onclick: () => { const apri = box.hidden; box.hidden = !apri; b.setAttribute("aria-expanded", String(apri)); } },
+    icona("it-info-circle", "icon icon-sm icon-primary"), el("span", { class: "visually-hidden" }, `Spiegazione: ${nome}`));
   return [b, box];
 }
-const titoloAiuto = (titolo, id, testo) => { const [b, box] = aiuto(id, testo); return [el("div", { class: "small fw-bold mt-2" }, titolo, b), box]; };
+const titoloAiuto = (titolo, id, testo, nome = titolo) => { const [b, box] = aiuto(id, testo, nome); return [el("div", { class: "small fw-bold mt-2" }, titolo, b), box]; };
 
 function salva() { try { localStorage.setItem(CHIAVE, JSON.stringify(stato)); } catch { /* storage non disponibile */ } }
 function ripristina() {
@@ -57,28 +58,37 @@ function renderTabs() {
   const ul = document.getElementById("tabs");
   ul.replaceChildren(...Object.entries(VISTE).map(([id, nome]) => el("li", { class: "nav-item" },
     el("button", { class: "nav-link" + (id === vista ? " active" : ""), type: "button",
-      "aria-current": id === vista ? "page" : false, onclick: () => { vista = id; messaggio = null; render(); } }, nome))));
+      "aria-current": id === vista ? "page" : false, "data-foco": `scheda-${id}`, onclick: () => { vista = id; messaggio = null; render({ titolo: true }); } }, nome))));
 }
 
 function vistaOrg() {
   const a = stato.azienda;
-  const [bFascia, boxFascia] = aiuto("fascia", "Scegli la fascia in base al numero di addetti indicato in ogni scheda: determina quali indicatori ti vengono richiesti.");
+  const scegli = (id) => { a.fascia = id; salva(); render(); };
+  const tastoFascia = (e, id) => {       // frecce come in un gruppo di opzioni; la scelta segue il focus
+    const passo = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!passo) return;
+    e.preventDefault();
+    const ids = catalogo.cluster.map((c) => c.id), nuovo = ids[(ids.indexOf(id) + passo + ids.length) % ids.length];
+    scegli(nuovo); document.querySelector(`[data-foco="fascia-${nuovo}"]`)?.focus();
+  };
+  const [bFascia, boxFascia] = aiuto("fascia", "Scegli la fascia in base al numero di addetti indicato in ogni scheda: determina quali indicatori ti vengono richiesti.", "fascia dimensionale");
   const campo = (id, etichetta, tipo, chiave, aiutoTesto) => {
-    const [pulsante, riquadro] = aiuto(id, aiutoTesto);
+    const [pulsante, riquadro] = aiuto(id, aiutoTesto, etichetta);
     return el("div", { class: "col-md-4 mb-3" },
-      el("label", { for: id, class: "form-label" }, etichetta, pulsante), riquadro,
+      el("div", { class: "d-flex align-items-center" }, el("label", { for: id, class: "form-label mb-0" }, etichetta), pulsante), riquadro,
       el("input", { id, type: tipo, class: "form-control", value: a[chiave],
         oninput: (e) => { a[chiave] = tipo === "number" ? Number(e.target.value) : e.target.value; salva(); } }));
   };
   return el("section", {},
     el("h1", { class: "h3" }, "Dati dell'organizzazione"),
     el("div", { class: "row" }, campo("nome", "Nome", "text", "nome", "Nome dell'organizzazione che compila l'autovalutazione. Compare nel rapporto stampabile."), campo("settore", "Settore", "text", "settore", "Settore di attività dell'organizzazione, in testo libero. Compare nel rapporto stampabile."), campo("anno", "Anno", "number", "anno", "Anno a cui si riferiscono i dati che inserisci. Serve per salvarlo nello storico e per il confronto tra anni.")),
-    el("h2", { class: "h5 mt-3" }, "Fascia dimensionale", bFascia), boxFascia,
+    el("div", { class: "d-flex align-items-center mt-3" }, el("h2", { class: "h5 mb-0" }, "Fascia dimensionale"), bFascia), boxFascia,
     el("div", { class: "row", role: "radiogroup", "aria-label": "Fascia dimensionale" }, catalogo.cluster.map((c) =>
       el("div", { class: "col-6 col-lg-3 mb-3" },
         el("button", { type: "button", role: "radio", "aria-checked": String(a.fascia === c.id),
           class: "card card-body w-100 text-start fascia-card" + (a.fascia === c.id ? " selected" : ""),
-          onclick: () => { a.fascia = c.id; salva(); render(); } },
+          onclick: () => scegli(c.id), onkeydown: (e) => tastoFascia(e, c.id),
+          tabindex: a.fascia === c.id ? "0" : "-1", "data-foco": `fascia-${c.id}` },
           el("strong", {}, a.fascia === c.id ? icona("it-check-circle", "icon icon-sm icon-primary me-1") : null, `Fascia ${c.id} — ${c.nome}`), el("span", {}, c.range)))))
   );
 }
@@ -103,10 +113,12 @@ function calcolatore(k, v) {
     if (!r) { esito.textContent = "Compila tutti i campi con valori validi (i totali devono essere maggiori di zero)."; return; }
     v.valore = r.valutazione; v.percentuale = r.valore.toFixed(1); salva();
     document.getElementById(`v-${k.id}`).value = r.valutazione;
-    esito.textContent = `Valore calcolato: ${v.percentuale} → ${r.valutazione}`;
+    render_nav();                                   // aggiorna «N di M compilati» e il conteggio
+    esito.textContent = `${cfg.risultato ?? "Valore calcolato"}: ${v.percentuale} → ${r.valutazione}`;
   };
   return el("details", { class: "mt-2" }, el("summary", { class: "small" }, "Calcolatore"),
     el("p", { class: "small fw-bold mt-2 mb-2" }, cfg.label), campi,
+    cfg.nota ? el("p", { class: "small text-muted mb-2" }, cfg.nota) : null,
     el("button", { class: "btn btn-sm btn-outline-primary", type: "button", onclick: applica }, "Calcola e imposta valutazione"), esito);
 }
 
@@ -125,14 +137,15 @@ function bloccoIndicatore(k) {
   return el("div", { class: "kpi" },
     el("label", { for: `v-${k.id}`, class: "fw-bold d-block" }, k.testo),
     el("div", { class: "small text-muted" }, `${k.tipo} · ${k.punti} punti` + (k.soglia ? ` · soglia: ${k.soglia}` : "")),
+    notaEquivalente(catalogo, k) ? el("div", { class: "small mt-1" }, icona("it-info-circle", "icon icon-sm icon-primary me-1"), notaEquivalente(catalogo, k)) : null,
     el("div", { class: "row mt-2" },
       el("div", { class: "col-lg-6 mb-3" }, el("div", { class: "small fw-bold" }, "Che cosa significa"), el("p", { class: "mb-0" }, k.descrizione)),
       el("div", { class: "col-lg-6" },
-        titoloAiuto("Valutazione", `val-${k.id}`, TESTO_VALUTAZIONE),
+        titoloAiuto("Valutazione", `val-${k.id}`, TESTO_VALUTAZIONE, `valutazione di «${k.testo}»`),
         el("select", { id: `v-${k.id}`, class: "form-select w-auto", onchange: (e) => { v.valore = e.target.value; salva(); render_nav(); } },
           catalogo.scoring.valutazioni.map((o) => el("option", { value: o, selected: o === v.valore }, lab(o)))),
         calcolatore(k, v),
-        titoloAiuto("Note / evidenze", `note-${k.id}`, TESTO_NOTE),
+        titoloAiuto("Note / evidenze", `note-${k.id}`, TESTO_NOTE, `note di «${k.testo}»`),
         el("textarea", { class: "form-control", rows: "3", "aria-label": `Note: ${k.testo}`,
           oninput: (e) => { v.note = e.target.value; salva(); } }, v.note))));
 }
@@ -164,7 +177,7 @@ function vistaComp() {
     icona("it-chevron-left", "icon icon-sm icon-primary me-1"), `Area precedente: ${aree[i - 1].nome}`) : el("span");
   const avanti = i < aree.length - 1
     ? el("button", { class: "btn btn-primary", type: "button", onclick: () => apriArea(aree[i + 1].id) }, `Area successiva: ${aree[i + 1].nome}`, icona("it-chevron-right", "icon icon-sm icon-white ms-1"))
-    : el("button", { class: "btn btn-primary", type: "button", onclick: () => { vista = "dash"; render(); } }, "Vedi il punteggio");
+    : el("button", { class: "btn btn-primary", type: "button", onclick: () => { vista = "dash"; render({ titolo: true }); } }, "Vedi il punteggio");
   return el("section", {}, el("h1", { class: "h3" }, `Compila gli indicatori — fascia ${fascia}`),
     el("p", { class: "text-muted" }, "Per ogni indicatore (KPI) scegli la valutazione e, se vuoi, annota le evidenze. Il punteggio si aggiorna da solo."),
     el("div", { class: "comp" },
@@ -218,7 +231,7 @@ function vistaDash() {
     el("div", { class: "dist", "aria-hidden": "true" }, Object.entries(dist).filter(([, n]) => n > 0).map(([v, n]) =>
       el("span", { style: `width:${(n / totDist) * 100}%;background:${COLORE_VALUTAZIONE[v]}` }))),
     el("ul", { class: "list-unstyled dist-lista" }, Object.entries(dist).map(([v, n]) => el("li", {},
-      el("span", { class: "chip", style: `background:${COLORE_VALUTAZIONE[v]}`, "aria-hidden": "true" }), `${lab(v)}: ${n} (${Math.round((n / totDist) * 100)}%)`))),
+      el("span", { class: "campione", style: `background:${COLORE_VALUTAZIONE[v]}`, "aria-hidden": "true" }), `${lab(v)}: ${n} (${Math.round((n / totDist) * 100)}%)`))),
     el("h2", { class: "h4 mt-4" }, "Indicatori da rendicontare non ancora compilati"),
     nc.length === 0 ? el("p", {}, "Nessuno: tutti gli indicatori da rendicontare sono compilati.") : el("details", { open: "" },
       el("summary", {}, `${nc.length} da compilare`),
@@ -266,7 +279,7 @@ function vistaConf() {
   };
   const testa = [el("h1", { class: "h3" }, "Confronto tra anni"),
     messaggio ? el("div", { class: `alert alert-${messaggio.tipo}`, role: "status" }, messaggio.testo) : null,
-    el("button", { class: "btn btn-primary mb-3 no-print", type: "button", onclick: salvaAnno }, `Salva l'anno ${stato.azienda.anno} nello storico`)];
+    el("button", { class: "btn btn-primary mb-3 no-print", type: "button", id: "salva-anno", onclick: salvaAnno }, `Salva l'anno ${stato.azienda.anno} nello storico`)];
   if (!sto.length) return el("section", {}, testa, el("p", {}, "Nessuna annualità salvata: salva l'anno corrente per attivare il confronto."));
   const rif = sto.find((e) => e.azienda.anno === annoRif) ?? sto[sto.length - 1];
   const r = confrontaAnni(catalogo, corr, rif);
@@ -291,11 +304,11 @@ function vistaConf() {
     el("h2", { class: "h5 mt-4" }, "Storico salvato"),
     [...sto].reverse().map((e) => el("div", { class: "d-flex align-items-center gap-2 mb-2" },
       el("span", { class: "me-auto" }, `${e.azienda.anno} — ${e.azienda.nome || "—"} — ${score(e).toFixed(1)}%`),
-      el("button", { class: "btn btn-sm btn-outline-primary", type: "button", onclick: () => {
+      el("button", { class: "btn btn-sm btn-outline-primary", type: "button", "data-foco": `carica-${e.azienda.anno}`, onclick: () => {
         stato.azienda = structuredClone(e.azienda); stato.kpi_values = structuredClone(e.kpi_values); stato.calc_data = {};
         salva(); messaggio = { tipo: "success", testo: `Anno ${e.azienda.anno} caricato come annualità corrente.` }; render(); } }, "Carica"),
-      el("button", { class: "btn btn-sm btn-outline-danger", type: "button", onclick: () => {
-        if (confirm(`Eliminare ${e.azienda.anno} dallo storico?`)) { stato.storico = stato.storico.filter((x) => x !== e); salva(); render(); } } }, "Elimina"))));
+      el("button", { class: "btn btn-sm btn-outline-danger", type: "button", "data-foco": `elimina-${e.azienda.anno}`, onclick: () => {
+        if (confirm(`Eliminare ${e.azienda.anno} dallo storico?`)) { stato.storico = stato.storico.filter((x) => x !== e); salva(); render(); document.getElementById("salva-anno")?.focus(); } } }, "Elimina"))));
 }
 
 function vistaDati() {
@@ -317,14 +330,26 @@ function vistaDati() {
     el("p", {}, "I dati restano nel tuo browser. Il file salvato è compatibile con quello della versione precedente dello strumento."),
     messaggio ? el("div", { class: `alert alert-${messaggio.tipo}`, role: "alert" }, messaggio.testo) : null,
     el("button", { class: "btn btn-primary me-2", type: "button", onclick: scarica }, "Scarica il file dei dati (JSON)"),
-    el("label", { class: "btn btn-outline-primary mb-0" }, "Apri un file salvato (JSON)", el("input", { type: "file", accept: "application/json", hidden: "", onchange: carica })),
+    el("input", { id: "file-dati", type: "file", accept: "application/json", class: "visually-hidden file-dati", onchange: carica }),
+    el("label", { for: "file-dati", class: "btn btn-outline-primary mb-0" }, "Apri un file salvato (JSON)"),
     el("button", { class: "btn btn-outline-danger ms-2", type: "button",
       onclick: () => { if (confirm("Cancellare tutti i dati inseriti?")) { stato = statoIniziale(catalogo); salva(); render(); } } }, "Cancella tutti i dati"));
 }
 
-function render() {
+// Dopo ogni disegno della pagina il focus non deve andare perso: si cambia vista → titolo della vista;
+// altre azioni nella stessa vista → si ripristina il controllo che aveva il focus (id o data-foco).
+const chiaveFoco = () => { const a = document.activeElement; return a && a !== document.body ? (a.id || a.dataset?.foco || null) : null; };
+const ripristinaFoco = (k) => { if (k) (document.getElementById(k) ?? document.querySelector(`[data-foco="${CSS.escape(k)}"]`))?.focus(); };
+
+function render({ titolo = false } = {}) {
+  const k = chiaveFoco();
   renderTabs();
-  document.getElementById("main").replaceChildren({ org: vistaOrg, comp: vistaComp, dash: vistaDash, conf: vistaConf, rep: vistaRep, dati: vistaDati }[vista]());
+  const main = document.getElementById("main");
+  main.replaceChildren({ org: vistaOrg, comp: vistaComp, dash: vistaDash, conf: vistaConf, rep: vistaRep, dati: vistaDati }[vista]());
+  const h1 = main.querySelector("h1");
+  if (h1) { h1.tabIndex = -1; h1.id = "titolo-vista"; }
+  document.title = `${VISTE[vista]} — Strumento di autovalutazione UNI/PdR 125:2022`;
+  if (titolo) h1?.focus(); else ripristinaFoco(k);
 }
 
 try {

@@ -7,14 +7,46 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto (calcolatori mancanti, issue #15)
+
+- Calcolatori per **g5, oc2, oc4, oc6, oc7, r2 e r3**: ora tutti i 13 indicatori quantitativi hanno il calcolatore. Le formule e le soglie vengono dalle descrizioni del catalogo (g5: almeno 1/3 del genere meno rappresentato; oc2, oc4, oc6, oc7: almeno +10 punti percentuali rispetto alla media di settore; r2, r3: parità tra uomini e donne)
+- Dove il catalogo dà **una sola soglia** il calcolatore assegna «Sì» o «No» e **non assegna mai «Parziale»**, che resta una scelta manuale (dichiarato sotto il calcolatore); `soglia_parziale` diventa facoltativa
+- Nuovi tipi di formula (`quota_minoritaria`, `percentuale_meno_riferimento`, `differenza_di_percentuali`) e di confronto (`minore_uguale`), con tolleranza di 1e-9 sulle soglie (3 su 9 = esattamente 1/3), in Python e JavaScript
+- `risultato` e `nota` facoltativi nella configurazione dei calcolatori: etichetta del valore calcolato e avvertenza mostrata nell'interfaccia
+- Test: casi calcolati a mano, 398 casi di riferimento condivisi tra Python e JavaScript (`tests/fixtures/calcolatori_nuovi_golden.json`, `scripts/export_golden_calcolatori_nuovi.py`) e prove end-to-end per ogni indicatore in ogni fascia
+- Corretto: dopo il calcolo con un calcolatore l'elenco delle aree e il conteggio «N di M indicatori compilati» non si aggiornavano (valeva anche per i calcolatori già esistenti)
+- Da verificare sul testo della norma: la regola «Sì/No» senza «Parziale», l'interpretazione di r2 e r3 (parità raggiunta se il tasso delle donne è uguale o superiore) e il confronto su totali invece che «per livello»
+
+### Aggiunto
+
+- `docs/verifica-accessibilita.md`: lista di controllo per la verifica manuale di accessibilità (57 righe su tastiera, lettori di schermo, visione, telefono, stampa e linguaggio, con riferimenti WCAG 2.1), difetti già noti, registro delle sessioni e passi per la dichiarazione di accessibilità AgID; `docs/verifica-accessibilita-esempio.json` come dati di prova da importare; test di coerenza
+
+### Corretto (accessibilità, difetti N1–N8 della lista di controllo)
+
+- Dopo il cambio di scheda il **focus va al titolo della vista** (prima finiva su `body`) e nelle altre azioni resta sul controllo che l'aveva; tolto `aria-live` da `<main>`; titolo della pagina diverso per ogni vista; link «Salta al contenuto»
+- Campi dell'organizzazione con nome accessibile pulito (il pulsante (i) non è più dentro l'etichetta) e pulsanti (i) con nomi distinti; card della fascia navigabili con le frecce
+- **«Apri un file salvato» ora è raggiungibile da tastiera** (il campo file era nascosto con `hidden`)
+- Aggiunto il footer con l'avviso sulla dichiarazione di accessibilità e un link provvisorio di segnalazione
+- Test: `tests/e2e/test_correzioni_accessibilita.py`
+
+## [0.3.0] - 2026-11-28
+
+### Rimosso
+
+- L'app Streamlit (`streamlit_app.py`, `src/ui/`, test di interfaccia) e le dipendenze `streamlit`, `plotly`, `pandas` e `numpy`: la parità di funzioni è in `docs/dismissione-streamlit.md` e l'ultima versione con Streamlit resta nel tag `streamlit-ultima-versione`. `requirements.txt` non ha più dipendenze di runtime; gli strumenti di test sono in `requirements-dev.txt` (e in `environment.yml`)
+
+### Aggiunto
+
+- La nota sugli indicatori equivalenti (oc1/oc2, oc3/oc4) è presente anche nel frontend (`static/js/catalogo.js`), con test su fixture condivise con il Python: sarebbe altrimenti sparita insieme a Streamlit
+
+### Modificato
+
+- README, documentazione di architettura e `publiccode.yml` (demo pubblica su GitHub Pages, versione 0.3.0); la CI installa `requirements-dev.txt`
+
 ### Aggiunto (parità con Streamlit nella pagina «Il tuo punteggio»)
 
 - Tabella dei punteggi per area con barre, indicatori compilati e contributo; grafico radar in SVG con assi numerati e descrizione testuale; distribuzione delle valutazioni (barra segmentata con elenco e percentuali); elenco degli indicatori da rendicontare non ancora compilati con pulsante «Compila» che apre l'area corrispondente
 - `static/js/grafici.js` (`puntiRadar`, `distribuzioneValutazioni`) con test
-
-### Deprecato
-
-- L'app Streamlit è in dismissione a favore del frontend statico: parità di funzioni e percorso di rimozione in `docs/dismissione-streamlit.md` (mancano radar, distribuzione delle valutazioni, elenco degli indicatori da rendicontare e tabella dei punteggi per area)
 
 ### Modificato (compilazione a settori, issue #18)
 

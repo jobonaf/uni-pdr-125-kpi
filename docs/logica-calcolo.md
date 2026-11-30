@@ -8,7 +8,7 @@ dei livelli) e l'issue #22 (equivalenza Python ↔ JavaScript).
 
 I moduli di `src/data/` e `src/logic/` **non** hanno:
 
-- interfaccia (nessun import di Streamlit, Plotly, pandas);
+- librerie di interfaccia o di analisi dati;
 - chiamate di rete o API esterne;
 - accesso a database;
 - lettura/scrittura di file (`open`, `os`, `pathlib`, …).
@@ -43,8 +43,8 @@ Regole di punteggio (in `calcola_score_area`):
 
 | Funzione | Input | Output | Note |
 |---|---|---|---|
-| `calcola_valore(config, inputs)` | configurazione del calcolatore (da `CALCOLATORI_KPI`), dict degli input | `float` | `formula.tipo`: `differenza`, `percentuale`, `gap_percentuale` |
-| `valuta(config, valore)` | configurazione, valore calcolato | `"Sì"`, `"Parziale"` o `"No"` | `valutazione.confronto`: `maggiore_uguale` o `minore`, con `soglia_si` e `soglia_parziale` |
+| `calcola_valore(config, inputs)` | configurazione del calcolatore (da `CALCOLATORI_KPI`), dict degli input | `float` | `formula.tipo`: `differenza`, `percentuale`, `gap_percentuale`, `quota_minoritaria`, `percentuale_meno_riferimento`, `differenza_di_percentuali` |
+| `valuta(config, valore)` | configurazione, valore calcolato | `"Sì"`, `"Parziale"` o `"No"` | `valutazione.confronto`: `maggiore_uguale`, `minore` o `minore_uguale`, con `soglia_si` e `soglia_parziale` (facoltativa: se manca non si assegna mai «Parziale»); tolleranza di 1e-9 sui confronti con la soglia (3 su 9 vale esattamente 1/3) |
 | `calcola_kpi(kpi_id, inputs)` | id del KPI, dict degli input | `(valore, valutazione)` oppure `None` | `None` se il KPI non ha un calcolatore, manca un input (`None` o `""`) o c'è una divisione per zero |
 
 ### `src/logic/catalogo.py`
@@ -61,7 +61,7 @@ Dove si trova oggi la validazione dei KPI:
 
 - **Valori ammessi**: `VALUTAZIONI` (`N/V`, `No`, `Parziale`, `Sì`) è definito nel catalogo. La logica di scoring **non solleva errori** su un valore sconosciuto: lo tratta come non compilato.
 - **Calcolatori**: i limiti dei campi (`min`, `max`) sono nel catalogo e li applica l'interfaccia; la logica protegge solo dai dati mancanti e dalla divisione per zero (`calcola_kpi` → `None`).
-- **Import di un file JSON** (`src/ui/import_export.py`): controlla solo che esistano le chiavi `azienda` e `kpi_values`; non verifica gli id dei KPI né i valori. È un limite noto: nel frontend statico conviene validare l'import (id esistenti, valori ammessi, fascia 1–4).
+- **Import di un file JSON** (versione Streamlit ≤ 0.2.0, rimossa; il frontend valida l'import in `stato.js`): controlla solo che esistano le chiavi `azienda` e `kpi_values`; non verifica gli id dei KPI né i valori. È un limite noto: nel frontend statico conviene validare l'import (id esistenti, valori ammessi, fascia 1–4).
 - **Coerenza del catalogo**: `tests/test_catalogo.py` controlla id univoci, pesi delle aree (somma 100), punti per area nelle fasce 3–4 (somma 100) e coppie di KPI mutuamente esclusive.
 
 ## 4. Flusso dei calcoli
@@ -142,8 +142,8 @@ Le funzioni JavaScript ricevono il catalogo (`kpi-catalog.json`) come primo argo
 | `calcolatori.calcola_valore(config, inputs)` | `calcolaValore(config, inputs)` | — |
 | `calcolatori.valuta(config, valore)` | `valuta(config, valore)` | — |
 | `calcolatori.calcola_kpi(kpi_id, inputs)` | `calcolaKpi(catalogo, kpiId, inputs)` | restituisce `{valore, valutazione}` invece di una tupla; `null` anche con `NaN` o risultato non finito |
-| `catalogo.trova_kpi`, `formatta_fasce`, `nota_equivalente` | *non ancora portate* | verranno portate con il frontend (nota nel badge, issue #14) |
+| `catalogo.trova_kpi`, `formatta_fasce`, `nota_equivalente` | `trovaKpi(catalogo, kpiId)`, `formattaFasce(fasce)`, `notaEquivalente(catalogo, kpi)` | stesse stringhe, verificate con `tests/fixtures/note_equivalenti.json` |
 | — (la UI confronta con `SOGLIA_CERTIFICAZIONE`) | `certificabile(catalogo, scoreGlobale)` | solo JavaScript |
-| — (confronto in `src/ui/confronto.py`, calcolato nella UI) | `confrontaAnni(catalogo, corrente, riferimento)`, `variazioneKpi(da, a)` | solo JavaScript (`confronto.js`): score globale, per area e per KPI di due annualità; `variazioneKpi` ordina `No` < `Parziale` < `Sì` e restituisce `nd` se uno dei due valori è `N/V` |
-| — (grafici costruiti nella UI di Streamlit con Plotly) | `puntiRadar(valori, raggio, centro)`, `distribuzioneValutazioni(catalogo, kpiValues, fascia)` | solo JavaScript (`grafici.js`): vertici del radar (primo asse in alto, senso orario, valori limitati a 0–100) e conteggio degli indicatori applicabili per valutazione |
-| — (stato in `st.session_state`, formato JSON in `import_export.py`) | `statoIniziale(catalogo, anno)`, `creaExport(catalogo, stato, adesso)`, `validaImport(catalogo, dati)` | solo JavaScript (`stato.js`): stesso formato versione 2.0; l'import è **validato** (fascia 1–4, id e valori ammessi), cosa che l'app Streamlit non fa |
+| — (versione Streamlit: confronto calcolato nella UI) | `confrontaAnni(catalogo, corrente, riferimento)`, `variazioneKpi(da, a)` | solo JavaScript (`confronto.js`): score globale, per area e per KPI di due annualità; `variazioneKpi` ordina `No` < `Parziale` < `Sì` e restituisce `nd` se uno dei due valori è `N/V` |
+| — (versione Streamlit: grafici con Plotly) | `puntiRadar(valori, raggio, centro)`, `distribuzioneValutazioni(catalogo, kpiValues, fascia)` | solo JavaScript (`grafici.js`): vertici del radar (primo asse in alto, senso orario, valori limitati a 0–100) e conteggio degli indicatori applicabili per valutazione |
+| — (versione Streamlit: stato in `st.session_state`) | `statoIniziale(catalogo, anno)`, `creaExport(catalogo, stato, adesso)`, `validaImport(catalogo, dati)` | solo JavaScript (`stato.js`): stesso formato versione 2.0; l'import è **validato** (fascia 1–4, id e valori ammessi), cosa che l'app Streamlit non fa |

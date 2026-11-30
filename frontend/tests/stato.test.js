@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { statoIniziale, creaExport, validaImport } from "../static/js/stato.js";
-import { catalogo } from "./helpers.js";
+import { catalogo, caricaJson } from "./helpers.js";
 
 test("export: stesse chiavi del formato 2.0 di Streamlit", () => {
   const s = statoIniziale(catalogo, 2026);
@@ -49,4 +49,13 @@ test("import: calc_data filtrato (calcolatori noti, solo input numerici) e round
   assert.deepEqual(validaImport(catalogo, d).stato.calc_data, s.calc_data);
   d.calc_data = { r1: { retr_uomini: 1, retr_donne: "x", extra: 5 }, zzz: { a: 1 }, oc5: null };
   assert.deepEqual(validaImport(catalogo, d).stato.calc_data, { r1: { retr_uomini: 1 } });
+});
+
+test("il file di dati di prova per la verifica di accessibilità si importa senza errori né avvisi", () => {
+  const r = validaImport(catalogo, caricaJson("docs", "verifica-accessibilita-esempio.json"));
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.avvisi, []);
+  assert.equal(r.stato.azienda.fascia, 3);
+  assert.equal(r.stato.storico.length, 1);
+  assert.equal(Object.values(r.stato.kpi_values).filter((v) => v.valore !== "N/V").length, 24);
 });

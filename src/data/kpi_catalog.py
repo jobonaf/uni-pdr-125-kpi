@@ -306,7 +306,7 @@ CLUSTER = [
 ]
 
 # Parametri di scoring (UNI/PdR 125:2022, §5.1). Unica fonte di verità: li usano
-# sia l'app Streamlit sia l'esportazione JSON per il frontend statico.
+# sia la logica Python di riferimento sia l'esportazione JSON per il frontend statico.
 SOGLIA_CERTIFICAZIONE = 60      # score globale minimo (%) per la certificazione
 FATTORE_PARZIALE = 0.5          # frazione dei punti assegnata a una valutazione "Parziale"
 VALUTAZIONI = ["N/V", "No", "Parziale", "Sì"]   # "N/V" = non valutato (non conta come compilato)
@@ -359,9 +359,15 @@ KPI_DA_RENDICONTARE_PER_FASCIA = {
 #   "percentuale"      -> parte / totale * 100
 #   "gap_percentuale"  -> (riferimento - confronto) / riferimento * 100
 #                         (0 se riferimento <= 0)
+#   "quota_minoritaria" -> min(a, b) / (a + b) * 100            (quota del genere meno rappresentato)
+#   "percentuale_meno_riferimento" -> parte / totale * 100 - riferimento
+#   "differenza_di_percentuali"    -> (parte_a / totale_a - parte_b / totale_b) * 100
 # valutazione.confronto:
 #   "maggiore_uguale"  -> Sì se v >= soglia_si; Parziale se v >= soglia_parziale; altrimenti No
 #   "minore"           -> Sì se v <  soglia_si; Parziale se v <  soglia_parziale; altrimenti No
+#   "minore_uguale"    -> Sì se v <= soglia_si; Parziale se v <= soglia_parziale; altrimenti No
+# `soglia_parziale` è facoltativa: se manca il calcolatore assegna solo Sì o No («Parziale» si sceglie a mano).
+# `nota` (testo mostrato sotto il calcolatore) e `risultato` (etichetta del valore calcolato) sono facoltativi.
 
 CALCOLATORI_KPI = {
     "oc1": {
@@ -423,5 +429,96 @@ CALCOLATORI_KPI = {
         "formula": {"tipo": "percentuale", "parte": "giorni_fruiti", "totale": "giorni_legge"},
         "soglia": 100,
         "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 100, "soglia_parziale": 80}
+    },
+    # --- Indicatori con una sola soglia nel catalogo: il calcolatore assegna Sì o No, «Parziale» resta manuale ---
+    "g5": {
+        "label": "Calcola la quota del genere meno rappresentato nel CdA / organo di controllo",
+        "inputs": [
+            {"name": "donne_cda", "label": "Numero di donne nel CdA / organo di controllo", "type": "int", "min": 0},
+            {"name": "uomini_cda", "label": "Numero di uomini nel CdA / organo di controllo", "type": "int", "min": 0}
+        ],
+        "formula": {"tipo": "quota_minoritaria", "a": "donne_cda", "b": "uomini_cda"},
+        "soglia": 100 / 3,
+        "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 100 / 3},
+        "risultato": "Quota del genere meno rappresentato (%)",
+        "nota": "Si considera il genere meno rappresentato (donne o uomini): «Sì» se ha almeno 1/3 dei componenti, altrimenti «No». «Parziale» va scelto a mano."
+    },
+    "oc2": {
+        "label": "Calcola lo scarto delle donne sull'organico rispetto alla media di settore",
+        "inputs": [
+            {"name": "perc_donne", "label": "% donne sull'organico totale", "type": "float", "min": 0.0, "max": 100.0},
+            {"name": "media_settore", "label": "Media di settore (ATECO), % donne sull'organico", "type": "float", "min": 0.0, "max": 100.0}
+        ],
+        "formula": {"tipo": "differenza", "a": "perc_donne", "b": "media_settore"},
+        "soglia": 10,
+        "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 10},
+        "risultato": "Scarto rispetto alla media di settore (punti percentuali)",
+        "nota": "«Sì» se lo scarto è di almeno +10 punti percentuali, altrimenti «No». «Parziale» va scelto a mano. La media di settore va inserita da chi compila."
+    },
+    "oc4": {
+        "label": "Calcola lo scarto delle donne dirigenti rispetto alla media di settore",
+        "inputs": [
+            {"name": "perc_dirigenti_donne", "label": "% donne tra i dirigenti", "type": "float", "min": 0.0, "max": 100.0},
+            {"name": "media_settore", "label": "Media di settore (ATECO), % donne tra i dirigenti", "type": "float", "min": 0.0, "max": 100.0}
+        ],
+        "formula": {"tipo": "differenza", "a": "perc_dirigenti_donne", "b": "media_settore"},
+        "soglia": 10,
+        "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 10},
+        "risultato": "Scarto rispetto alla media di settore (punti percentuali)",
+        "nota": "«Sì» se lo scarto è di almeno +10 punti percentuali, altrimenti «No». «Parziale» va scelto a mano. La media di settore va inserita da chi compila."
+    },
+    "oc6": {
+        "label": "Calcola lo scarto delle donne nella prima linea di riporto al Vertice",
+        "inputs": [
+            {"name": "donne_prima_linea", "label": "Numero di donne in riporto diretto al Vertice", "type": "int", "min": 0},
+            {"name": "totale_prima_linea", "label": "Numero totale di persone in riporto diretto al Vertice", "type": "int", "min": 1},
+            {"name": "media_dirigenti_donne", "label": "Media di settore (ATECO), % donne tra i dirigenti", "type": "float", "min": 0.0, "max": 100.0}
+        ],
+        "formula": {"tipo": "percentuale_meno_riferimento", "parte": "donne_prima_linea", "totale": "totale_prima_linea", "riferimento": "media_dirigenti_donne"},
+        "soglia": 10,
+        "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 10},
+        "risultato": "Scarto rispetto alla % media di dirigenti donne (punti percentuali)",
+        "nota": "«Sì» se la % di donne in prima linea supera di almeno 10 punti percentuali la % media di dirigenti donne del settore, altrimenti «No». «Parziale» va scelto a mano."
+    },
+    "oc7": {
+        "label": "Calcola lo scarto delle donne con delega su budget",
+        "inputs": [
+            {"name": "donne_con_delega", "label": "Numero di donne con delega formale su budget", "type": "int", "min": 0},
+            {"name": "totale_con_delega", "label": "Numero totale di persone con delega formale su budget", "type": "int", "min": 1},
+            {"name": "media_dirigenti_donne", "label": "Media di settore (ATECO), % donne tra i dirigenti", "type": "float", "min": 0.0, "max": 100.0}
+        ],
+        "formula": {"tipo": "percentuale_meno_riferimento", "parte": "donne_con_delega", "totale": "totale_con_delega", "riferimento": "media_dirigenti_donne"},
+        "soglia": 10,
+        "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 10},
+        "risultato": "Scarto rispetto alla % media di dirigenti donne (punti percentuali)",
+        "nota": "«Sì» se la % di donne con delega su budget supera di almeno 10 punti percentuali la % media di dirigenti donne del settore, altrimenti «No». «Parziale» va scelto a mano."
+    },
+    "r2": {
+        "label": "Calcola la differenza tra i tassi di promozione degli uomini e delle donne",
+        "inputs": [
+            {"name": "promossi_uomini", "label": "Uomini promossi nell'anno", "type": "int", "min": 0},
+            {"name": "totale_uomini", "label": "Numero totale di uomini", "type": "int", "min": 1},
+            {"name": "promosse_donne", "label": "Donne promosse nell'anno", "type": "int", "min": 0},
+            {"name": "totale_donne", "label": "Numero totale di donne", "type": "int", "min": 1}
+        ],
+        "formula": {"tipo": "differenza_di_percentuali", "parte_a": "promossi_uomini", "totale_a": "totale_uomini", "parte_b": "promosse_donne", "totale_b": "totale_donne"},
+        "soglia": 0,
+        "valutazione": {"confronto": "minore_uguale", "soglia_si": 0},
+        "risultato": "Tasso uomini meno tasso donne (punti percentuali; positivo = donne svantaggiate)",
+        "nota": "«Sì» se il tasso di promozione delle donne è uguale o superiore a quello degli uomini, altrimenti «No». Il calcolo usa i totali; il testo dell'indicatore parla di parità «per livello»: per verificarla livello per livello ripeti il calcolo per ciascun livello e scegli la valutazione a mano. «Parziale» va scelto a mano."
+    },
+    "r3": {
+        "label": "Calcola la differenza nell'accesso alla remunerazione variabile",
+        "inputs": [
+            {"name": "uomini_con_variabile", "label": "Uomini che ricevono remunerazione variabile", "type": "int", "min": 0},
+            {"name": "totale_uomini_variabile", "label": "Numero totale di uomini", "type": "int", "min": 1},
+            {"name": "donne_con_variabile", "label": "Donne che ricevono remunerazione variabile", "type": "int", "min": 0},
+            {"name": "totale_donne_variabile", "label": "Numero totale di donne", "type": "int", "min": 1}
+        ],
+        "formula": {"tipo": "differenza_di_percentuali", "parte_a": "uomini_con_variabile", "totale_a": "totale_uomini_variabile", "parte_b": "donne_con_variabile", "totale_b": "totale_donne_variabile"},
+        "soglia": 0,
+        "valutazione": {"confronto": "minore_uguale", "soglia_si": 0},
+        "risultato": "% uomini meno % donne con remunerazione variabile (punti percentuali; positivo = donne svantaggiate)",
+        "nota": "«Sì» se la % di donne con remunerazione variabile è uguale o superiore a quella degli uomini, altrimenti «No». «Parziale» va scelto a mano."
     },
 }
