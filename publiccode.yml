@@ -4,7 +4,7 @@ applicationSuite: null
 url: https://github.com/jobonaf/uni-pdr-125-kpi
 landingURL: https://github.com/jobonaf
 softwareVersion: 0.3.0
-releaseDate: 2026-11-28
+releaseDate: 2026-11-30
 platforms:
   - web
   - linux
