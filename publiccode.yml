@@ -1,10 +1,10 @@
-publiccodeYmlVersion: "0.5"
+publiccodeYmlVersion: "0"
 name: Strumento KPI UNI/PdR 125:2022
 applicationSuite: null
 url: https://github.com/jobonaf/uni-pdr-125-kpi
 landingURL: https://github.com/jobonaf
 softwareVersion: 0.3.0
-releaseDate: 2026-11-28
+releaseDate: 2026-11-30
 platforms:
   - web
   - linux
@@ -23,46 +23,25 @@ intendedAudience:
     - welfare
 description:
   it:
-    genericName: Applicazione di gestione KPI
     localisedName: Strumento KPI UNI/PdR 125:2022 — Parità di Genere
     shortDescription: Strumento web per il monitoraggio e la reportistica dei KPI
       per UNI/PdR 125:2022 sulla parità di genere nelle organizzazioni pubbliche
       e private.
     longDescription: >
       L'applicazione supporta le organizzazioni pubbliche e private nel percorso
-
       di certificazione della parità di genere ai sensi della UNI/PdR 125:2022.
-
-
       È installabile ed eseguibile su ambienti Linux e Windows, oltre che
-      fruibile
-
-      via web.
-
-
+      fruibile via web.
       Deploy pubblico disponibile su:
-
       https://jobonaf.github.io/uni-pdr-125-kpi/
-
-
       L'applicazione non archivia dati, non trasmette informazioni a server
-
       remoti e non tratta dati personali.
-
-
       Funzionalità principali:
-
-
       - Compilazione guidata dei KPI nelle 6 aree della norma
-
       - Calcolo automatico dello score (soglia 60%)
-
       - Dashboard interattiva (radar, bar chart)
-
       - Confronto storico multi-annualità
-
       - Report esportabile (PDF)
-
       - Import/export JSON
     documentation: https://github.com/jobonaf/uni-pdr-125-kpi/blob/main/README.md
     apiDocumentation: null
@@ -80,8 +59,6 @@ description:
 legal:
   license: EUPL-1.2
   mainCopyrightOwner: Giovanni Bonafè
-  repoOwner: Giovanni Bonafè
-  authorsFile: AUTHORS.md
 maintenance:
   type: internal
   contacts:
@@ -91,12 +68,3 @@ localisation:
   localisationReady: false
   availableLanguages:
     - it
-IT:
-  countryExtensionVersion: "1.0"
-  conforme:
-    lineeGuidaDesign: false
-    modelloInteroperabilita: false
-    misureMinimeSicurezza: false
-    gdpr: false
-  riuso:
-    codiceIPA: null
