@@ -54,6 +54,8 @@ Regole di punteggio (in `calcola_score_area`):
 | `trova_kpi(kpi_id)` | id del KPI | `dict` del KPI o `None` | |
 | `formatta_fasce(fasce)` | lista di fasce | `str` (`"2"`, `"1–2"`, `"1, 3"`) | |
 | `nota_equivalente(kpi)` | un KPI | `str` o `None` | testo mostrato accanto ai KPI con un `equivalente` (coppie oc1/oc2 e oc3/oc4, issue #14) |
+| `trova_ateco(ateco_id)` | id ATECO (`"J"`, `"B-E"`) | voce del Prospetto 2 o `None` | |
+| `benchmark_ateco(ateco_id, chiave)` | id ATECO, misura (`donneDirigenti`, …) | valore di esempio del Prospetto B.1 (percentuale) o `None` | `None` anche per i settori «N.A.» della norma |
 
 ## 3. Validazione: cosa c'è e cosa no
 
@@ -146,5 +148,6 @@ Le funzioni JavaScript ricevono il catalogo (`kpi-catalog.json`) come primo argo
 | — (la UI confronta con `SOGLIA_CERTIFICAZIONE`) | `certificabile(catalogo, scoreGlobale)` | solo JavaScript |
 | — (versione Streamlit: confronto calcolato nella UI) | `confrontaAnni(catalogo, corrente, riferimento)`, `variazioneKpi(da, a)` | solo JavaScript (`confronto.js`): score globale, per area e per KPI di due annualità; `variazioneKpi` ordina `No` < `Parziale` < `Sì` e restituisce `nd` se uno dei due valori è `N/V` |
 | — (versione Streamlit: grafici con Plotly) | `puntiRadar(valori, raggio, centro)`, `distribuzioneValutazioni(catalogo, kpiValues, fascia)` | solo JavaScript (`grafici.js`): vertici del radar (primo asse in alto, senso orario, valori limitati a 0–100) e conteggio degli indicatori applicabili per valutazione |
+| `catalogo.trova_ateco`, `catalogo.benchmark_ateco` | `trovaAteco(catalogo, id)`, `benchmarkAteco(catalogo, id, chiave)` | valori verificati con `tests/fixtures/prospetto_b1.json` |
 | — (versione Streamlit: valore indicato a mano) | `descriviCalcolo(catalogo, kpiId, inputs, valutazione)` | solo JavaScript: dati inseriti, risultato calcolato e se la valutazione indicata è stata scelta a mano; usato dal rapporto stampabile |
 | — (versione Streamlit: stato in `st.session_state`) | `statoIniziale(catalogo, anno)`, `creaExport(catalogo, stato, adesso)`, `validaImport(catalogo, dati)` | solo JavaScript (`stato.js`): stesso formato versione 2.0; l'import è **validato** (fascia 1–4, id e valori ammessi), cosa che l'app Streamlit non fa |

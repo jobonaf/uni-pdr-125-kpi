@@ -7,6 +7,13 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto (benchmark ATECO e verifica sulla norma, issue #19)
+
+- **Settore ATECO** nei dati dell'organizzazione (Prospetto 2, 12 settori; campo `azienda.ateco` nel file, compatibile con i file precedenti): precompila la «media di settore» delle donne dirigenti nei calcolatori di **oc4, oc6 e oc7** con il valore di esempio del Prospetto B.1 (anno 2017), modificabile e riportato nel rapporto. oc2 non si precompila (il B.1 ha un'altra misura); i settori «N.A.» (A, O) non hanno valore
+- Note sotto tutti i 13 calcolatori: criterio della norma e, dove c'è, ciò che è una **convenzione dello strumento** (soglie «Parziale» di oc1, oc3, oc5, r1, ge4, ge5) e la condizione di crescita anno su anno che i calcolatori non verificano; g5 avverte dei requisiti normativi diversi
+- `docs/conformita-norma.md`: verifica del catalogo sulla UNI/PdR 125:2022 e decisioni aperte (C1–C7); `tests/test_conformita_norma.py` (dati della norma trascritti in `tests/fixtures/`, scostamenti noti elencati esplicitamente) e `tests/test_ateco.py`
+- `trova_ateco()` / `benchmark_ateco()` in Python e `trovaAteco()` / `benchmarkAteco()` in JavaScript
+
 ### Modificato (rapporto stampabile)
 
 - La tabella del rapporto ha **due colonne** (Indicatore, Valutazione): le colonne «Valore» e «Note», quasi sempre vuote, sono state tolte. Sotto l'indicatore compaiono, **solo quando esistono**, una riga «Calcolo» (dati inseriti nel calcolatore, risultato e, se diversa da quella calcolata, «valutazione scelta a mano»), una riga «Valore indicato» (file importati da Streamlit con un valore ma senza calcolo) e una riga «Note / evidenze»

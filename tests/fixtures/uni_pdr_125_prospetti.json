@@ -1,0 +1,155 @@
+{
+ "fonte": "UNI/PdR 125:2022, Prospetti 3-8 (trascritti a mano)",
+ "aree": {
+  "cultura": {
+   "peso": 15,
+   "punti": [
+    20,
+    10,
+    20,
+    10,
+    10,
+    20,
+    10
+   ],
+   "tipi": "QQQQQQQ",
+   "necessari": {
+    "1": [
+     1
+    ],
+    "2": [
+     1,
+     3,
+     5
+    ]
+   }
+  },
+  "governance": {
+   "peso": 15,
+   "punti": [
+    25,
+    25,
+    15,
+    15,
+    20
+   ],
+   "tipi": "QQQQN",
+   "necessari": {
+    "1": [
+     1
+    ],
+    "2": [
+     1,
+     2
+    ]
+   }
+  },
+  "hr": {
+   "peso": 10,
+   "punti": [
+    25,
+    15,
+    15,
+    20,
+    15,
+    10
+   ],
+   "tipi": "QQQQQQ",
+   "necessari": {
+    "1": [
+     1,
+     6
+    ],
+    "2": [
+     1,
+     4,
+     6
+    ]
+   }
+  },
+  "crescita": {
+   "peso": 20,
+   "punti": [
+    25,
+    25,
+    25,
+    25,
+    20,
+    20,
+    10
+   ],
+   "tipi": "NNNNNNN",
+   "necessari": {
+    "1": [
+     1
+    ],
+    "2": [
+     1,
+     3
+    ]
+   },
+   "solo_fasce": {
+    "1": [
+     1,
+     2
+    ],
+    "2": [
+     3,
+     4
+    ],
+    "3": [
+     2
+    ],
+    "4": [
+     3,
+     4
+    ]
+   }
+  },
+  "retribuzione": {
+   "peso": 20,
+   "punti": [
+    40,
+    30,
+    30
+   ],
+   "tipi": "NNN",
+   "necessari": {
+    "1": [
+     1
+    ],
+    "2": [
+     1
+    ]
+   }
+  },
+  "genitorialita": {
+   "peso": 20,
+   "punti": [
+    20,
+    35,
+    25,
+    10,
+    10
+   ],
+   "tipi": "QQQNN",
+   "necessari": {
+    "1": [
+     2,
+     3
+    ],
+    "2": [
+     2,
+     3
+    ]
+   }
+  }
+ },
+ "soglia_certificazione": 60,
+ "fasce": {
+  "1": "1-9",
+  "2": "10-49",
+  "3": "50-249",
+  "4": "250 e oltre"
+ }
+}

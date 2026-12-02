@@ -1,0 +1,42 @@
+# Conformità del catalogo alla UNI/PdR 125:2022
+
+Verifica del catalogo (`src/data/kpi_catalog.py`) rispetto al testo della prassi di riferimento UNI/PdR 125:2022, pubblicata il 16 marzo 2022
+e distribuita gratuitamente da UNI. Il foglio Excel «Indicatori UNI/PdR 125:2022» contiene gli stessi Prospetti 3–8 del PDF, senza regole in più.
+I dati della norma sono trascritti in `tests/fixtures/uni_pdr_125_prospetti.json` e `tests/fixtures/prospetto_b1.json`, **indipendenti dal catalogo**:
+`tests/test_conformita_norma.py` e `tests/test_ateco.py` li confrontano con il catalogo a ogni modifica.
+
+## 1. Cosa coincide con la norma (verificato dai test)
+
+- Soglia di certificazione del **60%** sullo score complessivo e le quattro fasce (1–9, 10–49, 50–249, 250 e oltre addetti).
+- **Peso** delle sei aree (15, 15, 10, 20, 20, 20: somma 100), **punti** e **tipologia** (qualitativo/quantitativo) di tutti i 33 indicatori.
+- Gli indicatori **«necessari»** per le fasce 1 e 2 (`KPI_DA_RENDICONTARE_PER_FASCIA`) e quelli applicabili alle fasce 3 e 4, comprese le coppie oc1/oc2 e oc3/oc4 che valgono per fasce diverse.
+- Le soglie dei calcolatori dove la norma ne dà una: g5 (1/3), oc1–oc4 e oc6–oc7 (+10 punti percentuali), oc5 (40%), r1 (< 10%), r2 e r3 (parità), ge4 e ge5 (100%).
+
+## 2. Scostamenti e decisioni aperte
+
+| ID | Cosa dice la norma | Cosa fa lo strumento | Decisione da prendere |
+|---|---|---|---|
+| **C1** | Per la fascia 2 sono «necessari» solo alcuni indicatori (Cultura 1, 3, 5; Governance 1, 2; Crescita 1, 3) | Per la fascia 2 sono applicabili (e contano nello score) anche **c2, g5 e oc5**, che non sono tra i necessari (`SCOSTAMENTI_NOTI` nel test) | Toglierli dalla fascia 2 (come per la fascia 1 e in linea con «sono previste semplificazioni») oppure confermare che sono facoltativi ma conteggiati |
+| **C2** | «È considerato necessario il **raggiungimento** dell'indicatore numero 1» (fasce 1 e 2) | Il catalogo legge «necessario» come obbligo di *rendicontare*, non di ottenere esito positivo (CHANGELOG 0.2.0, issue #2) | Le due letture portano a esiti diversi per le fasce 1 e 2; conviene chiarirlo con UNI o con un organismo di certificazione |
+| **C3** | Gli indicatori qualitativi si misurano come **presenza / non presenza**; i quantitativi come soglia raggiunta o no (solo ge4 e ge5 sono «progressivamente raggiunti» avvicinandosi al 100%) | Lo strumento ha anche **«Parziale»** (metà dei punti) per tutti gli indicatori, e per sei calcolatori una soglia «Parziale» (oc1, oc3 ≥ +5 punti; oc5 ≥ 30%; r1 < 15%; ge4, ge5 ≥ 80%) che **non è nella norma** | «Parziale» è utile per pianificare ma può far superare il 60% a chi non lo supererebbe per un organismo di certificazione. Opzione: mostrare anche il punteggio con i soli «Sì» |
+| **C4** | oc2, oc4, oc5, oc6, oc7: soglia **e** «in crescita anno su anno fino alla parità»; r1: «decrescente negli anni successivi» | I calcolatori verificano solo la soglia (la nota sotto ciascuno lo dice) | Usare lo storico per verificare la tendenza |
+| **C5** | r2 e r3: percentuali «pari» tra donne e uomini, r2 «per livello funzionale» | Si assegna «Sì» se il tasso delle donne è uguale **o superiore**; il confronto usa i totali | Confermare «uguale o superiore» e se serve il confronto per livello |
+| **C6** | g5: «quote di genere rispetto a requisiti normativi di riferimento o pari comunque a 1/3» | Soglia di 1/3; se vale un requisito normativo diverso (ad esempio per le quotate) si valuta a mano | — |
+| **C7** | Non dice come si calcola lo score di un'area nelle fasce 1 e 2, dove si applicano pochi indicatori | Score d'area = punti ottenuti / punti degli indicatori applicabili | Confermare la normalizzazione |
+
+## 3. Appendice B e benchmark ATECO (issue #19)
+
+Il Prospetto B.1 riporta, per i dodici settori del Prospetto 2, tre valori di **esempio**: % donne con contratto a tempo indeterminato (2017),
+% donne dirigenti (2017) e differenziale retributivo di genere (2018). Lo strumento li usa così:
+
+- **oc4, oc6, oc7**: la «media di settore» delle donne dirigenti si precompila dal Prospetto B.1 quando si sceglie il settore ATECO; si può modificare, e il valore usato compare nel rapporto.
+- **oc2**: il Prospetto B.1 non ha la % di donne sull'organico (ha quella con contratto a tempo indeterminato), quindi **non si precompila**; la nota rinvia ai dati Istat (Rilevazione sulle Forze di lavoro).
+- **Settori «N.A.»** (A Agricoltura, O Pubblica amministrazione): nessun valore, va inserito a mano.
+- La norma dice che il benchmark si aggiorna ogni anno con i dati Istat: i valori del Prospetto B.1 sono quindi **esempi del 2017**, e l'interfaccia lo dichiara.
+- **Incongruenza della norma:** nel Prospetto B.1 i codici di H e I sono scambiati rispetto al Prospetto 2 (B.1: H = 5, I = 6; Prospetto 2: I = 05, H = 06). Lo strumento identifica i settori con le **lettere** e usa i codici del Prospetto 2.
+
+## 4. Altre indicazioni della norma, non realizzate
+
+- Il documento non si applica alle partite IVA senza dipendenti.
+- Monitoraggio annuale e verifica ogni due anni; la certificazione si rivaluta ogni due anni (§5.1, §5.2).
+- Il «modello di calcolo è dinamico»: la media per codice ATECO cambia ogni anno.

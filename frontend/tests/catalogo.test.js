@@ -17,3 +17,16 @@ test("notaEquivalente: stesse note del Python per tutti gli indicatori", () => {
   }
   assert.equal(trovaKpi(catalogo, "inesistente"), null);
 });
+
+import { benchmarkAteco, trovaAteco } from "../static/js/catalogo.js";
+
+const b1 = caricaJson("tests", "fixtures", "prospetto_b1.json");   // trascritto a mano dal Prospetto B.1
+
+test("benchmarkAteco: valori del Prospetto B.1, null per «N.A.» e per settori sconosciuti", () => {
+  for (const [settore, valori] of Object.entries(b1.settori)) {
+    b1.chiavi.forEach((chiave, i) => assert.equal(benchmarkAteco(catalogo, settore, chiave), valori[i], `${settore} ${chiave}`));
+  }
+  assert.equal(benchmarkAteco(catalogo, "zz", "donneDirigenti"), null);
+  assert.equal(trovaAteco(catalogo, "B-E").etichetta, "Industria in senso stretto");
+  assert.equal(catalogo.ateco.length, 12);
+});

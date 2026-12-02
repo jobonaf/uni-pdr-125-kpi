@@ -2,7 +2,7 @@
 import { calcolaScoreArea, calcolaScoreGlobale, calcolaKpiNonCompilati, kpiApplicabile, certificabile } from "./scoring.js";
 import { calcolaKpi, descriviCalcolo } from "./calcolatori.js";
 import { confrontaAnni } from "./confronto.js";
-import { notaEquivalente } from "./catalogo.js";
+import { benchmarkAteco, notaEquivalente, trovaAteco } from "./catalogo.js";
 import { distribuzioneValutazioni, puntiRadar } from "./grafici.js";
 import { statoIniziale, creaExport, validaImport } from "./stato.js";
 
@@ -71,6 +71,7 @@ function vistaOrg() {
     const ids = catalogo.cluster.map((c) => c.id), nuovo = ids[(ids.indexOf(id) + passo + ids.length) % ids.length];
     scegli(nuovo); document.querySelector(`[data-foco="fascia-${nuovo}"]`)?.focus();
   };
+  const [bAteco, boxAteco] = aiuto("ateco", "Classificazione ATECO del Prospetto 2 della UNI/PdR 125:2022. Serve a precompilare, nei calcolatori di oc4, oc6 e oc7, la media di settore delle donne dirigenti (valori di esempio del Prospetto B.1, anno 2017).", "settore ATECO");
   const [bFascia, boxFascia] = aiuto("fascia", "Scegli la fascia in base al numero di addetti indicato in ogni scheda: determina quali indicatori ti vengono richiesti.", "fascia dimensionale");
   const campo = (id, etichetta, tipo, chiave, aiutoTesto) => {
     const [pulsante, riquadro] = aiuto(id, aiutoTesto, etichetta);
@@ -82,6 +83,11 @@ function vistaOrg() {
   return el("section", {},
     el("h1", { class: "h3" }, "Dati dell'organizzazione"),
     el("div", { class: "row" }, campo("nome", "Nome", "text", "nome", "Nome dell'organizzazione che compila l'autovalutazione. Compare nel rapporto stampabile."), campo("settore", "Settore", "text", "settore", "Settore di attività dell'organizzazione, in testo libero. Compare nel rapporto stampabile."), campo("anno", "Anno", "number", "anno", "Anno a cui si riferiscono i dati che inserisci. Serve per salvarlo nello storico e per il confronto tra anni.")),
+    el("div", { class: "row" }, el("div", { class: "col-md-12 mb-3" },
+      el("div", { class: "d-flex align-items-center" }, el("label", { for: "ateco", class: "form-label mb-0" }, "Settore ATECO"), bAteco), boxAteco,
+      el("select", { id: "ateco", class: "form-select", onchange: (e) => { a.ateco = e.target.value; salva(); } },
+        el("option", { value: "" }, "Non indicato"),
+        catalogo.ateco.map((x) => el("option", { value: x.id, selected: x.id === a.ateco }, `${x.id} — ${x.etichetta}`))))),
     el("div", { class: "d-flex align-items-center mt-3" }, el("h2", { class: "h5 mb-0" }, "Fascia dimensionale"), bFascia), boxFascia,
     el("div", { class: "row", role: "radiogroup", "aria-label": "Fascia dimensionale" }, catalogo.cluster.map((c) =>
       el("div", { class: "col-6 col-lg-3 mb-3" },
@@ -97,10 +103,19 @@ function calcolatore(k, v) {
   const cfg = catalogo.calcolatori[k.id];
   if (!cfg) return null;
   const dati = () => stato.calc_data[k.id] ?? {};   // la voce si crea solo quando l'utente scrive
+  const predefinito = (i) => (i.benchmark ? benchmarkAteco(catalogo, stato.azienda.ateco, i.benchmark) : null);
+  const suggerimento = (i) => {
+    if (!i.benchmark) return null;
+    const at = trovaAteco(catalogo, stato.azienda.ateco);
+    const testo = !at ? "Scegli il settore ATECO nei dati dell'organizzazione per precompilare la media di settore (Prospetto B.1), oppure inseriscila tu."
+      : predefinito(i) === null ? `Il Prospetto B.1 non riporta un valore per «${at.etichetta}»: inseriscilo tu (fonte Istat, Rilevazione sulle Forze di lavoro).`
+      : `Valore di esempio del Prospetto B.1 della UNI/PdR 125:2022 (dati 2017) per «${at.etichetta}»: sostituiscilo con il dato Istat più aggiornato per il codice ATECO più disaggregato.`;
+    return el("div", { class: "small text-muted mb-1" }, testo);
+  };
   const esito = el("div", { class: "small mt-2", role: "status" });
   const campi = cfg.inputs.map((i) => el("div", { class: "mb-2" },
-    el("label", { for: `c-${k.id}-${i.name}`, class: "form-label small" }, i.label),
-    el("input", { id: `c-${k.id}-${i.name}`, type: "number", class: "form-control w-auto", value: dati()[i.name] ?? "",
+    el("label", { for: `c-${k.id}-${i.name}`, class: "form-label small" }, i.label), suggerimento(i),
+    el("input", { id: `c-${k.id}-${i.name}`, type: "number", class: "form-control w-auto", value: dati()[i.name] ?? predefinito(i) ?? "",
       step: i.type === "int" ? "1" : "any", min: i.min, max: i.max,
       oninput: (e) => {
         const d = (stato.calc_data[k.id] ??= {});
@@ -109,6 +124,9 @@ function calcolatore(k, v) {
         salva();
       } })));
   const applica = () => {
+    for (const i of cfg.inputs) {      // il valore precompilato che l'utente non ha toccato entra nel calcolo e nel rapporto
+      if (dati()[i.name] === undefined && predefinito(i) !== null) (stato.calc_data[k.id] ??= {})[i.name] = predefinito(i);
+    }
     const r = calcolaKpi(catalogo, k.id, dati());
     if (!r) { esito.textContent = "Compila tutti i campi con valori validi (i totali devono essere maggiori di zero)."; return; }
     v.valore = r.valutazione; v.percentuale = r.valore.toFixed(1); salva();
@@ -267,7 +285,7 @@ function vistaRep() {
   const soglia = catalogo.scoring.sogliaCertificazione;
   return el("section", {},
     el("h1", { class: "h3" }, "Rapporto di autovalutazione UNI/PdR 125:2022"),
-    el("p", {}, `${a.nome || "—"} · ${a.settore || "—"} · anno ${a.anno} · fascia ${fascia} (${cl.nome}, ${cl.range})`),
+    el("p", {}, `${a.nome || "—"} · ${a.settore || "—"}${a.ateco ? ` (ATECO ${a.ateco})` : ""} · anno ${a.anno} · fascia ${fascia} (${cl.nome}, ${cl.range})`),
     el("p", { class: "fw-bold" }, `Punteggio complessivo: ${scoreGlobale.toFixed(1)}% — soglia del ${soglia}% ${certificabile(catalogo, scoreGlobale) ? "raggiunta" : "non raggiunta"}`),
     areeDetails.filter((x) => x.totale > 0).map((area) => el("div", { class: "mb-4" },
       el("h2", { class: "h5" }, icona(area.iconaSvg, "icon me-1"), ` ${area.nome} — ${area.score.toFixed(1)}% (${area.completati}/${area.totale} indicatori compilati)`),

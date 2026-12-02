@@ -287,3 +287,43 @@ def test_rapporto_valore_indicato_nei_file_importati_senza_calcolo(pagina, tmp_p
     p.wait_for_selector(".alert-success")
     vai(p, "Report")
     assert "Valore indicato: 7.5" in p.inner_text("main") and "Calcolo:" not in p.inner_text("main")
+
+
+def test_ateco_precompila_la_media_di_settore(pagina):
+    """Issue #19: il settore ATECO scelto precompila la media di dirigenti donne (Prospetto B.1) in oc4, oc6 e oc7."""
+    p = pagina
+    p.select_option("#ateco", "J")
+    vai(p, "Compilazione"); area(p, "crescita")
+    box = "details.mt-2:has(#c-oc4-perc_dirigenti_donne)"
+    p.locator(box + " > summary").click()
+    assert p.input_value("#c-oc4-media_settore") == "17"
+    assert "Prospetto B.1" in p.locator(box).inner_text() and "Servizi di informazione e comunicazione" in p.locator(box).inner_text()
+    p.fill("#c-oc4-perc_dirigenti_donne", "30"); p.locator(box + " button").click()
+    assert p.input_value("#v-oc4") == "Sì" and "13.0 → Sì" in p.locator(box + " [role=status]").inner_text()
+    vai(p, "Report")
+    assert "Media di settore (ATECO), % donne tra i dirigenti: 17" in p.inner_text("main") and "(ATECO J)" in p.inner_text("main")
+    # oc2: il Prospetto B.1 non ha quella misura, quindi nessuna precompilazione
+    vai(p, "Compilazione"); area(p, "crescita")
+    p.locator("details.mt-2:has(#c-oc2-perc_donne) > summary").click()
+    assert p.input_value("#c-oc2-media_settore") == ""
+    # settore «N.A.» nella norma: nessun valore e spiegazione
+    vai(p, "Organizzazione"); p.select_option("#ateco", "O")
+    vai(p, "Compilazione"); area(p, "crescita")
+    p.locator("details.mt-2:has(#c-oc6-donne_prima_linea) > summary").click()
+    assert p.input_value("#c-oc6-media_dirigenti_donne") == ""
+    assert "non riporta un valore" in p.locator("details.mt-2:has(#c-oc6-donne_prima_linea)").inner_text()
+
+
+def test_ateco_nel_file_salvato_e_ripreso(pagina, contesto, url):
+    p = pagina
+    p.select_option("#ateco", "K")
+    vai(p, "Salva / carica")
+    with p.expect_download() as d:
+        p.click("text=Scarica il file dei dati")
+    import json
+    assert json.load(open(d.value.path(), encoding="utf-8"))["azienda"]["ateco"] == "K"
+    altro = contesto.browser.new_context(); q = altro.new_page(); q.goto(url); q.wait_for_selector("h1")
+    vai(q, "Salva / carica"); q.set_input_files("input[type=file]", d.value.path()); q.wait_for_selector(".alert-success")
+    vai(q, "Organizzazione")
+    assert q.input_value("#ateco") == "K"
+    altro.close()

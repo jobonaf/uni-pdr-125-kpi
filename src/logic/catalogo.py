@@ -1,6 +1,6 @@
 # src/logic/catalogo.py
 # Utilità pure di lettura del catalogo (nessuna dipendenza esterna).
-from src.data.kpi_catalog import AREE
+from src.data.kpi_catalog import AREE, ATECO
 
 
 def trova_kpi(kpi_id):
@@ -37,3 +37,17 @@ def nota_equivalente(kpi):
         f"Applicabile alle organizzazioni di fascia {formatta_fasce(kpi['fasceRichieste'])} — "
         f"per fascia {formatta_fasce(altro['fasceRichieste'])} vedi l'indicatore equivalente con {confronto}"
     )
+
+
+def trova_ateco(ateco_id):
+    """Voce ATECO (Prospetto 2) con l'id dato (ad esempio "J" o "B-E"), o None."""
+    return next((x for x in ATECO if x["id"] == ateco_id), None)
+
+
+def benchmark_ateco(ateco_id, chiave):
+    """Valore di esempio del Prospetto B.1 per il settore (percentuale), o None se il settore non c'è o la norma riporta «N.A.».
+
+    `chiave`: "donneTempoIndeterminato", "donneDirigenti" o "differenzialeRetributivo".
+    """
+    voce = trova_ateco(ateco_id)
+    return None if voce is None else voce.get(chiave)

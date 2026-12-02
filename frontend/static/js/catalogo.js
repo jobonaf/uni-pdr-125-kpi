@@ -19,3 +19,13 @@ export function notaEquivalente(catalogo, kpi) {
   const confronto = Math.min(...altro.fasceRichieste) >= 3 ? "benchmark di settore" : "confronto sul biennio precedente";
   return `Applicabile alle organizzazioni di fascia ${formattaFasce(kpi.fasceRichieste)} — per fascia ${formattaFasce(altro.fasceRichieste)} vedi l'indicatore equivalente con ${confronto}`;
 }
+
+/** Voce ATECO (Prospetto 2) con l'id dato (ad esempio "J" o "B-E"), o null. */
+export function trovaAteco(catalogo, id) {
+  return catalogo.ateco.find((x) => x.id === id) ?? null;
+}
+
+/** Valore di esempio del Prospetto B.1 per il settore (percentuale), o null se il settore non c'è o la norma riporta «N.A.». */
+export function benchmarkAteco(catalogo, id, chiave) {
+  return trovaAteco(catalogo, id)?.[chiave] ?? null;
+}

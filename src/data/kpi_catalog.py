@@ -312,6 +312,27 @@ FATTORE_PARZIALE = 0.5          # frazione dei punti assegnata a una valutazione
 VALUTAZIONI = ["N/V", "No", "Parziale", "Sì"]   # "N/V" = non valutato (non conta come compilato)
 FASCE_CON_KPI_DA_RENDICONTARE = [1, 2]          # per le fasce 3-4 si applicano tutti gli indicatori
 
+# Classificazione ATECO (Prospetto 2) con i valori di esempio del Prospetto B.1 (Appendice B) della UNI/PdR 125:2022.
+# I valori sono percentuali (None = «N.A.» nella norma): % donne con contratto a tempo indeterminato sul totale dei dipendenti (2017),
+# % donne dirigenti sul totale dei dirigenti (2017), differenziale retributivo di genere (2018, negativo = donne pagate meno).
+# NB: nel Prospetto B.1 i codici di H e I sono scambiati rispetto al Prospetto 2 (B.1: H=5, I=6; Prospetto 2: I=5, H=6):
+# qui si usano le lettere come identificativo e i codici del Prospetto 2. La norma dice che il benchmark va aggiornato ogni anno
+# con i dati Istat (Rilevazione sulle Forze di lavoro): questi valori sono quindi un esempio, non il dato corrente.
+ATECO = [
+    {"id": "A",   "codice": "01", "etichetta": "Agricoltura, silvicoltura e pesca", "donneTempoIndeterminato": None, "donneDirigenti": None, "differenzialeRetributivo": None},
+    {"id": "B-E", "codice": "02", "etichetta": "Industria in senso stretto", "donneTempoIndeterminato": 25, "donneDirigenti": 12, "differenzialeRetributivo": -9},
+    {"id": "F",   "codice": "03", "etichetta": "Costruzioni", "donneTempoIndeterminato": 10, "donneDirigenti": 7, "differenzialeRetributivo": -2},
+    {"id": "G",   "codice": "04", "etichetta": "Commercio", "donneTempoIndeterminato": 41, "donneDirigenti": 17, "differenzialeRetributivo": -17},
+    {"id": "I",   "codice": "05", "etichetta": "Alberghi e ristoranti", "donneTempoIndeterminato": 34, "donneDirigenti": 19, "differenzialeRetributivo": -7},
+    {"id": "H",   "codice": "06", "etichetta": "Trasporto e magazzinaggio", "donneTempoIndeterminato": 20, "donneDirigenti": 13, "differenzialeRetributivo": -5},
+    {"id": "J",   "codice": "07", "etichetta": "Servizi di informazione e comunicazione", "donneTempoIndeterminato": 38, "donneDirigenti": 17, "differenzialeRetributivo": -17},
+    {"id": "K",   "codice": "08", "etichetta": "Attività finanziarie e assicurative", "donneTempoIndeterminato": 49, "donneDirigenti": 15, "differenzialeRetributivo": -29},
+    {"id": "L-N", "codice": "09", "etichetta": "Attività immobiliari, servizi alle imprese e altre attività professionali e imprenditoriali", "donneTempoIndeterminato": 41, "donneDirigenti": 20, "differenzialeRetributivo": -19},
+    {"id": "O",   "codice": "10", "etichetta": "Amministrazione pubblica e difesa, assicurazione sociale obbligatoria", "donneTempoIndeterminato": None, "donneDirigenti": None, "differenzialeRetributivo": None},
+    {"id": "P-Q", "codice": "11", "etichetta": "Istruzione, sanità e altri servizi sociali", "donneTempoIndeterminato": 66, "donneDirigenti": 44, "differenzialeRetributivo": -19},
+    {"id": "R-U", "codice": "12", "etichetta": "Altri servizi collettivi e personali", "donneTempoIndeterminato": 49, "donneDirigenti": 19, "differenzialeRetributivo": -35},
+]
+
 # KPI che le organizzazioni di fascia 1 e 2 devono obbligatoriamente
 # misurare e rendicontare (non necessariamente con esito positivo).
 # Fonte: UNI/PdR 125:2022, Prospetti 3-8, clausole "è considerato necessario".
@@ -378,7 +399,8 @@ CALCOLATORI_KPI = {
         ],
         "formula": {"tipo": "differenza", "a": "perc_donne_corrente", "b": "perc_donne_precedente"},
         "soglia": 10,
-        "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 10, "soglia_parziale": 5}
+        "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 10, "soglia_parziale": 5},
+        "nota": "Criterio della norma: almeno +10 punti percentuali rispetto al biennio precedente, fino al raggiungimento della parità. «Parziale» (almeno +5 punti) è una convenzione dello strumento, non della norma."
     },
     "oc3": {
         "label": "Calcola Δ percentuale donne dirigenti (biennale)",
@@ -388,7 +410,8 @@ CALCOLATORI_KPI = {
         ],
         "formula": {"tipo": "differenza", "a": "perc_dir_corrente", "b": "perc_dir_precedente"},
         "soglia": 10,
-        "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 10, "soglia_parziale": 5}
+        "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 10, "soglia_parziale": 5},
+        "nota": "Criterio della norma: almeno +10 punti percentuali rispetto al biennio precedente, fino al raggiungimento della parità. «Parziale» (almeno +5 punti) è una convenzione dello strumento, non della norma."
     },
     "oc5": {
         "label": "Calcola % donne responsabili di unità organizzative",
@@ -398,7 +421,8 @@ CALCOLATORI_KPI = {
         ],
         "formula": {"tipo": "percentuale", "parte": "donne_responsabili", "totale": "totale_responsabili"},
         "soglia": 40,
-        "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 40, "soglia_parziale": 30}
+        "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 40, "soglia_parziale": 30},
+        "nota": "Criterio della norma: almeno il 40% di donne tra i responsabili e comunque in crescita anno su anno fino alla parità; il calcolatore verifica solo la quota. «Parziale» (almeno 30%) è una convenzione dello strumento, non della norma."
     },
     "r1": {
         "label": "Calcola gap retributivo per stesso livello/mansione",
@@ -408,7 +432,8 @@ CALCOLATORI_KPI = {
         ],
         "formula": {"tipo": "gap_percentuale", "riferimento": "retr_uomini", "confronto": "retr_donne"},
         "soglia": 10,
-        "valutazione": {"confronto": "minore", "soglia_si": 10, "soglia_parziale": 15}
+        "valutazione": {"confronto": "minore", "soglia_si": 10, "soglia_parziale": 15},
+        "nota": "Criterio della norma: differenza retributiva inferiore al 10% a parità di mansione/ruolo e decrescente negli anni successivi; il calcolatore verifica solo la soglia. «Parziale» (sotto il 15%) è una convenzione dello strumento, non della norma."
     },
     "ge4": {
         "label": "Calcola tasso di fruizione congedi di paternità obbligatori",
@@ -418,7 +443,8 @@ CALCOLATORI_KPI = {
         ],
         "formula": {"tipo": "percentuale", "parte": "padri_fruitori", "totale": "padri_potenziali"},
         "soglia": 100,
-        "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 100, "soglia_parziale": 80}
+        "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 100, "soglia_parziale": 80},
+        "nota": "La norma considera l'indicatore «progressivamente raggiunto» quanto più ci si avvicina al 100%. «Sì» da 100%; «Parziale» (almeno 80%) è una convenzione dello strumento, non della norma."
     },
     "ge5": {
         "label": "Calcola tasso di fruizione giorni di congedo di paternità",
@@ -428,7 +454,8 @@ CALCOLATORI_KPI = {
         ],
         "formula": {"tipo": "percentuale", "parte": "giorni_fruiti", "totale": "giorni_legge"},
         "soglia": 100,
-        "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 100, "soglia_parziale": 80}
+        "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 100, "soglia_parziale": 80},
+        "nota": "La norma considera l'indicatore «progressivamente raggiunto» quanto più ci si avvicina al 100%. «Sì» da 100%; «Parziale» (almeno 80%) è una convenzione dello strumento, non della norma."
     },
     # --- Indicatori con una sola soglia nel catalogo: il calcolatore assegna Sì o No, «Parziale» resta manuale ---
     "g5": {
@@ -441,7 +468,7 @@ CALCOLATORI_KPI = {
         "soglia": 100 / 3,
         "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 100 / 3},
         "risultato": "Quota del genere meno rappresentato (%)",
-        "nota": "Si considera il genere meno rappresentato (donne o uomini): «Sì» se ha almeno 1/3 dei componenti, altrimenti «No». «Parziale» va scelto a mano."
+        "nota": "Si considera il genere meno rappresentato (donne o uomini): «Sì» se ha almeno 1/3 dei componenti, altrimenti «No». Se per l'organizzazione vale un requisito normativo diverso (ad esempio per le società quotate) valuta a mano. «Parziale» va scelto a mano."
     },
     "oc2": {
         "label": "Calcola lo scarto delle donne sull'organico rispetto alla media di settore",
@@ -453,45 +480,45 @@ CALCOLATORI_KPI = {
         "soglia": 10,
         "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 10},
         "risultato": "Scarto rispetto alla media di settore (punti percentuali)",
-        "nota": "«Sì» se lo scarto è di almeno +10 punti percentuali, altrimenti «No». «Parziale» va scelto a mano. La media di settore va inserita da chi compila."
+        "nota": "«Sì» se lo scarto è di almeno +10 punti percentuali, altrimenti «No». «Parziale» va scelto a mano. La media di settore va inserita da chi compila. Il Prospetto B.1 non riporta la % di donne sull'organico (ma quella con contratto a tempo indeterminato): usa il dato Istat, Rilevazione sulle Forze di lavoro, per il codice ATECO più disaggregato. La norma richiede anche che il valore sia in crescita anno su anno fino alla parità: il calcolatore verifica solo la soglia."
     },
     "oc4": {
         "label": "Calcola lo scarto delle donne dirigenti rispetto alla media di settore",
         "inputs": [
             {"name": "perc_dirigenti_donne", "label": "% donne tra i dirigenti", "type": "float", "min": 0.0, "max": 100.0},
-            {"name": "media_settore", "label": "Media di settore (ATECO), % donne tra i dirigenti", "type": "float", "min": 0.0, "max": 100.0}
+            {"name": "media_settore", "label": "Media di settore (ATECO), % donne tra i dirigenti", "type": "float", "min": 0.0, "max": 100.0, "benchmark": "donneDirigenti"}
         ],
         "formula": {"tipo": "differenza", "a": "perc_dirigenti_donne", "b": "media_settore"},
         "soglia": 10,
         "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 10},
         "risultato": "Scarto rispetto alla media di settore (punti percentuali)",
-        "nota": "«Sì» se lo scarto è di almeno +10 punti percentuali, altrimenti «No». «Parziale» va scelto a mano. La media di settore va inserita da chi compila."
+        "nota": "«Sì» se lo scarto è di almeno +10 punti percentuali, altrimenti «No». «Parziale» va scelto a mano. La media di settore si precompila dal Prospetto B.1 se scegli il settore ATECO, e si può modificare. La norma richiede anche che il valore sia in crescita anno su anno fino alla parità: il calcolatore verifica solo la soglia."
     },
     "oc6": {
         "label": "Calcola lo scarto delle donne nella prima linea di riporto al Vertice",
         "inputs": [
             {"name": "donne_prima_linea", "label": "Numero di donne in riporto diretto al Vertice", "type": "int", "min": 0},
             {"name": "totale_prima_linea", "label": "Numero totale di persone in riporto diretto al Vertice", "type": "int", "min": 1},
-            {"name": "media_dirigenti_donne", "label": "Media di settore (ATECO), % donne tra i dirigenti", "type": "float", "min": 0.0, "max": 100.0}
+            {"name": "media_dirigenti_donne", "label": "Media di settore (ATECO), % donne tra i dirigenti", "type": "float", "min": 0.0, "max": 100.0, "benchmark": "donneDirigenti"}
         ],
         "formula": {"tipo": "percentuale_meno_riferimento", "parte": "donne_prima_linea", "totale": "totale_prima_linea", "riferimento": "media_dirigenti_donne"},
         "soglia": 10,
         "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 10},
         "risultato": "Scarto rispetto alla % media di dirigenti donne (punti percentuali)",
-        "nota": "«Sì» se la % di donne in prima linea supera di almeno 10 punti percentuali la % media di dirigenti donne del settore, altrimenti «No». «Parziale» va scelto a mano."
+        "nota": "«Sì» se la % di donne in prima linea supera di almeno 10 punti percentuali la % media di dirigenti donne del settore, altrimenti «No». «Parziale» va scelto a mano. La norma richiede anche che il valore sia in crescita anno su anno fino alla parità: il calcolatore verifica solo la soglia."
     },
     "oc7": {
         "label": "Calcola lo scarto delle donne con delega su budget",
         "inputs": [
             {"name": "donne_con_delega", "label": "Numero di donne con delega formale su budget", "type": "int", "min": 0},
             {"name": "totale_con_delega", "label": "Numero totale di persone con delega formale su budget", "type": "int", "min": 1},
-            {"name": "media_dirigenti_donne", "label": "Media di settore (ATECO), % donne tra i dirigenti", "type": "float", "min": 0.0, "max": 100.0}
+            {"name": "media_dirigenti_donne", "label": "Media di settore (ATECO), % donne tra i dirigenti", "type": "float", "min": 0.0, "max": 100.0, "benchmark": "donneDirigenti"}
         ],
         "formula": {"tipo": "percentuale_meno_riferimento", "parte": "donne_con_delega", "totale": "totale_con_delega", "riferimento": "media_dirigenti_donne"},
         "soglia": 10,
         "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 10},
         "risultato": "Scarto rispetto alla % media di dirigenti donne (punti percentuali)",
-        "nota": "«Sì» se la % di donne con delega su budget supera di almeno 10 punti percentuali la % media di dirigenti donne del settore, altrimenti «No». «Parziale» va scelto a mano."
+        "nota": "«Sì» se la % di donne con delega su budget supera di almeno 10 punti percentuali la % media di dirigenti donne del settore, altrimenti «No». «Parziale» va scelto a mano. La norma richiede anche che il valore sia in crescita anno su anno fino alla parità: il calcolatore verifica solo la soglia."
     },
     "r2": {
         "label": "Calcola la differenza tra i tassi di promozione degli uomini e delle donne",
