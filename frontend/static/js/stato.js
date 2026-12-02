@@ -8,7 +8,7 @@ const oggetto = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 
 export function statoIniziale(catalogo, anno = new Date().getFullYear()) {
   return {
-    azienda: { nome: "", settore: "", fascia: 3, anno },
+    azienda: { nome: "", settore: "", ateco: "", fascia: 3, anno },
     kpi_values: initKpiValues(catalogo),
     calc_data: {},
     storico: [],
@@ -44,9 +44,12 @@ function normalizza(catalogo, dati) {
   const fascia = dati.azienda.fascia;
   if (![1, 2, 3, 4].includes(fascia)) errori.push(`Fascia non valida: ${JSON.stringify(fascia)} (attese 1–4).`);
   const base = statoIniziale(catalogo);
+  const atecoNoto = typeof dati.azienda.ateco === "string" && catalogo.ateco.some((x) => x.id === dati.azienda.ateco);
+  if (dati.azienda.ateco && !atecoNoto) avvisi.push(`Codice ATECO sconosciuto ignorato: ${dati.azienda.ateco}`);
   const azienda = {
     nome: String(dati.azienda.nome ?? ""),
     settore: String(dati.azienda.settore ?? ""),
+    ateco: atecoNoto ? dati.azienda.ateco : "",
     fascia: [1, 2, 3, 4].includes(fascia) ? fascia : 3,
     anno: Number.isInteger(dati.azienda.anno) ? dati.azienda.anno : base.azienda.anno,
   };

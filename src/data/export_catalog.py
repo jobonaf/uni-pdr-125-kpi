@@ -22,4 +22,5 @@ def costruisci_catalogo_json():
         "aree": cat.AREE,
         "kpiDaRendicontarePerFascia": cat.KPI_DA_RENDICONTARE_PER_FASCIA,
         "calcolatori": cat.CALCOLATORI_KPI,
+        "ateco": cat.ATECO,
     }

@@ -1,0 +1,70 @@
+{
+ "fonte": "UNI/PdR 125:2022, Appendice B, Prospetto B.1 (valori trascritti a mano)",
+ "chiavi": [
+  "donneTempoIndeterminato",
+  "donneDirigenti",
+  "differenzialeRetributivo"
+ ],
+ "settori": {
+  "A": [
+   null,
+   null,
+   null
+  ],
+  "B-E": [
+   25,
+   12,
+   -9
+  ],
+  "F": [
+   10,
+   7,
+   -2
+  ],
+  "G": [
+   41,
+   17,
+   -17
+  ],
+  "H": [
+   20,
+   13,
+   -5
+  ],
+  "I": [
+   34,
+   19,
+   -7
+  ],
+  "J": [
+   38,
+   17,
+   -17
+  ],
+  "K": [
+   49,
+   15,
+   -29
+  ],
+  "L-N": [
+   41,
+   20,
+   -19
+  ],
+  "O": [
+   null,
+   null,
+   null
+  ],
+  "P-Q": [
+   66,
+   44,
+   -19
+  ],
+  "R-U": [
+   49,
+   19,
+   -35
+  ]
+ }
+}

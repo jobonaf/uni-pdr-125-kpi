@@ -14,7 +14,7 @@ test("export: stesse chiavi del formato 2.0 di Streamlit", () => {
 
 test("round-trip: export → import restituisce lo stesso stato", () => {
   const s = statoIniziale(catalogo, 2026);
-  s.azienda = { nome: "ARPA", settore: "Ambiente", fascia: 2, anno: 2026 };
+  s.azienda = { nome: "ARPA", settore: "Ambiente", ateco: "J", fascia: 2, anno: 2026 };
   s.kpi_values.c1 = { valore: "Sì", note: "ok", percentuale: "" };
   const r = validaImport(catalogo, JSON.parse(JSON.stringify(creaExport(catalogo, s))));
   assert.equal(r.ok, true);
@@ -58,4 +58,16 @@ test("il file di dati di prova per la verifica di accessibilità si importa senz
   assert.equal(r.stato.azienda.fascia, 3);
   assert.equal(r.stato.storico.length, 1);
   assert.equal(Object.values(r.stato.kpi_values).filter((v) => v.valore !== "N/V").length, 24);
+});
+
+
+test("ATECO: codice noto conservato, sconosciuto ignorato con avviso, assente = vuoto", () => {
+  const d = creaExport(catalogo, statoIniziale(catalogo));
+  d.azienda.ateco = "K";
+  assert.equal(validaImport(catalogo, d).stato.azienda.ateco, "K");
+  d.azienda.ateco = "ZZ";
+  const r = validaImport(catalogo, d);
+  assert.equal(r.stato.azienda.ateco, ""); assert.match(r.avvisi.join(" "), /ATECO sconosciuto ignorato: ZZ/);
+  delete d.azienda.ateco;
+  assert.equal(validaImport(catalogo, d).stato.azienda.ateco, ""); assert.deepEqual(validaImport(catalogo, d).avvisi, []);
 });
