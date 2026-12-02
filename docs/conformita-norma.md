@@ -24,6 +24,8 @@ I dati della norma sono trascritti in `tests/fixtures/uni_pdr_125_prospetti.json
 | **C6** | g5: «quote di genere rispetto a requisiti normativi di riferimento o pari comunque a 1/3» | Soglia di 1/3; se vale un requisito normativo diverso (ad esempio per le quotate) si valuta a mano | — |
 | **C7** | Non dice come si calcola lo score di un'area nelle fasce 1 e 2, dove si applicano pochi indicatori | Score d'area = punti ottenuti / punti degli indicatori applicabili | Confermare la normalizzazione |
 
+Le bozze delle issue per C1–C7 (con opzioni, proposta e criteri di accettazione) sono in `issues/conformita-norma/`; si creano su GitHub con `bash scripts/crea_issue_conformita.sh` (serve la GitHub CLI `gh`).
+
 ## 3. Appendice B e benchmark ATECO (issue #19)
 
 Il Prospetto B.1 riporta, per i dodici settori del Prospetto 2, tre valori di **esempio**: % donne con contratto a tempo indeterminato (2017),
