@@ -7,6 +7,10 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto (issue per l'allineamento alla norma)
+
+- Bozze delle issue **C1–C7** e dell'epic di tracciamento in `issues/conformita-norma/` (contesto nella norma, comportamento attuale, impatto calcolato dal catalogo, opzioni, proposta e criteri di accettazione) e script `scripts/crea_issue_conformita.sh` per crearle con la GitHub CLI; test di coerenza
+
 ### Aggiunto (benchmark ATECO e verifica sulla norma, issue #19)
 
 - **Settore ATECO** nei dati dell'organizzazione (Prospetto 2, 12 settori; campo `azienda.ateco` nel file, compatibile con i file precedenti): precompila la «media di settore» delle donne dirigenti nei calcolatori di **oc4, oc6 e oc7** con il valore di esempio del Prospetto B.1 (anno 2017), modificabile e riportato nel rapporto. oc2 non si precompila (il B.1 ha un'altra misura); i settori «N.A.» (A, O) non hanno valore
