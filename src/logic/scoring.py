@@ -1,5 +1,5 @@
 # src/logic/scoring.py
-from src.data.kpi_catalog import AREE, KPI_DA_RENDICONTARE_PER_FASCIA, FATTORE_PARZIALE, FASCE_CON_KPI_DA_RENDICONTARE
+from src.data.kpi_catalog import AREE, KPI_DA_RENDICONTARE_PER_FASCIA, FASCE_CON_KPI_DA_RENDICONTARE
 
 def kpi_applicabile(kpi, fascia):
     return fascia in kpi["fasceRichieste"]
@@ -21,9 +21,6 @@ def calcola_score_area(area, kpi_values, fascia):
         val = kpi_values.get(k["id"], {}).get("valore")
         if val == "Sì":
             punti_ottenuti += k["punti"]
-            completati += 1
-        elif val == "Parziale":
-            punti_ottenuti += k["punti"] * FATTORE_PARZIALE
             completati += 1
         elif val == "No":
             completati += 1

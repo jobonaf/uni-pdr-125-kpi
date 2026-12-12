@@ -11,18 +11,18 @@ const con = (valore, anno, fascia = 3) => {
 };
 
 test("variazioneKpi", () => {
-  assert.equal(variazioneKpi("No", "Parziale"), "su");
-  assert.equal(variazioneKpi("Sì", "Parziale"), "giu");
+  assert.equal(variazioneKpi("No", "Sì"), "su");
+  assert.equal(variazioneKpi("Sì", "No"), "giu");
   assert.equal(variazioneKpi("Sì", "Sì"), "uguale");
   assert.equal(variazioneKpi("N/V", "Sì"), "nd");
   assert.equal(variazioneKpi("No", "N/V"), "nd");
 });
 
-test("confrontaAnni: tutti Sì contro tutti Parziale → +50 punti", () => {
-  const r = confrontaAnni(catalogo, con("Sì", 2026), con("Parziale", 2025));
-  assert.ok(Math.abs(r.scoreCorrente - 100) < 1e-9 && Math.abs(r.scoreRiferimento - 50) < 1e-9 && Math.abs(r.delta - 50) < 1e-9);
+test("confrontaAnni: tutti Sì contro tutti No → +100 punti", () => {
+  const r = confrontaAnni(catalogo, con("Sì", 2026), con("No", 2025));
+  assert.ok(Math.abs(r.scoreCorrente - 100) < 1e-9 && Math.abs(r.scoreRiferimento) < 1e-9 && Math.abs(r.delta - 100) < 1e-9);
   assert.equal(r.aree.length, catalogo.aree.length);
-  assert.ok(r.aree.every((a) => Math.abs(a.delta - 50) < 1e-9));
+  assert.ok(r.aree.every((a) => Math.abs(a.delta - 100) < 1e-9));
   assert.ok(r.kpi.length > 0 && r.kpi.every((k) => k.variazione === "su"));
 });
 
@@ -32,7 +32,7 @@ test("confrontaAnni: fasce diverse, KPI della fascia corrente", () => {
 });
 
 test("storico: round-trip, voci non valide e anni duplicati scartati con avviso", () => {
-  const s = con("Sì", 2026); s.storico = [con("No", 2024), con("Parziale", 2025)].map(({ azienda, kpi_values }) => ({ azienda, kpi_values }));
+  const s = con("Sì", 2026); s.storico = [con("No", 2024), con("Sì", 2025)].map(({ azienda, kpi_values }) => ({ azienda, kpi_values }));
   const d = JSON.parse(JSON.stringify(creaExport(catalogo, s)));
   assert.deepEqual(validaImport(catalogo, d).stato.storico, s.storico);
   d.storico.push({ azienda: { fascia: 9, anno: 2020 }, kpi_values: {} }, JSON.parse(JSON.stringify(s.storico[0])), "x");

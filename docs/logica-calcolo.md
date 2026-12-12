@@ -19,7 +19,7 @@ legge o scrive su disco è in `scripts/` (esportazione del catalogo e delle fixt
 
 ## 2. Funzioni critiche
 
-Notazione: `kpi_values` = `{kpi_id: {"valore": "Sì"|"Parziale"|"No"|"N/V", "note": str, "percentuale": str}}`;
+Notazione: `kpi_values` = `{kpi_id: {"valore": "Sì"|"No"|"N/V", "note": str, "percentuale": str}}`;
 `fascia` = intero 1–4; `AREE`, `KPI_DA_RENDICONTARE_PER_FASCIA` e i parametri di scoring vengono dal catalogo.
 
 ### `src/logic/scoring.py`
@@ -35,8 +35,8 @@ Notazione: `kpi_values` = `{kpi_id: {"valore": "Sì"|"Parziale"|"No"|"N/V", "not
 
 Regole di punteggio (in `calcola_score_area`):
 
-- `Sì` → tutti i punti del KPI; `Parziale` → `punti × FATTORE_PARZIALE` (0,5); `No` → 0 punti;
-- `Sì`, `Parziale` e `No` contano come **compilati**; `N/V`, valore assente o qualunque altro valore no (e non danno punti);
+- `Sì` → tutti i punti del KPI; `No` → 0 punti. La norma non prevede valutazioni intermedie: **non esiste «Parziale»**;
+- `Sì` e `No` contano come **compilati**; `N/V`, valore assente o qualunque altro valore (compreso un «Parziale» di file precedenti) no, e non danno punti;
 - `score = ottenuti / massimo × 100`; `contributo = score / 100 × peso dell'area`.
 
 ### `src/logic/calcolatori.py`
@@ -44,7 +44,7 @@ Regole di punteggio (in `calcola_score_area`):
 | Funzione | Input | Output | Note |
 |---|---|---|---|
 | `calcola_valore(config, inputs)` | configurazione del calcolatore (da `CALCOLATORI_KPI`), dict degli input | `float` | `formula.tipo`: `differenza`, `percentuale`, `gap_percentuale`, `quota_minoritaria`, `percentuale_meno_riferimento`, `differenza_di_percentuali` |
-| `valuta(config, valore)` | configurazione, valore calcolato | `"Sì"`, `"Parziale"` o `"No"` | `valutazione.confronto`: `maggiore_uguale`, `minore` o `minore_uguale`, con `soglia_si` e `soglia_parziale` (facoltativa: se manca non si assegna mai «Parziale»); tolleranza di 1e-9 sui confronti con la soglia (3 su 9 vale esattamente 1/3) |
+| `valuta(config, valore)` | configurazione, valore calcolato | `"Sì"` o `"No"` | `valutazione.confronto`: `maggiore_uguale`, `minore` o `minore_uguale`, con `soglia_si`; un'eventuale `soglia_parziale` è ignorata; tolleranza di 1e-9 sui confronti con la soglia (3 su 9 vale esattamente 1/3) |
 | `calcola_kpi(kpi_id, inputs)` | id del KPI, dict degli input | `(valore, valutazione)` oppure `None` | `None` se il KPI non ha un calcolatore, manca un input (`None` o `""`) o c'è una divisione per zero |
 
 ### `src/logic/catalogo.py`
@@ -61,7 +61,7 @@ Regole di punteggio (in `calcola_score_area`):
 
 Dove si trova oggi la validazione dei KPI:
 
-- **Valori ammessi**: `VALUTAZIONI` (`N/V`, `No`, `Parziale`, `Sì`) è definito nel catalogo. La logica di scoring **non solleva errori** su un valore sconosciuto: lo tratta come non compilato.
+- **Valori ammessi**: `VALUTAZIONI` (`N/V`, `No`, `Sì`) è definito nel catalogo. La logica di scoring **non solleva errori** su un valore sconosciuto: lo tratta come non compilato. L'import del frontend (`stato.js`) converte un «Parziale» dei file precedenti in «Non valutato», conservando note e percentuale, e avvisa (anche per le annualità dello storico, indicando l'anno).
 - **Calcolatori**: i limiti dei campi (`min`, `max`) sono nel catalogo e li applica l'interfaccia; la logica protegge solo dai dati mancanti e dalla divisione per zero (`calcola_kpi` → `None`).
 - **Import di un file JSON** (versione Streamlit ≤ 0.2.0, rimossa; il frontend valida l'import in `stato.js`): controlla solo che esistano le chiavi `azienda` e `kpi_values`; non verifica gli id dei KPI né i valori. È un limite noto: nel frontend statico conviene validare l'import (id esistenti, valori ammessi, fascia 1–4).
 - **Coerenza del catalogo**: `tests/test_catalogo.py` controlla id univoci, pesi delle aree (somma 100), punti per area nelle fasce 3–4 (somma 100) e coppie di KPI mutuamente esclusive.
@@ -79,11 +79,9 @@ flowchart TD
     D -- "no" --> F["Per ogni KPI leggi il valore"]
     F --> G{"Valore"}
     G -- "Sì" --> H["+ punti del KPI<br/>compilato"]
-    G -- "Parziale" --> I["+ punti × 0,5<br/>compilato"]
     G -- "No" --> J["+ 0 punti<br/>compilato"]
     G -- "N/V o assente" --> K["+ 0 punti<br/>non compilato"]
     H --> L["score area = ottenuti / massimo × 100"]
-    I --> L
     J --> L
     K --> L
     L --> M["contributo = score area / 100 × peso area"]
@@ -103,8 +101,8 @@ flowchart TD
     B -- "sì" --> D["calcola_valore: differenza, percentuale<br/>o gap percentuale"]
     D --> E{"Divisione per zero?"}
     E -- "sì" --> C
-    E -- "no" --> F["valuta: confronta con soglia_si<br/>e soglia_parziale"]
-    F --> G["Valutazione Sì, Parziale o No<br/>+ valore calcolato (percentuale)"]
+    E -- "no" --> F["valuta: confronta con soglia_si"]
+    F --> G["Valutazione Sì o No<br/>+ valore calcolato (percentuale)"]
     G --> H["L'interfaccia imposta la valutazione del KPI"]
 ```
 
@@ -123,10 +121,10 @@ flowchart TD
 
 ### Esempio numerico
 
-Area **retribuzione** (peso 20), fascia 3: `r1` (40 punti) = Sì, `r2` (30 punti) = Parziale, `r3` (30 punti) = No.
+Area **retribuzione** (peso 20), fascia 3: `r1` (40 punti) = Sì, `r2` (30 punti) = Sì, `r3` (30 punti) = No.
 
-- ottenuti = 40 + 30 × 0,5 + 0 = 55 su un massimo di 100 → score area = 55 %;
-- contributo allo score globale = 55 / 100 × 20 = **11 punti**.
+- ottenuti = 40 + 30 + 0 = 70 su un massimo di 100 → score area = 70 %;
+- contributo allo score globale = 70 / 100 × 20 = **14 punti**.
 
 ## 5. Equivalenza Python ↔ JavaScript
 
@@ -146,7 +144,7 @@ Le funzioni JavaScript ricevono il catalogo (`kpi-catalog.json`) come primo argo
 | `calcolatori.calcola_kpi(kpi_id, inputs)` | `calcolaKpi(catalogo, kpiId, inputs)` | restituisce `{valore, valutazione}` invece di una tupla; `null` anche con `NaN` o risultato non finito |
 | `catalogo.trova_kpi`, `formatta_fasce`, `nota_equivalente` | `trovaKpi(catalogo, kpiId)`, `formattaFasce(fasce)`, `notaEquivalente(catalogo, kpi)` | stesse stringhe, verificate con `tests/fixtures/note_equivalenti.json` |
 | — (la UI confronta con `SOGLIA_CERTIFICAZIONE`) | `certificabile(catalogo, scoreGlobale)` | solo JavaScript |
-| — (versione Streamlit: confronto calcolato nella UI) | `confrontaAnni(catalogo, corrente, riferimento)`, `variazioneKpi(da, a)` | solo JavaScript (`confronto.js`): score globale, per area e per KPI di due annualità; `variazioneKpi` ordina `No` < `Parziale` < `Sì` e restituisce `nd` se uno dei due valori è `N/V` |
+| — (versione Streamlit: confronto calcolato nella UI) | `confrontaAnni(catalogo, corrente, riferimento)`, `variazioneKpi(da, a)` | solo JavaScript (`confronto.js`): score globale, per area e per KPI di due annualità; `variazioneKpi` ordina `No` < `Sì` e restituisce `nd` se uno dei due valori è `N/V` |
 | — (versione Streamlit: grafici con Plotly) | `puntiRadar(valori, raggio, centro)`, `distribuzioneValutazioni(catalogo, kpiValues, fascia)` | solo JavaScript (`grafici.js`): vertici del radar (primo asse in alto, senso orario, valori limitati a 0–100) e conteggio degli indicatori applicabili per valutazione |
 | `catalogo.trova_ateco`, `catalogo.benchmark_ateco` | `trovaAteco(catalogo, id)`, `benchmarkAteco(catalogo, id, chiave)` | valori verificati con `tests/fixtures/prospetto_b1.json` |
 | — (versione Streamlit: valore indicato a mano) | `descriviCalcolo(catalogo, kpiId, inputs, valutazione)` | solo JavaScript: dati inseriti, risultato calcolato e se la valutazione indicata è stata scelta a mano; usato dal rapporto stampabile |

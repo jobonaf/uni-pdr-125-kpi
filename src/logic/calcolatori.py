@@ -30,24 +30,14 @@ def calcola_valore(config, inputs):
 
 
 def valuta(config, valore):
-    """Converte il valore calcolato in valutazione: 'Sì', 'Parziale' o 'No'.
-
-    `soglia_parziale` è facoltativa: se manca, il calcolatore non assegna mai «Parziale».
-    """
+    """Converte il valore calcolato in valutazione: 'Sì' (soglia raggiunta) o 'No', come nella norma (nessun «Parziale»)."""
     v = config["valutazione"]
-    parziale = v.get("soglia_parziale")
     if v["confronto"] == "maggiore_uguale":
-        if valore >= v["soglia_si"] - EPS:
-            return "Sì"
-        return "Parziale" if parziale is not None and valore >= parziale - EPS else "No"
+        return "Sì" if valore >= v["soglia_si"] - EPS else "No"
     if v["confronto"] == "minore":
-        if valore < v["soglia_si"]:
-            return "Sì"
-        return "Parziale" if parziale is not None and valore < parziale else "No"
+        return "Sì" if valore < v["soglia_si"] else "No"
     if v["confronto"] == "minore_uguale":
-        if valore <= v["soglia_si"] + EPS:
-            return "Sì"
-        return "Parziale" if parziale is not None and valore <= parziale + EPS else "No"
+        return "Sì" if valore <= v["soglia_si"] + EPS else "No"
     raise ValueError(f"Tipo di confronto sconosciuto: {v['confronto']}")
 
 

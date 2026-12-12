@@ -54,8 +54,8 @@ def test_ogni_indicatore_quantitativo_ha_un_calcolatore():
     assert quantitativi == set(CALCOLATORI_KPI) and len(quantitativi) == 13
 
 
-def test_i_nuovi_calcolatori_non_assegnano_mai_parziale():
-    """Il catalogo dà una sola soglia: «Parziale» resta una scelta manuale."""
+def test_i_calcolatori_non_assegnano_mai_parziale():
+    """La norma non prevede «Parziale»: i calcolatori assegnano solo Sì o No."""
     for kid, casi in GOLDEN.items():
         assert "soglia_parziale" not in CALCOLATORI_KPI[kid]["valutazione"]
         assert {c["risultato"][1] for c in casi if c["risultato"]} <= {"Sì", "No"}, kid
@@ -64,14 +64,18 @@ def test_i_nuovi_calcolatori_non_assegnano_mai_parziale():
 def test_nota_e_risultato_dichiarati_per_i_nuovi_calcolatori():
     for kid in GOLDEN:
         cfg = CALCOLATORI_KPI[kid]
-        assert "«Parziale» va scelto a mano" in cfg["nota"] and cfg["risultato"]
+        assert "«Sì»" in cfg["nota"] and "«No»" in cfg["nota"] and cfg["risultato"]
 
 
-def test_valuta_con_e_senza_soglia_parziale():
-    con = {"valutazione": {"confronto": "minore_uguale", "soglia_si": 0, "soglia_parziale": 5}}
+def test_valuta_assegna_solo_si_o_no_anche_se_la_configurazione_ha_una_soglia_parziale_residua():
+    """Una `soglia_parziale` eventualmente rimasta in una configurazione è ignorata."""
+    residua = {"valutazione": {"confronto": "minore_uguale", "soglia_si": 0, "soglia_parziale": 5}}
     senza = {"valutazione": {"confronto": "minore_uguale", "soglia_si": 0}}
-    assert [valuta(con, x) for x in (-1, 0, 3, 6)] == ["Sì", "Sì", "Parziale", "No"]
+    assert [valuta(residua, x) for x in (-1, 0, 3, 6)] == ["Sì", "Sì", "No", "No"]
     assert [valuta(senza, x) for x in (-1, 0, 3, 6)] == ["Sì", "Sì", "No", "No"]
+    for confronto, soglia, casi in (("maggiore_uguale", 10, (9.99, 10, 11)), ("minore", 10, (9.99, 10, 11))):
+        cfg = {"valutazione": {"confronto": confronto, "soglia_si": soglia}}
+        assert {valuta(cfg, x) for x in casi} <= {"Sì", "No"}
 
 
 def test_golden_nuovi_calcolatori_aggiornati():

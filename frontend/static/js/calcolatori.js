@@ -28,23 +28,12 @@ export function calcolaValore(config, inputs) {
   }
 }
 
-/** `soglia_parziale` è facoltativa: se manca, il calcolatore non assegna mai «Parziale». */
+/** Valutazione come nella norma: «Sì» se la soglia è raggiunta, altrimenti «No» (nessun «Parziale»). */
 export function valuta(config, valore) {
   const v = config.valutazione;
-  const parziale = v.soglia_parziale;
-  const haParziale = parziale !== undefined && parziale !== null;
-  if (v.confronto === "maggiore_uguale") {
-    if (valore >= v.soglia_si - EPS) return "Sì";
-    return haParziale && valore >= parziale - EPS ? "Parziale" : "No";
-  }
-  if (v.confronto === "minore") {
-    if (valore < v.soglia_si) return "Sì";
-    return haParziale && valore < parziale ? "Parziale" : "No";
-  }
-  if (v.confronto === "minore_uguale") {
-    if (valore <= v.soglia_si + EPS) return "Sì";
-    return haParziale && valore <= parziale + EPS ? "Parziale" : "No";
-  }
+  if (v.confronto === "maggiore_uguale") return valore >= v.soglia_si - EPS ? "Sì" : "No";
+  if (v.confronto === "minore") return valore < v.soglia_si ? "Sì" : "No";
+  if (v.confronto === "minore_uguale") return valore <= v.soglia_si + EPS ? "Sì" : "No";
   throw new Error(`Tipo di confronto sconosciuto: ${v.confronto}`);
 }
 

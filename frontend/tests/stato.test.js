@@ -71,3 +71,43 @@ test("ATECO: codice noto conservato, sconosciuto ignorato con avviso, assente = 
   delete d.azienda.ateco;
   assert.equal(validaImport(catalogo, d).stato.azienda.ateco, ""); assert.deepEqual(validaImport(catalogo, d).avvisi, []);
 });
+
+
+test("«Parziale» dei file precedenti non è previsto dalla norma: l'indicatore torna «Non valutato» con avviso, note e valore conservati", () => {
+  const d = creaExport(catalogo, statoIniziale(catalogo));
+  d.kpi_values.c1 = { valore: "Parziale", note: "da verificare", percentuale: "12.5" };
+  d.kpi_values.c2 = { valore: "Parziale", note: "", percentuale: "" };
+  d.kpi_values.c3 = { valore: "Sì", note: "", percentuale: "" };
+  const r = validaImport(catalogo, d);
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.stato.kpi_values.c1, { valore: "N/V", note: "da verificare", percentuale: "12.5" });
+  assert.equal(r.stato.kpi_values.c2.valore, "N/V"); assert.equal(r.stato.kpi_values.c3.valore, "Sì");
+  assert.equal(r.avvisi.length, 1); assert.match(r.avvisi[0], /2 indicatori sono tornati «Non valutato»/);
+  d.kpi_values.c2.valore = "No";
+  assert.match(validaImport(catalogo, d).avvisi[0], /1 indicatore è tornato/);
+  const v = validaImport(catalogo, { ...d, kpi_values: { c1: { valore: "Forse" } } });
+  assert.equal(v.ok, false);                                                           // un valore sconosciuto resta un errore
+});
+
+test("«Parziale» nelle annualità dello storico: convertito con avviso che indica l'anno", () => {
+  const s = statoIniziale(catalogo, 2026);
+  const vecchio = statoIniziale(catalogo, 2025);
+  vecchio.kpi_values.g1.valore = "Parziale";
+  const d = JSON.parse(JSON.stringify(creaExport(catalogo, s)));
+  d.storico = [{ azienda: vecchio.azienda, kpi_values: vecchio.kpi_values }];
+  const r = validaImport(catalogo, d);
+  assert.equal(r.ok, true); assert.equal(r.stato.storico.length, 1);
+  assert.equal(r.stato.storico[0].kpi_values.g1.valore, "N/V");
+  assert.match(r.avvisi.join(" "), /Storico 2025: «Parziale» non è previsto/);
+});
+
+test("«Parziale» nello storico: un anno duplicato viene comunque ignorato", () => {
+  const s = statoIniziale(catalogo, 2026);
+  const a = statoIniziale(catalogo, 2025), b = statoIniziale(catalogo, 2025);
+  a.kpi_values.g1.valore = "Parziale";
+  const d = JSON.parse(JSON.stringify(creaExport(catalogo, s)));
+  d.storico = [{ azienda: a.azienda, kpi_values: a.kpi_values }, { azienda: b.azienda, kpi_values: b.kpi_values }];
+  const r = validaImport(catalogo, d);
+  assert.equal(r.ok, true); assert.equal(r.stato.storico.length, 1);
+  assert.match(r.avvisi.join(" "), /Anno 2025 duplicato nello storico/);
+});

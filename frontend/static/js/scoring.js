@@ -5,7 +5,7 @@
 // tests/fixtures/scoring_golden.json, generato dall'implementazione Python.
 //
 // kpiValues ha la stessa forma dell'app Streamlit: { [kpiId]: { valore, note, percentuale } }
-// con valore in catalogo.scoring.valutazioni ("N/V", "No", "Parziale", "Sì").
+// con valore in catalogo.scoring.valutazioni ("N/V", "No", "Sì").
 
 export function kpiApplicabile(kpi, fascia) {
   return kpi.fasceRichieste.includes(fascia);
@@ -30,9 +30,6 @@ export function calcolaScoreArea(catalogo, area, kpiValues, fascia) {
     const val = kpiValues[k.id]?.valore;
     if (val === "Sì") {
       ottenuti += k.punti;
-      completati += 1;
-    } else if (val === "Parziale") {
-      ottenuti += k.punti * catalogo.scoring.fattoreParziale;
       completati += 1;
     } else if (val === "No") {
       completati += 1;

@@ -30,8 +30,8 @@ def test_struttura_json():
     c = _json_committato()
     assert c["schemaVersion"] == 1
     assert c["scoring"]["sogliaCertificazione"] == 60
-    assert c["scoring"]["fattoreParziale"] == 0.5
-    assert c["scoring"]["valutazioni"] == ["N/V", "No", "Parziale", "Sì"]
+    assert "fattoreParziale" not in c["scoring"]
+    assert c["scoring"]["valutazioni"] == ["N/V", "No", "Sì"]       # la norma non prevede «Parziale»
     assert [a["id"] for a in c["aree"]] == [a["id"] for a in AREE]
     assert [x["id"] for x in c["cluster"]] == [1, 2, 3, 4]
 

@@ -8,18 +8,18 @@ def test_flusso_completo(pagina):
     p = pagina
     p.fill("#nome", "ARPA FVG"); p.fill("#anno", "2025"); p.click("text=Fascia 1")
     vai(p, "Compilazione")
-    p.select_option("#v-c1", "Parziale"); area(p, "retribuzione"); p.select_option("#v-r1", "No")
+    p.select_option("#v-c1", "Sì"); area(p, "retribuzione"); p.select_option("#v-r1", "No")
     vai(p, "Dashboard")
-    assert "Punteggio complessivo: 7.5%" in p.inner_text(".alert")
+    assert "Punteggio complessivo: 15.0%" in p.inner_text(".alert")
     vai(p, "Confronto"); p.click("text=Salva l'anno 2025")
     assert "salvato nello storico" in p.inner_text(".alert")
     vai(p, "Organizzazione"); p.fill("#anno", "2026")
     vai(p, "Compilazione"); area(p, "cultura")
-    p.select_option("#v-c1", "Sì"); area(p, "retribuzione"); p.select_option("#v-r1", "Parziale")
+    p.select_option("#v-c1", "Sì"); area(p, "retribuzione"); p.select_option("#v-r1", "Sì")
     p.fill("textarea[aria-label^='Note: ']", "Verbale CdA")
     vai(p, "Confronto")
-    assert "(+17.5 punti)" in p.inner_text("p.fw-bold")
-    assert p.locator("[aria-label=migliorato]").count() == 2
+    assert "(+20.0 punti)" in p.inner_text("p.fw-bold")
+    assert p.locator("[aria-label=migliorato]").count() == 1       # solo r1 migliora (No → Sì); c1 resta Sì
     vai(p, "Report")
     testo = p.inner_text("main")
     assert "ARPA FVG" in testo and "Verbale CdA" in testo and "fascia 1" in testo
@@ -35,7 +35,7 @@ def test_calcolatore(pagina):
     assert "Compila tutti i campi" in p.locator(box + " [role=status]").inner_text()
     p.fill("#c-r1-retr_uomini", "30000"); p.fill("#c-r1-retr_donne", "27000")
     p.locator(box + " button").click()
-    assert p.input_value("#v-r1") == "Parziale"
+    assert p.input_value("#v-r1") == "No"           # 10% non è inferiore al 10%: soglia non raggiunta
     assert "10.0" in p.locator(box + " [role=status]").inner_text()
 
 
@@ -231,7 +231,7 @@ def test_calcolatori_oc2_g5_r2(pagina):
     vai(p, "Compilazione"); area(p, "crescita")
     box = "details.mt-2:has(#c-oc2-perc_donne)"
     p.locator(box + " > summary").click()
-    assert "«Parziale» va scelto a mano" in p.locator(box).inner_text()
+    assert "«Sì» se" in p.locator(box).inner_text() and "Parziale" not in p.locator(box).inner_text()
     p.fill("#c-oc2-perc_donne", "45"); p.fill("#c-oc2-media_settore", "33"); p.locator(box + " button").click()
     assert p.input_value("#v-oc2") == "Sì"
     assert "1 di 5 compilati" in p.locator(NAV + ' button:has-text("Opportunità")').inner_text()      # il conteggio dell'area si aggiorna
@@ -270,9 +270,9 @@ def test_rapporto_con_calcoli_e_note_solo_dove_esistono(pagina, contesto, url, t
     assert "% donne sull'organico totale: 45" in corpo and "Scarto rispetto alla media di settore (punti percentuali): 12.0 → Sì" in corpo
     assert "valutazione scelta a mano" not in corpo and "Dati HR 2026" in corpo
     # se la valutazione viene cambiata a mano dopo il calcolo, il rapporto lo dice
-    vai(p, "Compilazione"); area(p, "crescita"); p.select_option("#v-oc2", "Parziale")
+    vai(p, "Compilazione"); area(p, "crescita"); p.select_option("#v-oc2", "No")
     vai(p, "Report")
-    assert "valutazione scelta a mano: Parziale" in p.inner_text("main")
+    assert "valutazione scelta a mano: No" in p.inner_text("main")
 
 
 def test_rapporto_valore_indicato_nei_file_importati_senza_calcolo(pagina, tmp_path):

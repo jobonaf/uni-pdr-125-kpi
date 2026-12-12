@@ -94,7 +94,7 @@
     "perc_donne_precedente": 0.0
    },
    "valore": 5.0,
-   "valutazione": "Parziale"
+   "valutazione": "No"
   },
   {
    "inputs": {
@@ -190,7 +190,7 @@
     "perc_donne_precedente": 5.0
    },
    "valore": 7.5,
-   "valutazione": "Parziale"
+   "valutazione": "No"
   },
   {
    "inputs": {
@@ -382,7 +382,7 @@
     "perc_donne_precedente": 25.0
    },
    "valore": 5.0,
-   "valutazione": "Parziale"
+   "valutazione": "No"
   },
   {
    "inputs": {
@@ -478,7 +478,7 @@
     "perc_donne_precedente": 30.0
    },
    "valore": 8.5,
-   "valutazione": "Parziale"
+   "valutazione": "No"
   },
   {
    "inputs": {
@@ -670,7 +670,7 @@
     "perc_donne_precedente": 40.0
    },
    "valore": 9.899999999999999,
-   "valutazione": "Parziale"
+   "valutazione": "No"
   },
   {
    "inputs": {
@@ -1064,7 +1064,7 @@
     "perc_dir_precedente": 0.0
    },
    "valore": 5.0,
-   "valutazione": "Parziale"
+   "valutazione": "No"
   },
   {
    "inputs": {
@@ -1160,7 +1160,7 @@
     "perc_dir_precedente": 5.0
    },
    "valore": 7.5,
-   "valutazione": "Parziale"
+   "valutazione": "No"
   },
   {
    "inputs": {
@@ -1352,7 +1352,7 @@
     "perc_dir_precedente": 25.0
    },
    "valore": 5.0,
-   "valutazione": "Parziale"
+   "valutazione": "No"
   },
   {
    "inputs": {
@@ -1448,7 +1448,7 @@
     "perc_dir_precedente": 30.0
    },
    "valore": 8.5,
-   "valutazione": "Parziale"
+   "valutazione": "No"
   },
   {
    "inputs": {
@@ -1640,7 +1640,7 @@
     "perc_dir_precedente": 40.0
    },
    "valore": 9.899999999999999,
-   "valutazione": "Parziale"
+   "valutazione": "No"
   },
   {
    "inputs": {
@@ -2050,7 +2050,7 @@
     "totale_responsabili": 3
    },
    "valore": 33.33333333333333,
-   "valutazione": "Parziale"
+   "valutazione": "No"
   },
   {
    "inputs": {
@@ -2250,7 +2250,7 @@
     "totale_responsabili": 10
    },
    "valore": 30.0,
-   "valutazione": "Parziale"
+   "valutazione": "No"
   },
   {
    "inputs": {
@@ -2626,7 +2626,7 @@
     "totale_responsabili": 80
    },
    "valore": 31.25,
-   "valutazione": "Parziale"
+   "valutazione": "No"
   },
   {
    "inputs": {
@@ -2818,7 +2818,7 @@
     "totale_responsabili": 250
    },
    "valore": 32.0,
-   "valutazione": "Parziale"
+   "valutazione": "No"
   },
   {
    "inputs": {
@@ -3156,7 +3156,7 @@
     "retr_donne": 18000.0
    },
    "valore": 10.0,
-   "valutazione": "Parziale"
+   "valutazione": "No"
   },
   {
    "inputs": {
@@ -3396,7 +3396,7 @@
     "retr_donne": 27000.0
    },
    "valore": 10.0,
-   "valutazione": "Parziale"
+   "valutazione": "No"
   },
   {
    "inputs": {
@@ -3548,7 +3548,7 @@
     "retr_donne": 30000.0
    },
    "valore": 14.285714285714285,
-   "valutazione": "Parziale"
+   "valutazione": "No"
   },
   {
    "inputs": {
@@ -3636,7 +3636,7 @@
     "retr_donne": 35000.0
    },
    "valore": 12.5,
-   "valutazione": "Parziale"
+   "valutazione": "No"
   },
   {
    "inputs": {
@@ -4518,7 +4518,7 @@
     "padri_potenziali": 100
    },
    "valore": 80.0,
-   "valutazione": "Parziale"
+   "valutazione": "No"
   },
   {
    "inputs": {
@@ -4928,7 +4928,7 @@
     "giorni_legge": 10.0
    },
    "valore": 80.0,
-   "valutazione": "Parziale"
+   "valutazione": "No"
   },
   {
    "inputs": {
@@ -5000,7 +5000,7 @@
     "giorni_legge": 12.0
    },
    "valore": 83.33333333333334,
-   "valutazione": "Parziale"
+   "valutazione": "No"
   },
   {
    "inputs": {
@@ -5072,7 +5072,7 @@
     "giorni_legge": 15.0
    },
    "valore": 80.0,
-   "valutazione": "Parziale"
+   "valutazione": "No"
   },
   {
    "inputs": {
@@ -5216,7 +5216,7 @@
     "giorni_legge": 100.0
    },
    "valore": 80.0,
-   "valutazione": "Parziale"
+   "valutazione": "No"
   },
   {
    "inputs": {

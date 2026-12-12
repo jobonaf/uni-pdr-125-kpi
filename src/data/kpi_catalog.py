@@ -1,6 +1,6 @@
 # src/data/kpi_catalog.py
 # Dati strutturali: AREE, CLUSTER, KPI_DA_RENDICONTARE_PER_FASCIA, CALCOLATORI_KPI
-# e parametri di scoring (SOGLIA_CERTIFICAZIONE, FATTORE_PARZIALE, VALUTAZIONI)
+# e parametri di scoring (SOGLIA_CERTIFICAZIONE, VALUTAZIONI)
 
 # =============================================================================
 # DATI STRUTTURALI — UNI/PdR 125:2022
@@ -308,8 +308,7 @@ CLUSTER = [
 # Parametri di scoring (UNI/PdR 125:2022, §5.1). Unica fonte di verità: li usano
 # sia la logica Python di riferimento sia l'esportazione JSON per il frontend statico.
 SOGLIA_CERTIFICAZIONE = 60      # score globale minimo (%) per la certificazione
-FATTORE_PARZIALE = 0.5          # frazione dei punti assegnata a una valutazione "Parziale"
-VALUTAZIONI = ["N/V", "No", "Parziale", "Sì"]   # "N/V" = non valutato (non conta come compilato)
+VALUTAZIONI = ["N/V", "No", "Sì"]   # come nella norma: raggiunto (Sì) o non raggiunto (No); "N/V" = non ancora valutato
 FASCE_CON_KPI_DA_RENDICONTARE = [1, 2]          # per le fasce 3-4 si applicano tutti gli indicatori
 
 # Classificazione ATECO (Prospetto 2) con i valori di esempio del Prospetto B.1 (Appendice B) della UNI/PdR 125:2022.
@@ -384,10 +383,10 @@ KPI_DA_RENDICONTARE_PER_FASCIA = {
 #   "percentuale_meno_riferimento" -> parte / totale * 100 - riferimento
 #   "differenza_di_percentuali"    -> (parte_a / totale_a - parte_b / totale_b) * 100
 # valutazione.confronto:
-#   "maggiore_uguale"  -> Sì se v >= soglia_si; Parziale se v >= soglia_parziale; altrimenti No
-#   "minore"           -> Sì se v <  soglia_si; Parziale se v <  soglia_parziale; altrimenti No
-#   "minore_uguale"    -> Sì se v <= soglia_si; Parziale se v <= soglia_parziale; altrimenti No
-# `soglia_parziale` è facoltativa: se manca il calcolatore assegna solo Sì o No («Parziale» si sceglie a mano).
+#   "maggiore_uguale"  -> Sì se v >= soglia_si, altrimenti No
+#   "minore"           -> Sì se v <  soglia_si, altrimenti No
+#   "minore_uguale"    -> Sì se v <= soglia_si, altrimenti No
+# (la norma non prevede «Parziale»: i calcolatori assegnano solo Sì o No)
 # `nota` (testo mostrato sotto il calcolatore) e `risultato` (etichetta del valore calcolato) sono facoltativi.
 
 CALCOLATORI_KPI = {
@@ -399,8 +398,8 @@ CALCOLATORI_KPI = {
         ],
         "formula": {"tipo": "differenza", "a": "perc_donne_corrente", "b": "perc_donne_precedente"},
         "soglia": 10,
-        "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 10, "soglia_parziale": 5},
-        "nota": "Criterio della norma: almeno +10 punti percentuali rispetto al biennio precedente, fino al raggiungimento della parità. «Parziale» (almeno +5 punti) è una convenzione dello strumento, non della norma."
+        "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 10},
+        "nota": "Criterio della norma: almeno +10 punti percentuali rispetto al valore del biennio precedente, fino al raggiungimento della parità. «Sì» se raggiunto, altrimenti «No»."
     },
     "oc3": {
         "label": "Calcola Δ percentuale donne dirigenti (biennale)",
@@ -410,8 +409,8 @@ CALCOLATORI_KPI = {
         ],
         "formula": {"tipo": "differenza", "a": "perc_dir_corrente", "b": "perc_dir_precedente"},
         "soglia": 10,
-        "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 10, "soglia_parziale": 5},
-        "nota": "Criterio della norma: almeno +10 punti percentuali rispetto al biennio precedente, fino al raggiungimento della parità. «Parziale» (almeno +5 punti) è una convenzione dello strumento, non della norma."
+        "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 10},
+        "nota": "Criterio della norma: almeno +10 punti percentuali rispetto al valore del biennio precedente, fino al raggiungimento della parità. «Sì» se raggiunto, altrimenti «No»."
     },
     "oc5": {
         "label": "Calcola % donne responsabili di unità organizzative",
@@ -421,8 +420,8 @@ CALCOLATORI_KPI = {
         ],
         "formula": {"tipo": "percentuale", "parte": "donne_responsabili", "totale": "totale_responsabili"},
         "soglia": 40,
-        "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 40, "soglia_parziale": 30},
-        "nota": "Criterio della norma: almeno il 40% di donne tra i responsabili e comunque in crescita anno su anno fino alla parità; il calcolatore verifica solo la quota. «Parziale» (almeno 30%) è una convenzione dello strumento, non della norma."
+        "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 40},
+        "nota": "Criterio della norma: quota di donne tra i responsabili almeno pari al 40% e comunque in crescita anno su anno fino alla parità; il calcolatore verifica solo la quota. «Sì» se raggiunta, altrimenti «No»."
     },
     "r1": {
         "label": "Calcola gap retributivo per stesso livello/mansione",
@@ -432,8 +431,8 @@ CALCOLATORI_KPI = {
         ],
         "formula": {"tipo": "gap_percentuale", "riferimento": "retr_uomini", "confronto": "retr_donne"},
         "soglia": 10,
-        "valutazione": {"confronto": "minore", "soglia_si": 10, "soglia_parziale": 15},
-        "nota": "Criterio della norma: differenza retributiva inferiore al 10% a parità di mansione/ruolo e decrescente negli anni successivi; il calcolatore verifica solo la soglia. «Parziale» (sotto il 15%) è una convenzione dello strumento, non della norma."
+        "valutazione": {"confronto": "minore", "soglia_si": 10},
+        "nota": "Criterio della norma: differenza retributiva inferiore al 10% a parità di mansione/ruolo e decrescente negli anni successivi; il calcolatore verifica solo la soglia. «Sì» se raggiunto, altrimenti «No»."
     },
     "ge4": {
         "label": "Calcola tasso di fruizione congedi di paternità obbligatori",
@@ -443,8 +442,8 @@ CALCOLATORI_KPI = {
         ],
         "formula": {"tipo": "percentuale", "parte": "padri_fruitori", "totale": "padri_potenziali"},
         "soglia": 100,
-        "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 100, "soglia_parziale": 80},
-        "nota": "La norma considera l'indicatore «progressivamente raggiunto» quanto più ci si avvicina al 100%. «Sì» da 100%; «Parziale» (almeno 80%) è una convenzione dello strumento, non della norma."
+        "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 100},
+        "nota": "La norma considera l'indicatore «progressivamente raggiunto» quanto più ci si avvicina al 100%, ma non dice come tradurlo in punti: lo strumento assegna «Sì» solo al 100% e «No» altrimenti (assunzione da chiarire con UNI: vedi docs/conformita-norma.md, C8)."
     },
     "ge5": {
         "label": "Calcola tasso di fruizione giorni di congedo di paternità",
@@ -454,10 +453,10 @@ CALCOLATORI_KPI = {
         ],
         "formula": {"tipo": "percentuale", "parte": "giorni_fruiti", "totale": "giorni_legge"},
         "soglia": 100,
-        "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 100, "soglia_parziale": 80},
-        "nota": "La norma considera l'indicatore «progressivamente raggiunto» quanto più ci si avvicina al 100%. «Sì» da 100%; «Parziale» (almeno 80%) è una convenzione dello strumento, non della norma."
+        "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 100},
+        "nota": "La norma considera l'indicatore «progressivamente raggiunto» quanto più ci si avvicina al 100%, ma non dice come tradurlo in punti: lo strumento assegna «Sì» solo al 100% e «No» altrimenti (assunzione da chiarire con UNI: vedi docs/conformita-norma.md, C8)."
     },
-    # --- Indicatori con una sola soglia nel catalogo: il calcolatore assegna Sì o No, «Parziale» resta manuale ---
+    # --- Indicatori con una sola soglia nel catalogo: il calcolatore assegna Sì o No ---
     "g5": {
         "label": "Calcola la quota del genere meno rappresentato nel CdA / organo di controllo",
         "inputs": [
@@ -468,7 +467,7 @@ CALCOLATORI_KPI = {
         "soglia": 100 / 3,
         "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 100 / 3},
         "risultato": "Quota del genere meno rappresentato (%)",
-        "nota": "Si considera il genere meno rappresentato (donne o uomini): «Sì» se ha almeno 1/3 dei componenti, altrimenti «No». Se per l'organizzazione vale un requisito normativo diverso (ad esempio per le società quotate) valuta a mano. «Parziale» va scelto a mano."
+        "nota": "Si considera il genere meno rappresentato (donne o uomini): «Sì» se ha almeno 1/3 dei componenti, altrimenti «No». Se per l'organizzazione vale un requisito normativo diverso (ad esempio per le società quotate) valuta a mano."
     },
     "oc2": {
         "label": "Calcola lo scarto delle donne sull'organico rispetto alla media di settore",
@@ -480,7 +479,7 @@ CALCOLATORI_KPI = {
         "soglia": 10,
         "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 10},
         "risultato": "Scarto rispetto alla media di settore (punti percentuali)",
-        "nota": "«Sì» se lo scarto è di almeno +10 punti percentuali, altrimenti «No». «Parziale» va scelto a mano. La media di settore va inserita da chi compila. Il Prospetto B.1 non riporta la % di donne sull'organico (ma quella con contratto a tempo indeterminato): usa il dato Istat, Rilevazione sulle Forze di lavoro, per il codice ATECO più disaggregato. La norma richiede anche che il valore sia in crescita anno su anno fino alla parità: il calcolatore verifica solo la soglia."
+        "nota": "«Sì» se lo scarto è di almeno +10 punti percentuali, altrimenti «No». La media di settore va inserita da chi compila. Il Prospetto B.1 non riporta la % di donne sull'organico (ma quella con contratto a tempo indeterminato): usa il dato Istat, Rilevazione sulle Forze di lavoro, per il codice ATECO più disaggregato. La norma richiede anche che il valore sia in crescita anno su anno fino alla parità: il calcolatore verifica solo la soglia."
     },
     "oc4": {
         "label": "Calcola lo scarto delle donne dirigenti rispetto alla media di settore",
@@ -492,7 +491,7 @@ CALCOLATORI_KPI = {
         "soglia": 10,
         "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 10},
         "risultato": "Scarto rispetto alla media di settore (punti percentuali)",
-        "nota": "«Sì» se lo scarto è di almeno +10 punti percentuali, altrimenti «No». «Parziale» va scelto a mano. La media di settore si precompila dal Prospetto B.1 se scegli il settore ATECO, e si può modificare. La norma richiede anche che il valore sia in crescita anno su anno fino alla parità: il calcolatore verifica solo la soglia."
+        "nota": "«Sì» se lo scarto è di almeno +10 punti percentuali, altrimenti «No». La media di settore si precompila dal Prospetto B.1 se scegli il settore ATECO, e si può modificare. La norma richiede anche che il valore sia in crescita anno su anno fino alla parità: il calcolatore verifica solo la soglia."
     },
     "oc6": {
         "label": "Calcola lo scarto delle donne nella prima linea di riporto al Vertice",
@@ -505,7 +504,7 @@ CALCOLATORI_KPI = {
         "soglia": 10,
         "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 10},
         "risultato": "Scarto rispetto alla % media di dirigenti donne (punti percentuali)",
-        "nota": "«Sì» se la % di donne in prima linea supera di almeno 10 punti percentuali la % media di dirigenti donne del settore, altrimenti «No». «Parziale» va scelto a mano. La norma richiede anche che il valore sia in crescita anno su anno fino alla parità: il calcolatore verifica solo la soglia."
+        "nota": "«Sì» se la % di donne in prima linea supera di almeno 10 punti percentuali la % media di dirigenti donne del settore, altrimenti «No». La norma richiede anche che il valore sia in crescita anno su anno fino alla parità: il calcolatore verifica solo la soglia."
     },
     "oc7": {
         "label": "Calcola lo scarto delle donne con delega su budget",
@@ -518,7 +517,7 @@ CALCOLATORI_KPI = {
         "soglia": 10,
         "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 10},
         "risultato": "Scarto rispetto alla % media di dirigenti donne (punti percentuali)",
-        "nota": "«Sì» se la % di donne con delega su budget supera di almeno 10 punti percentuali la % media di dirigenti donne del settore, altrimenti «No». «Parziale» va scelto a mano. La norma richiede anche che il valore sia in crescita anno su anno fino alla parità: il calcolatore verifica solo la soglia."
+        "nota": "«Sì» se la % di donne con delega su budget supera di almeno 10 punti percentuali la % media di dirigenti donne del settore, altrimenti «No». La norma richiede anche che il valore sia in crescita anno su anno fino alla parità: il calcolatore verifica solo la soglia."
     },
     "r2": {
         "label": "Calcola la differenza tra i tassi di promozione degli uomini e delle donne",
@@ -532,7 +531,7 @@ CALCOLATORI_KPI = {
         "soglia": 0,
         "valutazione": {"confronto": "minore_uguale", "soglia_si": 0},
         "risultato": "Tasso uomini meno tasso donne (punti percentuali; positivo = donne svantaggiate)",
-        "nota": "«Sì» se il tasso di promozione delle donne è uguale o superiore a quello degli uomini, altrimenti «No». Il calcolo usa i totali; il testo dell'indicatore parla di parità «per livello»: per verificarla livello per livello ripeti il calcolo per ciascun livello e scegli la valutazione a mano. «Parziale» va scelto a mano."
+        "nota": "«Sì» se il tasso di promozione delle donne è uguale o superiore a quello degli uomini, altrimenti «No». Il calcolo usa i totali; il testo dell'indicatore parla di parità «per livello»: per verificarla livello per livello ripeti il calcolo per ciascun livello e scegli la valutazione a mano."
     },
     "r3": {
         "label": "Calcola la differenza nell'accesso alla remunerazione variabile",
@@ -546,6 +545,6 @@ CALCOLATORI_KPI = {
         "soglia": 0,
         "valutazione": {"confronto": "minore_uguale", "soglia_si": 0},
         "risultato": "% uomini meno % donne con remunerazione variabile (punti percentuali; positivo = donne svantaggiate)",
-        "nota": "«Sì» se la % di donne con remunerazione variabile è uguale o superiore a quella degli uomini, altrimenti «No». «Parziale» va scelto a mano."
+        "nota": "«Sì» se la % di donne con remunerazione variabile è uguale o superiore a quella degli uomini, altrimenti «No»."
     },
 }

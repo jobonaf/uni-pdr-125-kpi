@@ -53,7 +53,7 @@ frontend/                   # sito statico pubblicato su GitHub Pages
 ```python
 {
     "c1": {
-        "valore": "Sì",      # "Sì" | "No" | "Parziale" | "N/V"
+        "valore": "Sì",      # "Sì" | "No" | "N/V"
         "note": "...",        # evidenze documentali
         "percentuale": "38.5" # solo per KPI quantitativi
     },
@@ -86,15 +86,15 @@ frontend/                   # sito statico pubblicato su GitHub Pages
 (input, tipo di formula, soglie), senza funzioni: è quindi serializzabile in JSON e
 riusabile lato client. `src/logic/calcolatori.py` ne interpreta `formula`
 (`differenza`, `percentuale`, `gap_percentuale`, `quota_minoritaria`, `percentuale_meno_riferimento`, `differenza_di_percentuali`) e `valutazione`
-(`maggiore_uguale`, `minore`, `minore_uguale`; `soglia_parziale` facoltativa). Livelli `data` e `logic` non importano Streamlit
+(`maggiore_uguale`, `minore`, `minore_uguale`). Livelli `data` e `logic` non importano Streamlit
 (verificato da `tests/test_calcolatori.py`).
 
 ## Esportazione per il frontend statico
 
 `scripts/export_catalog.py` serializza il catalogo (`src/data/export_catalog.py`) in
 `frontend/static/data/kpi-catalog.json`, che il frontend JavaScript (issue #20) usa come
-unica fonte dei dati. I parametri di scoring (soglia di certificazione, fattore per
-"Parziale", valutazioni ammesse) vivono in `kpi_catalog.py` e sono esportati nella sezione
+unica fonte dei dati. I parametri di scoring (soglia di certificazione e
+valutazioni ammesse: Sì, No, N/V) vivono in `kpi_catalog.py` e sono esportati nella sezione
 `scoring` del JSON. `tests/test_export_catalog.py` impedisce che JSON e catalogo divergano.
 
 ## Logica di scoring in JavaScript
@@ -117,8 +117,7 @@ score_area = (punti_ottenuti / punti_massimi) * 100
 
 dove `punti_ottenuti` vale:
 - `punti` del KPI se valore = `"Sì"`
-- `punti * 0.5` se valore = `"Parziale"`
-- `0` se valore = `"No"` o `"N/V"`
+- `0` se valore = `"No"` o `"N/V"` (la norma non prevede «Parziale»)
 
 Lo score globale è la somma pesata degli score delle aree:
 

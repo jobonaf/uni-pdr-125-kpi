@@ -1,7 +1,7 @@
 // frontend/static/js/confronto.js — confronto tra annualità (logica pura).
 import { calcolaScoreGlobale, kpiApplicabile } from "./scoring.js";
 
-const RANGO = { No: 0, Parziale: 1, "Sì": 2 };
+const RANGO = { No: 0, "Sì": 1 };
 
 /** Variazione tra due valutazioni: "su", "giu", "uguale" o "nd" (se una delle due è N/V o sconosciuta). */
 export function variazioneKpi(da, a) {

@@ -26,7 +26,8 @@ test("calcolatori: stesso risultato dell'implementazione originale (fixture gold
 test("calcolaKpi: esempi", () => {
   const r1 = calcolaKpi(catalogo, "r1", { retr_uomini: 30000, retr_donne: 27000 });
   assert.ok(Math.abs(r1.valore - 10) < 1e-9);
-  assert.equal(r1.valutazione, "Parziale");
+  assert.equal(r1.valutazione, "No");                                                   // «inferiore al 10%»: 10 non basta
+  assert.equal(calcolaKpi(catalogo, "r1", { retr_uomini: 30000, retr_donne: 28000 }).valutazione, "Sì");
   const oc5 = calcolaKpi(catalogo, "oc5", { donne_responsabili: 4, totale_responsabili: 10 });
   assert.equal(oc5.valutazione, "Sì");
 });

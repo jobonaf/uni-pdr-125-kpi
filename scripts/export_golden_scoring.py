@@ -19,7 +19,7 @@ from src.logic.scoring import calcola_score_globale, calcola_kpi_non_compilati  
 
 OUTPUT = ROOT / "tests" / "fixtures" / "scoring_golden.json"
 FASCE = [1, 2, 3, 4]
-VALORI = ["N/V", "No", "Parziale", "Sì"]
+VALORI = ["N/V", "No", "Sì"]
 N_CASUALI = 20
 
 
@@ -38,7 +38,7 @@ def generatore(seed):
 def scenari_valori():
     ids = tutti_i_kpi()
     yield "tutti N/V", {i: "N/V" for i in ids}
-    for v in ("No", "Parziale", "Sì"):
+    for v in ("No", "Sì"):
         yield f"tutti {v}", {i: v for i in ids}
     for a in AREE:
         valori = {i: "N/V" for i in ids}
@@ -49,7 +49,7 @@ def scenari_valori():
     yield "KPI assente dal dizionario", mancanti
     rnd = generatore(125)
     for n in range(N_CASUALI):
-        yield f"casuale {n + 1}", {i: VALORI[next(rnd) % 4] for i in ids}
+        yield f"casuale {n + 1}", {i: VALORI[next(rnd) % 3] for i in ids}
 
 
 def costruisci():

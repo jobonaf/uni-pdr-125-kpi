@@ -11,7 +11,7 @@ const VISTE = { org: "Dati dell'organizzazione", comp: "Compila gli indicatori",
 const SPRITE = "static/vendor/bootstrap-italia/svg/sprites.svg";
 const ETICHETTA = { "N/V": "Non valutato" };
 const lab = (x) => ETICHETTA[x] ?? x;
-const TESTO_VALUTAZIONE = "Sì: l'indicatore è soddisfatto pienamente. Parziale: lo è in parte (vale metà dei punti). No: non è soddisfatto. Non valutato: non l'hai ancora compilato.";
+const TESTO_VALUTAZIONE = "Sì: l'indicatore è raggiunto (presente). No: non è raggiunto. Non valutato: non l'hai ancora compilato. La norma non prevede valutazioni intermedie.";
 const TESTO_NOTE = "Scrivi i fatti, i documenti o i dati che dimostrano la tua valutazione (ad esempio: «verbale del CdA del 12 marzo»). Il testo compare nel rapporto stampabile.";
 let annoRif = null, areaAttiva = null;
 const SIMBOLO = { su: ["it-arrow-up", "migliorato"], giu: ["it-arrow-down", "peggiorato"], uguale: ["it-arrow-right", "invariato"], nd: [null, "non confrontabile"] };
@@ -208,7 +208,7 @@ function vistaComp() {
         el("div", { class: "d-flex justify-content-between flex-wrap gap-2 mt-4 no-print" }, indietro, avanti))));
 }
 
-const COLORE_VALUTAZIONE = { "Sì": "#0b6e4f", Parziale: "#b36b00", No: "#b30000", "N/V": "#5c6f82" };
+const COLORE_VALUTAZIONE = { "Sì": "#0b6e4f", No: "#b30000", "N/V": "#5c6f82" };
 
 // Radar in SVG: gli assi sono numerati (1, 2, …) come le righe della tabella, che è l'alternativa testuale completa.
 function radar(aree) {

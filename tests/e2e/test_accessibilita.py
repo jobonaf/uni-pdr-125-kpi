@@ -13,9 +13,9 @@ TAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"]
 def _prepara(p):
     """Stato con dati reali, perché alcune viste sono vuote senza storico."""
     p.fill("#nome", "ARPA FVG"); p.click("text=Fascia 1"); vai(p, "Compilazione"); area(p, "cultura")
-    p.select_option("#v-c1", "Sì"); area(p, "retribuzione"); p.select_option("#v-r1", "Parziale")
+    p.select_option("#v-c1", "Sì"); area(p, "retribuzione"); p.select_option("#v-r1", "No")
     vai(p, "Confronto"); p.click("text=Salva l'anno")
-    vai(p, "Compilazione"); area(p, "cultura"); p.select_option("#v-c1", "Parziale")
+    vai(p, "Compilazione"); area(p, "cultura"); p.select_option("#v-c1", "No")
 
 
 @pytest.mark.parametrize("vista", VISTE)

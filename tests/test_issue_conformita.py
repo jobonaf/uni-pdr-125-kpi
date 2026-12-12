@@ -1,4 +1,4 @@
-# tests/test_issue_conformita.py — le bozze delle issue C1-C7 (issues/conformita-norma/) restano coerenti con il catalogo e con la documentazione.
+# tests/test_issue_conformita.py — le bozze delle issue C1, C2, C4-C8 (issues/conformita-norma/) restano coerenti con il catalogo e con la documentazione.
 import json
 import pathlib
 import re
@@ -10,7 +10,7 @@ from src.data.kpi_catalog import AREE
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIR = ROOT / "issues" / "conformita-norma"
-SIGLE = [f"C{i}" for i in range(1, 8)]
+SIGLE = ["C1", "C2", "C4", "C5", "C6", "C7", "C8"]      # C3 («Parziale») è risolta: non ha una bozza
 NORMA = json.loads((ROOT / "tests" / "fixtures" / "uni_pdr_125_prospetti.json").read_text(encoding="utf-8"))
 DOC = (ROOT / "docs" / "conformita-norma.md").read_text(encoding="utf-8")
 
@@ -38,7 +38,7 @@ def test_titoli_univoci_e_epic_con_segnaposto():
     titoli = [_testo(s).splitlines()[0] for s in SIGLE]
     assert len(set(titoli)) == 7
     epic = _testo("00-epic")
-    assert "{{ELENCO}}" in epic and all(s in epic for s in ("C1", "C2", "C3", "C7"))
+    assert "{{ELENCO}}" in epic and all(s in epic for s in ("C1", "C2", "C3", "C7", "C8"))
 
 
 def test_c1_massimi_punti_ricalcolati_dal_catalogo():

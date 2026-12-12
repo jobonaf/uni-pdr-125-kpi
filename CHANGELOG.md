@@ -7,15 +7,24 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Modificato (conformità alla norma: tolto «Parziale»)
+
+- **«Parziale» non esiste più.** La UNI/PdR 125:2022 misura gli indicatori come raggiunti o non raggiunti (presenza / non presenza per i qualitativi, soglia per i quantitativi): le valutazioni ammesse sono ora **Sì, No e Non valutato**. Lo score non conteggia più «metà dei punti» e il parametro `FATTORE_PARZIALE` (`fattoreParziale` nel catalogo JSON) è stato eliminato, in Python e JavaScript
+- **Calcolatori:** tolte le soglie «Parziale» che erano una convenzione dello strumento (oc1 e oc3 da +5 punti, oc5 da 30%, r1 sotto il 15%, ge4 e ge5 da 80%); ora assegnano solo «Sì» o «No». Una `soglia_parziale` eventualmente presente in una configurazione è ignorata. Le note sotto i calcolatori riportano il criterio della norma
+- **File precedenti:** un «Parziale» in un file salvato (e nelle annualità dello storico) torna **«Non valutato»**, con note e percentuale conservate e un avviso (per lo storico con l'anno) che chiede di rivalutare l'indicatore con Sì o No. Corretto anche il controllo dell'anno duplicato nello storico, che veniva saltato per le voci con avvisi
+- Interfaccia: testo di aiuto sulle valutazioni, colori del grafico e confronto tra anni (ordine No < Sì) aggiornati
+- `docs/conformita-norma.md`: C3 risolta; nuova decisione aperta **C8** (ge4 e ge5 «progressivamente raggiunti») con bozza in `issues/conformita-norma/C8.md`; la bozza C3 è stata tolta dalle issue da creare (restano C1, C2 e C4–C8)
+- Test: golden di calcolatori e scoring rigenerati; aggiornati i test Python, JavaScript ed end-to-end e la documentazione (`docs/logica-calcolo.md`, `docs/architettura.md`, README, lista di controllo di accessibilità, dati di prova)
+
 ### Aggiunto (issue per l'allineamento alla norma)
 
-- Bozze delle issue **C1–C7** e dell'epic di tracciamento in `issues/conformita-norma/` (contesto nella norma, comportamento attuale, impatto calcolato dal catalogo, opzioni, proposta e criteri di accettazione) e script `scripts/crea_issue_conformita.sh` per crearle con la GitHub CLI; test di coerenza
+- Bozze delle issue **C1, C2 e C4–C8** (la C3 è risolta) e dell'epic di tracciamento in `issues/conformita-norma/` (contesto nella norma, comportamento attuale, impatto calcolato dal catalogo, opzioni, proposta e criteri di accettazione) e script `scripts/crea_issue_conformita.sh` per crearle con la GitHub CLI; test di coerenza
 
 ### Aggiunto (benchmark ATECO e verifica sulla norma, issue #19)
 
 - **Settore ATECO** nei dati dell'organizzazione (Prospetto 2, 12 settori; campo `azienda.ateco` nel file, compatibile con i file precedenti): precompila la «media di settore» delle donne dirigenti nei calcolatori di **oc4, oc6 e oc7** con il valore di esempio del Prospetto B.1 (anno 2017), modificabile e riportato nel rapporto. oc2 non si precompila (il B.1 ha un'altra misura); i settori «N.A.» (A, O) non hanno valore
-- Note sotto tutti i 13 calcolatori: criterio della norma e, dove c'è, ciò che è una **convenzione dello strumento** (soglie «Parziale» di oc1, oc3, oc5, r1, ge4, ge5) e la condizione di crescita anno su anno che i calcolatori non verificano; g5 avverte dei requisiti normativi diversi
-- `docs/conformita-norma.md`: verifica del catalogo sulla UNI/PdR 125:2022 e decisioni aperte (C1–C7); `tests/test_conformita_norma.py` (dati della norma trascritti in `tests/fixtures/`, scostamenti noti elencati esplicitamente) e `tests/test_ateco.py`
+- Note sotto tutti i 13 calcolatori: criterio della norma e la condizione di crescita anno su anno che i calcolatori non verificano; g5 avverte dei requisiti normativi diversi
+- `docs/conformita-norma.md`: verifica del catalogo sulla UNI/PdR 125:2022 e decisioni aperte (C1–C8); `tests/test_conformita_norma.py` (dati della norma trascritti in `tests/fixtures/`, scostamenti noti elencati esplicitamente) e `tests/test_ateco.py`
 - `trova_ateco()` / `benchmark_ateco()` in Python e `trovaAteco()` / `benchmarkAteco()` in JavaScript
 
 ### Modificato (rapporto stampabile)
@@ -26,12 +35,12 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 ### Aggiunto (calcolatori mancanti, issue #15)
 
 - Calcolatori per **g5, oc2, oc4, oc6, oc7, r2 e r3**: ora tutti i 13 indicatori quantitativi hanno il calcolatore. Le formule e le soglie vengono dalle descrizioni del catalogo (g5: almeno 1/3 del genere meno rappresentato; oc2, oc4, oc6, oc7: almeno +10 punti percentuali rispetto alla media di settore; r2, r3: parità tra uomini e donne)
-- Dove il catalogo dà **una sola soglia** il calcolatore assegna «Sì» o «No» e **non assegna mai «Parziale»**, che resta una scelta manuale (dichiarato sotto il calcolatore); `soglia_parziale` diventa facoltativa
+- Dove il catalogo dà **una sola soglia** il calcolatore assegna «Sì» o «No» (dichiarato sotto il calcolatore)
 - Nuovi tipi di formula (`quota_minoritaria`, `percentuale_meno_riferimento`, `differenza_di_percentuali`) e di confronto (`minore_uguale`), con tolleranza di 1e-9 sulle soglie (3 su 9 = esattamente 1/3), in Python e JavaScript
 - `risultato` e `nota` facoltativi nella configurazione dei calcolatori: etichetta del valore calcolato e avvertenza mostrata nell'interfaccia
 - Test: casi calcolati a mano, 398 casi di riferimento condivisi tra Python e JavaScript (`tests/fixtures/calcolatori_nuovi_golden.json`, `scripts/export_golden_calcolatori_nuovi.py`) e prove end-to-end per ogni indicatore in ogni fascia
 - Corretto: dopo il calcolo con un calcolatore l'elenco delle aree e il conteggio «N di M indicatori compilati» non si aggiornavano (valeva anche per i calcolatori già esistenti)
-- Da verificare sul testo della norma: la regola «Sì/No» senza «Parziale», l'interpretazione di r2 e r3 (parità raggiunta se il tasso delle donne è uguale o superiore) e il confronto su totali invece che «per livello»
+- Da verificare sul testo della norma: l'interpretazione di r2 e r3 (parità raggiunta se il tasso delle donne è uguale o superiore) e il confronto su totali invece che «per livello»
 
 ### Aggiunto
 

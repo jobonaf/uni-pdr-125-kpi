@@ -44,7 +44,7 @@ def test_formule_usano_solo_input_dichiarati():
 
 
 def test_calcola_kpi_esempi():
-    assert calcola_kpi("r1", {"retr_uomini": 30000.0, "retr_donne": 27000.0}) == (pytest.approx(10.0), "Parziale")
+    assert calcola_kpi("r1", {"retr_uomini": 30000.0, "retr_donne": 27000.0}) == (pytest.approx(10.0), "No")
     assert calcola_kpi("oc5", {"donne_responsabili": 4, "totale_responsabili": 10}) == (pytest.approx(40.0), "Sì")
 
 

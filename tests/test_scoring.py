@@ -30,10 +30,12 @@ def test_score_hundred_percent():
     score_data = calcola_score_globale(kpi_values, fascia=3)
     assert score_data["score_globale"] == 100.0
 
-def test_score_parziale():
+def test_parziale_non_e_previsto_e_vale_come_non_compilato():
+    """«Parziale» (rimosso: la norma non lo prevede) non dà punti e non conta come compilato."""
     kpi_values = make_uniform_kpi_values("Parziale")
     score_data = calcola_score_globale(kpi_values, fascia=3)
-    assert score_data["score_globale"] == 50.0
+    assert score_data["score_globale"] == 0.0
+    assert all(a["completati"] == 0 for a in score_data["aree_details"])
 
 def test_score_exactly_sixty_percent():
     # Test semplificato: verifichiamo che la soglia di certificazione sia 60%
@@ -101,7 +103,7 @@ def test_kpi_da_rendicontare_fascia3():
         assert is_kpi_da_rendicontare(kpi_id, fascia=3) is False
 
 # ----------------------------------------------------------------------
-# Test sul calcolo dei punti per area (Sì/No/Parziale)
+# Test sul calcolo dei punti per area (Sì/No)
 # ----------------------------------------------------------------------
 def test_area_score_calculation():
     area = AREE[0]
@@ -116,10 +118,10 @@ def test_area_score_calculation():
     assert res["massimo"] == sum(k["punti"] for k in area["kpi"] if kpi_applicabile(k, 3))
     assert res["score"] == (kpi_punti / res["massimo"]) * 100
 
-    # Caso Parziale
+    # «Parziale» non è previsto: nessun punto e non compilato
     kpi_values[kpi_id] = {"valore": "Parziale", "note": "", "percentuale": ""}
     res = calcola_score_area(area, kpi_values, fascia=3)
-    assert res["ottenuti"] == kpi_punti * 0.5
+    assert res["ottenuti"] == 0 and res["completati"] == 0
 
     # Caso No
     kpi_values[kpi_id] = {"valore": "No", "note": "", "percentuale": ""}

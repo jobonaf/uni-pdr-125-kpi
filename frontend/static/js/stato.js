@@ -55,11 +55,17 @@ function normalizza(catalogo, dati) {
   };
   const kpi_values = base.kpi_values;
   const ammessi = catalogo.scoring.valutazioni;
+  let convertiti = 0;   // «Parziale» non è previsto dalla norma: gli indicatori tornano da valutare
   for (const [id, v] of Object.entries(dati.kpi_values)) {
     if (!(id in kpi_values)) avvisi.push(`KPI sconosciuto ignorato: ${id}`);
+    else if (oggetto(v) && v.valore === "Parziale") {
+      convertiti += 1;
+      kpi_values[id] = { valore: "N/V", note: String(v.note ?? ""), percentuale: String(v.percentuale ?? "") };
+    }
     else if (!oggetto(v) || !ammessi.includes(v.valore)) errori.push(`Valore non valido per ${id}: ${JSON.stringify(oggetto(v) ? v.valore : v)}.`);
     else kpi_values[id] = { valore: v.valore, note: String(v.note ?? ""), percentuale: String(v.percentuale ?? "") };
   }
+  if (convertiti) avvisi.push(`«Parziale» non è previsto dalla norma: ${convertiti === 1 ? "1 indicatore è tornato" : `${convertiti} indicatori sono tornati`} «Non valutato» e va rivalutato (Sì o No).`);
   return { errori, avvisi, azienda, kpi_values };
 }
 
@@ -90,7 +96,10 @@ export function validaImport(catalogo, dati) {
       const m = normalizza(catalogo, voce);
       if (m.errori.length) avvisi.push(`Voce di storico ${i + 1} ignorata: ${m.errori[0]}`);
       else if (visti.has(m.azienda.anno)) avvisi.push(`Anno ${m.azienda.anno} duplicato nello storico: ignorato`);
-      else { visti.add(m.azienda.anno); stato.storico.push({ azienda: m.azienda, kpi_values: m.kpi_values }); }
+      else {
+        avvisi.push(...m.avvisi.map((x) => `Storico ${m.azienda.anno}: ${x}`));
+        visti.add(m.azienda.anno); stato.storico.push({ azienda: m.azienda, kpi_values: m.kpi_values });
+      }
     });
     stato.storico.sort((a, b) => a.azienda.anno - b.azienda.anno);
   }
