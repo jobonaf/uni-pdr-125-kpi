@@ -38,15 +38,25 @@ frontend/                   # sito statico pubblicato su GitHub Pages
 ```python
 {
     "id": "c1",                    # identificatore univoco
-    "punti": 20,                   # punteggio massimo
-    "tipo": "qualitativo",         # "qualitativo" | "quantitativo"
-    "testo": "...",                # testo breve per UI
-    "descrizione": "...",          # testo esteso normativo
-    "fasceRichieste": [1, 2, 3, 4], # fasce dimensionali applicabili
-    "soglia": "...",               # solo per KPI quantitativi
-    "equivalente": "oc2"           # opzionale: altro KPI della coppia mutuamente esclusiva
+    "numero": 1,                   # numero dell'indicatore nel prospetto della norma
+    "punti": 20,                   # punteggio massimo (colonna «Punti»)
+    "tipo": "qualitativo",         # "qualitativo" | "quantitativo" (colonna «Tipologia»)
+    "testo": "...",                # titolo breve per l'interfaccia (sintesi con parole nostre)
+    "descrizione": "...",          # che cosa misura, in sintesi
+    "misurazione": "...",          # colonna «Modalità di misurazione»: Sì/No oppure la regola quantitativa
+    "fonte": "Interna",            # colonna «Fonte»: Interna, Istat, INPS e dati interni, normativa
+    "nota": "...",                 # opzionale: nota del prospetto
+    "soglia": "...",               # solo per KPI quantitativi: soglia in breve
+    "necessarioFasce": [1, 2],     # fasce 1-2 in cui la norma lo dichiara «necessario»
+    "soloFasce": [1, 2],           # opzionale: fasce a cui la norma lo limita («applicabile solo a…»)
+    "equivalente": "oc2",          # opzionale: altro KPI della coppia mutuamente esclusiva
+    "fasceRichieste": [1, 2, 3, 4] # DERIVATO da soloFasce e necessarioFasce (non si scrive a mano)
 }
 ```
+
+Fasce 3 e 4: tutti gli indicatori (salvo «applicabile solo a…»). Fasce 1 e 2: solo i necessari (§5.1).
+`KPI_DA_RENDICONTARE_PER_FASCIA` deriva a sua volta da `necessarioFasce`. Ogni area ha anche `paragrafo`,
+`prospetto` e `nomeNorma` (nome ufficiale). Il confronto con la norma è in `tests/test_conformita_norma.py`.
 
 ### Struttura di `kpi_values` (session state)
 

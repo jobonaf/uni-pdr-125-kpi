@@ -7,6 +7,13 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Modificato (catalogo riscritto sulla norma)
+
+- **Catalogo (`kpi_catalog.py`) riscritto sui Prospetti 3–8 della UNI/PdR 125:2022.** Ogni indicatore riporta numero, punti, tipologia, modalità di misurazione, fonte dei dati ed eventuale nota del prospetto; ogni area, paragrafo, prospetto e nome ufficiale. I testi sono sintesi con parole nostre, senza i dettagli che non stavano nella norma (ad esempio «ultimo anno» in c3 o «almeno un'indagine strutturata» in c6)
+- **Fasce ricavate dai dati della norma:** nel catalogo si scrivono solo `necessarioFasce` e `soloFasce`; `fasceRichieste` e `KPI_DA_RENDICONTARE_PER_FASCIA` ne derivano. **Corretta la fascia 2:** non applica più **c2, g5 e oc5**, che non sono tra gli indicatori necessari; il massimo punti dell'area in fascia 2 è la somma dei necessari (50 in Cultura, Governance e Crescita). Cambiano quindi gli score di chi è in fascia 2 (C1 risolta)
+- Interfaccia: sotto «Che cosa significa» compaiono «Come si misura» (per i quantitativi), la nota del prospetto e la fonte dei dati quando non è interna; nel calcolatore r1 le etichette seguono la norma e la nota ricorda di escludere straordinari, indennità e rimborsi
+- Test: `tests/test_conformita_norma.py` confronta anche numero, fonte, paragrafo, nome ufficiale e massimo punti per fascia (nessuno scostamento noto); tolta la bozza dell'issue C1 (restano C2 e C4–C8)
+
 ### Modificato (conformità alla norma: tolto «Parziale»)
 
 - **«Parziale» non esiste più.** La UNI/PdR 125:2022 misura gli indicatori come raggiunti o non raggiunti (presenza / non presenza per i qualitativi, soglia per i quantitativi): le valutazioni ammesse sono ora **Sì, No e Non valutato**. Lo score non conteggia più «metà dei punti» e il parametro `FATTORE_PARZIALE` (`fattoreParziale` nel catalogo JSON) è stato eliminato, in Python e JavaScript

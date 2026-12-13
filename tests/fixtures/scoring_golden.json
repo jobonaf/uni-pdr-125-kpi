@@ -3079,19 +3079,19 @@
    {
     "id": "cultura",
     "score": 0.0,
-    "massimo": 60,
+    "massimo": 50,
     "ottenuti": 0,
     "completati": 0,
-    "totale": 4,
+    "totale": 3,
     "contributo": 0.0
    },
    {
     "id": "governance",
     "score": 0.0,
-    "massimo": 70,
+    "massimo": 50,
     "ottenuti": 0,
     "completati": 0,
-    "totale": 3,
+    "totale": 2,
     "contributo": 0.0
    },
    {
@@ -3106,10 +3106,10 @@
    {
     "id": "crescita",
     "score": 0.0,
-    "massimo": 70,
+    "massimo": 50,
     "ottenuti": 0,
     "completati": 0,
-    "totale": 3,
+    "totale": 2,
     "contributo": 0.0
    },
    {
@@ -3190,19 +3190,19 @@
    {
     "id": "cultura",
     "score": 0.0,
-    "massimo": 60,
+    "massimo": 50,
     "ottenuti": 0,
-    "completati": 4,
-    "totale": 4,
+    "completati": 3,
+    "totale": 3,
     "contributo": 0.0
    },
    {
     "id": "governance",
     "score": 0.0,
-    "massimo": 70,
+    "massimo": 50,
     "ottenuti": 0,
-    "completati": 3,
-    "totale": 3,
+    "completati": 2,
+    "totale": 2,
     "contributo": 0.0
    },
    {
@@ -3217,10 +3217,10 @@
    {
     "id": "crescita",
     "score": 0.0,
-    "massimo": 70,
+    "massimo": 50,
     "ottenuti": 0,
-    "completati": 3,
-    "totale": 3,
+    "completati": 2,
+    "totale": 2,
     "contributo": 0.0
    },
    {
@@ -3287,19 +3287,19 @@
    {
     "id": "cultura",
     "score": 100.0,
-    "massimo": 60,
-    "ottenuti": 60,
-    "completati": 4,
-    "totale": 4,
+    "massimo": 50,
+    "ottenuti": 50,
+    "completati": 3,
+    "totale": 3,
     "contributo": 15.0
    },
    {
     "id": "governance",
     "score": 100.0,
-    "massimo": 70,
-    "ottenuti": 70,
-    "completati": 3,
-    "totale": 3,
+    "massimo": 50,
+    "ottenuti": 50,
+    "completati": 2,
+    "totale": 2,
     "contributo": 15.0
    },
    {
@@ -3314,10 +3314,10 @@
    {
     "id": "crescita",
     "score": 100.0,
-    "massimo": 70,
-    "ottenuti": 70,
-    "completati": 3,
-    "totale": 3,
+    "massimo": 50,
+    "ottenuti": 50,
+    "completati": 2,
+    "totale": 2,
     "contributo": 20.0
    },
    {
@@ -3384,19 +3384,19 @@
    {
     "id": "cultura",
     "score": 100.0,
-    "massimo": 60,
-    "ottenuti": 60,
-    "completati": 4,
-    "totale": 4,
+    "massimo": 50,
+    "ottenuti": 50,
+    "completati": 3,
+    "totale": 3,
     "contributo": 15.0
    },
    {
     "id": "governance",
     "score": 0.0,
-    "massimo": 70,
+    "massimo": 50,
     "ottenuti": 0,
     "completati": 0,
-    "totale": 3,
+    "totale": 2,
     "contributo": 0.0
    },
    {
@@ -3411,10 +3411,10 @@
    {
     "id": "crescita",
     "score": 0.0,
-    "massimo": 70,
+    "massimo": 50,
     "ottenuti": 0,
     "completati": 0,
-    "totale": 3,
+    "totale": 2,
     "contributo": 0.0
    },
    {
@@ -3492,19 +3492,19 @@
    {
     "id": "cultura",
     "score": 0.0,
-    "massimo": 60,
+    "massimo": 50,
     "ottenuti": 0,
     "completati": 0,
-    "totale": 4,
+    "totale": 3,
     "contributo": 0.0
    },
    {
     "id": "governance",
     "score": 100.0,
-    "massimo": 70,
-    "ottenuti": 70,
-    "completati": 3,
-    "totale": 3,
+    "massimo": 50,
+    "ottenuti": 50,
+    "completati": 2,
+    "totale": 2,
     "contributo": 15.0
    },
    {
@@ -3519,10 +3519,10 @@
    {
     "id": "crescita",
     "score": 0.0,
-    "massimo": 70,
+    "massimo": 50,
     "ottenuti": 0,
     "completati": 0,
-    "totale": 3,
+    "totale": 2,
     "contributo": 0.0
    },
    {
@@ -3601,19 +3601,19 @@
    {
     "id": "cultura",
     "score": 0.0,
-    "massimo": 60,
+    "massimo": 50,
     "ottenuti": 0,
     "completati": 0,
-    "totale": 4,
+    "totale": 3,
     "contributo": 0.0
    },
    {
     "id": "governance",
     "score": 0.0,
-    "massimo": 70,
+    "massimo": 50,
     "ottenuti": 0,
     "completati": 0,
-    "totale": 3,
+    "totale": 2,
     "contributo": 0.0
    },
    {
@@ -3628,10 +3628,10 @@
    {
     "id": "crescita",
     "score": 0.0,
-    "massimo": 70,
+    "massimo": 50,
     "ottenuti": 0,
     "completati": 0,
-    "totale": 3,
+    "totale": 2,
     "contributo": 0.0
    },
    {
@@ -3709,19 +3709,19 @@
    {
     "id": "cultura",
     "score": 0.0,
-    "massimo": 60,
+    "massimo": 50,
     "ottenuti": 0,
     "completati": 0,
-    "totale": 4,
+    "totale": 3,
     "contributo": 0.0
    },
    {
     "id": "governance",
     "score": 0.0,
-    "massimo": 70,
+    "massimo": 50,
     "ottenuti": 0,
     "completati": 0,
-    "totale": 3,
+    "totale": 2,
     "contributo": 0.0
    },
    {
@@ -3736,10 +3736,10 @@
    {
     "id": "crescita",
     "score": 100.0,
-    "massimo": 70,
-    "ottenuti": 70,
-    "completati": 3,
-    "totale": 3,
+    "massimo": 50,
+    "ottenuti": 50,
+    "completati": 2,
+    "totale": 2,
     "contributo": 20.0
    },
    {
@@ -3818,19 +3818,19 @@
    {
     "id": "cultura",
     "score": 0.0,
-    "massimo": 60,
+    "massimo": 50,
     "ottenuti": 0,
     "completati": 0,
-    "totale": 4,
+    "totale": 3,
     "contributo": 0.0
    },
    {
     "id": "governance",
     "score": 0.0,
-    "massimo": 70,
+    "massimo": 50,
     "ottenuti": 0,
     "completati": 0,
-    "totale": 3,
+    "totale": 2,
     "contributo": 0.0
    },
    {
@@ -3845,10 +3845,10 @@
    {
     "id": "crescita",
     "score": 0.0,
-    "massimo": 70,
+    "massimo": 50,
     "ottenuti": 0,
     "completati": 0,
-    "totale": 3,
+    "totale": 2,
     "contributo": 0.0
    },
    {
@@ -3928,19 +3928,19 @@
    {
     "id": "cultura",
     "score": 0.0,
-    "massimo": 60,
+    "massimo": 50,
     "ottenuti": 0,
     "completati": 0,
-    "totale": 4,
+    "totale": 3,
     "contributo": 0.0
    },
    {
     "id": "governance",
     "score": 0.0,
-    "massimo": 70,
+    "massimo": 50,
     "ottenuti": 0,
     "completati": 0,
-    "totale": 3,
+    "totale": 2,
     "contributo": 0.0
    },
    {
@@ -3955,10 +3955,10 @@
    {
     "id": "crescita",
     "score": 0.0,
-    "massimo": 70,
+    "massimo": 50,
     "ottenuti": 0,
     "completati": 0,
-    "totale": 3,
+    "totale": 2,
     "contributo": 0.0
    },
    {
@@ -4031,24 +4031,24 @@
    "ge4": "Sì",
    "ge5": "Sì"
   },
-  "scoreGlobale": 95.0,
+  "scoreGlobale": 94.0,
   "aree": [
    {
     "id": "cultura",
-    "score": 66.66666666666666,
-    "massimo": 60,
-    "ottenuti": 40,
-    "completati": 3,
-    "totale": 4,
-    "contributo": 9.999999999999998
+    "score": 60.0,
+    "massimo": 50,
+    "ottenuti": 30,
+    "completati": 2,
+    "totale": 3,
+    "contributo": 9.0
    },
    {
     "id": "governance",
     "score": 100.0,
-    "massimo": 70,
-    "ottenuti": 70,
-    "completati": 3,
-    "totale": 3,
+    "massimo": 50,
+    "ottenuti": 50,
+    "completati": 2,
+    "totale": 2,
     "contributo": 15.0
    },
    {
@@ -4063,10 +4063,10 @@
    {
     "id": "crescita",
     "score": 100.0,
-    "massimo": 70,
-    "ottenuti": 70,
-    "completati": 3,
-    "totale": 3,
+    "massimo": 50,
+    "ottenuti": 50,
+    "completati": 2,
+    "totale": 2,
     "contributo": 20.0
    },
    {
@@ -4130,24 +4130,24 @@
    "ge4": "Sì",
    "ge5": "No"
   },
-  "scoreGlobale": 22.87878787878788,
+  "scoreGlobale": 21.878787878787882,
   "aree": [
    {
     "id": "cultura",
-    "score": 66.66666666666666,
-    "massimo": 60,
-    "ottenuti": 40,
-    "completati": 4,
-    "totale": 4,
-    "contributo": 9.999999999999998
+    "score": 60.0,
+    "massimo": 50,
+    "ottenuti": 30,
+    "completati": 3,
+    "totale": 3,
+    "contributo": 9.0
    },
    {
     "id": "governance",
     "score": 0.0,
-    "massimo": 70,
+    "massimo": 50,
     "ottenuti": 0,
-    "completati": 2,
-    "totale": 3,
+    "completati": 1,
+    "totale": 2,
     "contributo": 0.0
    },
    {
@@ -4162,10 +4162,10 @@
    {
     "id": "crescita",
     "score": 0.0,
-    "massimo": 70,
+    "massimo": 50,
     "ottenuti": 0,
-    "completati": 1,
-    "totale": 3,
+    "completati": 0,
+    "totale": 2,
     "contributo": 0.0
    },
    {
@@ -4234,25 +4234,25 @@
    "ge4": "N/V",
    "ge5": "No"
   },
-  "scoreGlobale": 42.87878787878788,
+  "scoreGlobale": 32.87878787878788,
   "aree": [
    {
     "id": "cultura",
     "score": 0.0,
-    "massimo": 60,
+    "massimo": 50,
     "ottenuti": 0,
-    "completati": 2,
-    "totale": 4,
+    "completati": 1,
+    "totale": 3,
     "contributo": 0.0
    },
    {
     "id": "governance",
-    "score": 28.57142857142857,
-    "massimo": 70,
-    "ottenuti": 20,
-    "completati": 3,
-    "totale": 3,
-    "contributo": 4.285714285714286
+    "score": 0.0,
+    "massimo": 50,
+    "ottenuti": 0,
+    "completati": 2,
+    "totale": 2,
+    "contributo": 0.0
    },
    {
     "id": "hr",
@@ -4265,12 +4265,12 @@
    },
    {
     "id": "crescita",
-    "score": 28.57142857142857,
-    "massimo": 70,
-    "ottenuti": 20,
-    "completati": 2,
-    "totale": 3,
-    "contributo": 5.7142857142857135
+    "score": 0.0,
+    "massimo": 50,
+    "ottenuti": 0,
+    "completati": 1,
+    "totale": 2,
+    "contributo": 0.0
    },
    {
     "id": "retribuzione",
@@ -4337,25 +4337,25 @@
    "ge4": "No",
    "ge5": "Sì"
   },
-  "scoreGlobale": 37.175324675324674,
+  "scoreGlobale": 29.31818181818182,
   "aree": [
    {
     "id": "cultura",
     "score": 0.0,
-    "massimo": 60,
+    "massimo": 50,
     "ottenuti": 0,
     "completati": 3,
-    "totale": 4,
+    "totale": 3,
     "contributo": 0.0
    },
    {
     "id": "governance",
-    "score": 64.28571428571429,
-    "massimo": 70,
-    "ottenuti": 45,
-    "completati": 3,
-    "totale": 3,
-    "contributo": 9.642857142857144
+    "score": 50.0,
+    "massimo": 50,
+    "ottenuti": 25,
+    "completati": 2,
+    "totale": 2,
+    "contributo": 7.5
    },
    {
     "id": "hr",
@@ -4368,12 +4368,12 @@
    },
    {
     "id": "crescita",
-    "score": 28.57142857142857,
-    "massimo": 70,
-    "ottenuti": 20,
-    "completati": 2,
-    "totale": 3,
-    "contributo": 5.7142857142857135
+    "score": 0.0,
+    "massimo": 50,
+    "ottenuti": 0,
+    "completati": 1,
+    "totale": 2,
+    "contributo": 0.0
    },
    {
     "id": "retribuzione",
@@ -4438,25 +4438,25 @@
    "ge4": "No",
    "ge5": "Sì"
   },
-  "scoreGlobale": 57.770562770562776,
+  "scoreGlobale": 56.984848484848484,
   "aree": [
    {
     "id": "cultura",
-    "score": 50.0,
-    "massimo": 60,
-    "ottenuti": 30,
-    "completati": 2,
-    "totale": 4,
-    "contributo": 7.5
+    "score": 40.0,
+    "massimo": 50,
+    "ottenuti": 20,
+    "completati": 1,
+    "totale": 3,
+    "contributo": 6.0
    },
    {
     "id": "governance",
-    "score": 64.28571428571429,
-    "massimo": 70,
-    "ottenuti": 45,
-    "completati": 2,
-    "totale": 3,
-    "contributo": 9.642857142857144
+    "score": 50.0,
+    "massimo": 50,
+    "ottenuti": 25,
+    "completati": 1,
+    "totale": 2,
+    "contributo": 7.5
    },
    {
     "id": "hr",
@@ -4469,12 +4469,12 @@
    },
    {
     "id": "crescita",
-    "score": 35.714285714285715,
-    "massimo": 70,
+    "score": 50.0,
+    "massimo": 50,
     "ottenuti": 25,
     "completati": 1,
-    "totale": 3,
-    "contributo": 7.142857142857143
+    "totale": 2,
+    "contributo": 10.0
    },
    {
     "id": "retribuzione",
@@ -4541,25 +4541,25 @@
    "ge4": "N/V",
    "ge5": "Sì"
   },
-  "scoreGlobale": 28.149350649350648,
+  "scoreGlobale": 29.863636363636363,
   "aree": [
    {
     "id": "cultura",
-    "score": 33.33333333333333,
-    "massimo": 60,
+    "score": 40.0,
+    "massimo": 50,
     "ottenuti": 20,
-    "completati": 4,
-    "totale": 4,
-    "contributo": 4.999999999999999
+    "completati": 3,
+    "totale": 3,
+    "contributo": 6.0
    },
    {
     "id": "governance",
-    "score": 64.28571428571429,
-    "massimo": 70,
-    "ottenuti": 45,
-    "completati": 2,
-    "totale": 3,
-    "contributo": 9.642857142857144
+    "score": 50.0,
+    "massimo": 50,
+    "ottenuti": 25,
+    "completati": 1,
+    "totale": 2,
+    "contributo": 7.5
    },
    {
     "id": "hr",
@@ -4572,12 +4572,12 @@
    },
    {
     "id": "crescita",
-    "score": 35.714285714285715,
-    "massimo": 70,
+    "score": 50.0,
+    "massimo": 50,
     "ottenuti": 25,
-    "completati": 2,
-    "totale": 3,
-    "contributo": 7.142857142857143
+    "completati": 1,
+    "totale": 2,
+    "contributo": 10.0
    },
    {
     "id": "retribuzione",
@@ -4644,25 +4644,25 @@
    "ge4": "No",
    "ge5": "N/V"
   },
-  "scoreGlobale": 33.603896103896105,
+  "scoreGlobale": 27.81818181818182,
   "aree": [
    {
     "id": "cultura",
-    "score": 50.0,
-    "massimo": 60,
-    "ottenuti": 30,
-    "completati": 4,
-    "totale": 4,
-    "contributo": 7.5
+    "score": 40.0,
+    "massimo": 50,
+    "ottenuti": 20,
+    "completati": 3,
+    "totale": 3,
+    "contributo": 6.0
    },
    {
     "id": "governance",
-    "score": 28.57142857142857,
-    "massimo": 70,
-    "ottenuti": 20,
-    "completati": 1,
-    "totale": 3,
-    "contributo": 4.285714285714286
+    "score": 0.0,
+    "massimo": 50,
+    "ottenuti": 0,
+    "completati": 0,
+    "totale": 2,
+    "contributo": 0.0
    },
    {
     "id": "hr",
@@ -4676,10 +4676,10 @@
    {
     "id": "crescita",
     "score": 0.0,
-    "massimo": 70,
+    "massimo": 50,
     "ottenuti": 0,
     "completati": 1,
-    "totale": 3,
+    "totale": 2,
     "contributo": 0.0
    },
    {
@@ -4749,25 +4749,25 @@
    "ge4": "No",
    "ge5": "Sì"
   },
-  "scoreGlobale": 53.87445887445888,
+  "scoreGlobale": 51.80303030303031,
   "aree": [
    {
     "id": "cultura",
-    "score": 50.0,
-    "massimo": 60,
+    "score": 60.0,
+    "massimo": 50,
     "ottenuti": 30,
     "completati": 3,
-    "totale": 4,
-    "contributo": 7.5
+    "totale": 3,
+    "contributo": 9.0
    },
    {
     "id": "governance",
-    "score": 35.714285714285715,
-    "massimo": 70,
+    "score": 50.0,
+    "massimo": 50,
     "ottenuti": 25,
     "completati": 2,
-    "totale": 3,
-    "contributo": 5.357142857142858
+    "totale": 2,
+    "contributo": 7.5
    },
    {
     "id": "hr",
@@ -4780,12 +4780,12 @@
    },
    {
     "id": "crescita",
-    "score": 28.57142857142857,
-    "massimo": 70,
-    "ottenuti": 20,
-    "completati": 3,
-    "totale": 3,
-    "contributo": 5.7142857142857135
+    "score": 0.0,
+    "massimo": 50,
+    "ottenuti": 0,
+    "completati": 2,
+    "totale": 2,
+    "contributo": 0.0
    },
    {
     "id": "retribuzione",
@@ -4849,24 +4849,24 @@
    "ge4": "No",
    "ge5": "N/V"
   },
-  "scoreGlobale": 21.785714285714285,
+  "scoreGlobale": 29.0,
   "aree": [
    {
     "id": "cultura",
-    "score": 50.0,
-    "massimo": 60,
+    "score": 60.0,
+    "massimo": 50,
     "ottenuti": 30,
     "completati": 3,
-    "totale": 4,
-    "contributo": 7.5
+    "totale": 3,
+    "contributo": 9.0
    },
    {
     "id": "governance",
     "score": 0.0,
-    "massimo": 70,
+    "massimo": 50,
     "ottenuti": 0,
-    "completati": 3,
-    "totale": 3,
+    "completati": 2,
+    "totale": 2,
     "contributo": 0.0
    },
    {
@@ -4880,12 +4880,12 @@
    },
    {
     "id": "crescita",
-    "score": 71.42857142857143,
-    "massimo": 70,
+    "score": 100.0,
+    "massimo": 50,
     "ottenuti": 50,
     "completati": 2,
-    "totale": 3,
-    "contributo": 14.285714285714286
+    "totale": 2,
+    "contributo": 20.0
    },
    {
     "id": "retribuzione",
@@ -4950,25 +4950,25 @@
    "ge4": "N/V",
    "ge5": "Sì"
   },
-  "scoreGlobale": 46.30952380952381,
+  "scoreGlobale": 45.16666666666667,
   "aree": [
    {
     "id": "cultura",
-    "score": 33.33333333333333,
-    "massimo": 60,
+    "score": 40.0,
+    "massimo": 50,
     "ottenuti": 20,
     "completati": 2,
-    "totale": 4,
-    "contributo": 4.999999999999999
+    "totale": 3,
+    "contributo": 6.0
    },
    {
     "id": "governance",
-    "score": 64.28571428571429,
-    "massimo": 70,
-    "ottenuti": 45,
-    "completati": 3,
-    "totale": 3,
-    "contributo": 9.642857142857144
+    "score": 50.0,
+    "massimo": 50,
+    "ottenuti": 25,
+    "completati": 2,
+    "totale": 2,
+    "contributo": 7.5
    },
    {
     "id": "hr",
@@ -4982,10 +4982,10 @@
    {
     "id": "crescita",
     "score": 0.0,
-    "massimo": 70,
+    "massimo": 50,
     "ottenuti": 0,
-    "completati": 3,
-    "totale": 3,
+    "completati": 2,
+    "totale": 2,
     "contributo": 0.0
    },
    {
@@ -5052,25 +5052,25 @@
    "ge4": "Sì",
    "ge5": "No"
   },
-  "scoreGlobale": 66.30952380952381,
+  "scoreGlobale": 65.16666666666667,
   "aree": [
    {
     "id": "cultura",
-    "score": 33.33333333333333,
-    "massimo": 60,
+    "score": 40.0,
+    "massimo": 50,
     "ottenuti": 20,
     "completati": 1,
-    "totale": 4,
-    "contributo": 4.999999999999999
+    "totale": 3,
+    "contributo": 6.0
    },
    {
     "id": "governance",
-    "score": 64.28571428571429,
-    "massimo": 70,
-    "ottenuti": 45,
-    "completati": 2,
-    "totale": 3,
-    "contributo": 9.642857142857144
+    "score": 50.0,
+    "massimo": 50,
+    "ottenuti": 25,
+    "completati": 1,
+    "totale": 2,
+    "contributo": 7.5
    },
    {
     "id": "hr",
@@ -5084,10 +5084,10 @@
    {
     "id": "crescita",
     "score": 100.0,
-    "massimo": 70,
-    "ottenuti": 70,
-    "completati": 3,
-    "totale": 3,
+    "massimo": 50,
+    "ottenuti": 50,
+    "completati": 2,
+    "totale": 2,
     "contributo": 20.0
    },
    {
@@ -5155,24 +5155,24 @@
    "ge4": "N/V",
    "ge5": "No"
   },
-  "scoreGlobale": 35.984848484848484,
+  "scoreGlobale": 33.484848484848484,
   "aree": [
    {
     "id": "cultura",
-    "score": 16.666666666666664,
-    "massimo": 60,
-    "ottenuti": 10,
-    "completati": 3,
-    "totale": 4,
-    "contributo": 2.4999999999999996
+    "score": 0.0,
+    "massimo": 50,
+    "ottenuti": 0,
+    "completati": 2,
+    "totale": 3,
+    "contributo": 0.0
    },
    {
     "id": "governance",
     "score": 0.0,
-    "massimo": 70,
+    "massimo": 50,
     "ottenuti": 0,
     "completati": 0,
-    "totale": 3,
+    "totale": 2,
     "contributo": 0.0
    },
    {
@@ -5187,10 +5187,10 @@
    {
     "id": "crescita",
     "score": 0.0,
-    "massimo": 70,
+    "massimo": 50,
     "ottenuti": 0,
     "completati": 1,
-    "totale": 3,
+    "totale": 2,
     "contributo": 0.0
    },
    {
@@ -5259,24 +5259,24 @@
    "ge4": "Sì",
    "ge5": "No"
   },
-  "scoreGlobale": 18.18181818181818,
+  "scoreGlobale": 17.18181818181818,
   "aree": [
    {
     "id": "cultura",
-    "score": 66.66666666666666,
-    "massimo": 60,
-    "ottenuti": 40,
-    "completati": 4,
-    "totale": 4,
-    "contributo": 9.999999999999998
+    "score": 60.0,
+    "massimo": 50,
+    "ottenuti": 30,
+    "completati": 3,
+    "totale": 3,
+    "contributo": 9.0
    },
    {
     "id": "governance",
     "score": 0.0,
-    "massimo": 70,
+    "massimo": 50,
     "ottenuti": 0,
     "completati": 1,
-    "totale": 3,
+    "totale": 2,
     "contributo": 0.0
    },
    {
@@ -5291,10 +5291,10 @@
    {
     "id": "crescita",
     "score": 0.0,
-    "massimo": 70,
+    "massimo": 50,
     "ottenuti": 0,
-    "completati": 3,
-    "totale": 3,
+    "completati": 2,
+    "totale": 2,
     "contributo": 0.0
    },
    {
@@ -5359,25 +5359,25 @@
    "ge4": "No",
    "ge5": "Sì"
   },
-  "scoreGlobale": 27.110389610389607,
+  "scoreGlobale": 24.18181818181818,
   "aree": [
    {
     "id": "cultura",
-    "score": 50.0,
-    "massimo": 60,
-    "ottenuti": 30,
-    "completati": 3,
-    "totale": 4,
-    "contributo": 7.5
+    "score": 40.0,
+    "massimo": 50,
+    "ottenuti": 20,
+    "completati": 2,
+    "totale": 3,
+    "contributo": 6.0
    },
    {
     "id": "governance",
-    "score": 28.57142857142857,
-    "massimo": 70,
-    "ottenuti": 20,
-    "completati": 3,
-    "totale": 3,
-    "contributo": 4.285714285714286
+    "score": 0.0,
+    "massimo": 50,
+    "ottenuti": 0,
+    "completati": 2,
+    "totale": 2,
+    "contributo": 0.0
    },
    {
     "id": "hr",
@@ -5390,12 +5390,12 @@
    },
    {
     "id": "crescita",
-    "score": 35.714285714285715,
-    "massimo": 70,
+    "score": 50.0,
+    "massimo": 50,
     "ottenuti": 25,
-    "completati": 2,
-    "totale": 3,
-    "contributo": 7.142857142857143
+    "completati": 1,
+    "totale": 2,
+    "contributo": 10.0
    },
    {
     "id": "retribuzione",
@@ -5462,25 +5462,25 @@
    "ge4": "Sì",
    "ge5": "N/V"
   },
-  "scoreGlobale": 50.53030303030303,
+  "scoreGlobale": 44.53030303030303,
   "aree": [
    {
     "id": "cultura",
-    "score": 66.66666666666666,
-    "massimo": 60,
-    "ottenuti": 40,
-    "completati": 3,
-    "totale": 4,
-    "contributo": 9.999999999999998
+    "score": 60.0,
+    "massimo": 50,
+    "ottenuti": 30,
+    "completati": 2,
+    "totale": 3,
+    "contributo": 9.0
    },
    {
     "id": "governance",
-    "score": 64.28571428571429,
-    "massimo": 70,
-    "ottenuti": 45,
-    "completati": 3,
-    "totale": 3,
-    "contributo": 9.642857142857144
+    "score": 50.0,
+    "massimo": 50,
+    "ottenuti": 25,
+    "completati": 2,
+    "totale": 2,
+    "contributo": 7.5
    },
    {
     "id": "hr",
@@ -5493,12 +5493,12 @@
    },
    {
     "id": "crescita",
-    "score": 64.28571428571429,
-    "massimo": 70,
-    "ottenuti": 45,
-    "completati": 3,
-    "totale": 3,
-    "contributo": 12.857142857142858
+    "score": 50.0,
+    "massimo": 50,
+    "ottenuti": 25,
+    "completati": 2,
+    "totale": 2,
+    "contributo": 10.0
    },
    {
     "id": "retribuzione",
@@ -5563,25 +5563,25 @@
    "ge4": "Sì",
    "ge5": "Sì"
   },
-  "scoreGlobale": 40.833333333333336,
+  "scoreGlobale": 52.333333333333336,
   "aree": [
    {
     "id": "cultura",
-    "score": 50.0,
-    "massimo": 60,
+    "score": 60.0,
+    "massimo": 50,
     "ottenuti": 30,
-    "completati": 3,
-    "totale": 4,
-    "contributo": 7.5
+    "completati": 2,
+    "totale": 3,
+    "contributo": 9.0
    },
    {
     "id": "governance",
-    "score": 71.42857142857143,
-    "massimo": 70,
+    "score": 100.0,
+    "massimo": 50,
     "ottenuti": 50,
-    "completati": 3,
-    "totale": 3,
-    "contributo": 10.714285714285715
+    "completati": 2,
+    "totale": 2,
+    "contributo": 15.0
    },
    {
     "id": "hr",
@@ -5594,12 +5594,12 @@
    },
    {
     "id": "crescita",
-    "score": 71.42857142857143,
-    "massimo": 70,
+    "score": 100.0,
+    "massimo": 50,
     "ottenuti": 50,
-    "completati": 3,
-    "totale": 3,
-    "contributo": 14.285714285714286
+    "completati": 2,
+    "totale": 2,
+    "contributo": 20.0
    },
    {
     "id": "retribuzione",
@@ -5664,24 +5664,24 @@
    "ge4": "N/V",
    "ge5": "Sì"
   },
-  "scoreGlobale": 23.354978354978357,
+  "scoreGlobale": 26.21212121212121,
   "aree": [
    {
     "id": "cultura",
     "score": 0.0,
-    "massimo": 60,
+    "massimo": 50,
     "ottenuti": 0,
-    "completati": 4,
-    "totale": 4,
+    "completati": 3,
+    "totale": 3,
     "contributo": 0.0
    },
    {
     "id": "governance",
     "score": 0.0,
-    "massimo": 70,
+    "massimo": 50,
     "ottenuti": 0,
     "completati": 1,
-    "totale": 3,
+    "totale": 2,
     "contributo": 0.0
    },
    {
@@ -5695,12 +5695,12 @@
    },
    {
     "id": "crescita",
-    "score": 35.714285714285715,
-    "massimo": 70,
+    "score": 50.0,
+    "massimo": 50,
     "ottenuti": 25,
     "completati": 1,
-    "totale": 3,
-    "contributo": 7.142857142857143
+    "totale": 2,
+    "contributo": 10.0
    },
    {
     "id": "retribuzione",
@@ -5766,25 +5766,25 @@
    "ge4": "N/V",
    "ge5": "Sì"
   },
-  "scoreGlobale": 45.714285714285715,
+  "scoreGlobale": 46.5,
   "aree": [
    {
     "id": "cultura",
-    "score": 50.0,
-    "massimo": 60,
+    "score": 60.0,
+    "massimo": 50,
     "ottenuti": 30,
     "completati": 2,
-    "totale": 4,
-    "contributo": 7.5
+    "totale": 3,
+    "contributo": 9.0
    },
    {
     "id": "governance",
-    "score": 35.714285714285715,
-    "massimo": 70,
+    "score": 50.0,
+    "massimo": 50,
     "ottenuti": 25,
-    "completati": 2,
-    "totale": 3,
-    "contributo": 5.357142857142858
+    "completati": 1,
+    "totale": 2,
+    "contributo": 7.5
    },
    {
     "id": "hr",
@@ -5797,12 +5797,12 @@
    },
    {
     "id": "crescita",
-    "score": 64.28571428571429,
-    "massimo": 70,
-    "ottenuti": 45,
-    "completati": 3,
-    "totale": 3,
-    "contributo": 12.857142857142858
+    "score": 50.0,
+    "massimo": 50,
+    "ottenuti": 25,
+    "completati": 2,
+    "totale": 2,
+    "contributo": 10.0
    },
    {
     "id": "retribuzione",
@@ -5869,25 +5869,25 @@
    "ge4": "N/V",
    "ge5": "No"
   },
-  "scoreGlobale": 26.666666666666668,
+  "scoreGlobale": 29.166666666666668,
   "aree": [
    {
     "id": "cultura",
-    "score": 16.666666666666664,
-    "massimo": 60,
-    "ottenuti": 10,
-    "completati": 2,
-    "totale": 4,
-    "contributo": 2.4999999999999996
+    "score": 0.0,
+    "massimo": 50,
+    "ottenuti": 0,
+    "completati": 1,
+    "totale": 3,
+    "contributo": 0.0
    },
    {
     "id": "governance",
-    "score": 35.714285714285715,
-    "massimo": 70,
+    "score": 50.0,
+    "massimo": 50,
     "ottenuti": 25,
     "completati": 1,
-    "totale": 3,
-    "contributo": 5.357142857142858
+    "totale": 2,
+    "contributo": 7.5
    },
    {
     "id": "hr",
@@ -5900,12 +5900,12 @@
    },
    {
     "id": "crescita",
-    "score": 35.714285714285715,
-    "massimo": 70,
+    "score": 50.0,
+    "massimo": 50,
     "ottenuti": 25,
-    "completati": 3,
-    "totale": 3,
-    "contributo": 7.142857142857143
+    "completati": 2,
+    "totale": 2,
+    "contributo": 10.0
    },
    {
     "id": "retribuzione",
@@ -5974,25 +5974,25 @@
    "ge4": "N/V",
    "ge5": "Sì"
   },
-  "scoreGlobale": 46.6017316017316,
+  "scoreGlobale": 49.03030303030303,
   "aree": [
    {
     "id": "cultura",
-    "score": 33.33333333333333,
-    "massimo": 60,
+    "score": 40.0,
+    "massimo": 50,
     "ottenuti": 20,
     "completati": 2,
-    "totale": 4,
-    "contributo": 4.999999999999999
+    "totale": 3,
+    "contributo": 6.0
    },
    {
     "id": "governance",
-    "score": 71.42857142857143,
-    "massimo": 70,
+    "score": 100.0,
+    "massimo": 50,
     "ottenuti": 50,
     "completati": 2,
-    "totale": 3,
-    "contributo": 10.714285714285715
+    "totale": 2,
+    "contributo": 15.0
    },
    {
     "id": "hr",
@@ -6005,12 +6005,12 @@
    },
    {
     "id": "crescita",
-    "score": 64.28571428571429,
-    "massimo": 70,
-    "ottenuti": 45,
-    "completati": 2,
-    "totale": 3,
-    "contributo": 12.857142857142858
+    "score": 50.0,
+    "massimo": 50,
+    "ottenuti": 25,
+    "completati": 1,
+    "totale": 2,
+    "contributo": 10.0
    },
    {
     "id": "retribuzione",
@@ -6075,25 +6075,25 @@
    "ge4": "No",
    "ge5": "No"
   },
-  "scoreGlobale": 36.277056277056275,
+  "scoreGlobale": 34.848484848484844,
   "aree": [
    {
     "id": "cultura",
     "score": 0.0,
-    "massimo": 60,
+    "massimo": 50,
     "ottenuti": 0,
     "completati": 1,
-    "totale": 4,
+    "totale": 3,
     "contributo": 0.0
    },
    {
     "id": "governance",
-    "score": 71.42857142857143,
-    "massimo": 70,
+    "score": 100.0,
+    "massimo": 50,
     "ottenuti": 50,
     "completati": 2,
-    "totale": 3,
-    "contributo": 10.714285714285715
+    "totale": 2,
+    "contributo": 15.0
    },
    {
     "id": "hr",
@@ -6106,12 +6106,12 @@
    },
    {
     "id": "crescita",
-    "score": 28.57142857142857,
-    "massimo": 70,
-    "ottenuti": 20,
-    "completati": 1,
-    "totale": 3,
-    "contributo": 5.7142857142857135
+    "score": 0.0,
+    "massimo": 50,
+    "ottenuti": 0,
+    "completati": 0,
+    "totale": 2,
+    "contributo": 0.0
    },
    {
     "id": "retribuzione",

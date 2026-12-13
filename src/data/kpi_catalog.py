@@ -1,302 +1,393 @@
 # src/data/kpi_catalog.py
-# Dati strutturali: AREE, CLUSTER, KPI_DA_RENDICONTARE_PER_FASCIA, CALCOLATORI_KPI
+# Dati strutturali: AREE, CLUSTER, KPI_DA_RENDICONTARE_PER_FASCIA, CALCOLATORI_KPI, ATECO
 # e parametri di scoring (SOGLIA_CERTIFICAZIONE, VALUTAZIONI)
 
 # =============================================================================
 # DATI STRUTTURALI — UNI/PdR 125:2022
 # =============================================================================
 
+# Ogni indicatore riporta i dati del Prospetto della norma (numero, punti, tipologia, modalità di misurazione, fonte).
+# I testi sono una sintesi con parole nostre, non la trascrizione della norma: il riferimento è il numero dell'indicatore
+# nel prospetto. `fasceRichieste` NON si scrive a mano: lo ricava `_applica_fasce()` da `soloFasce` e `necessarioFasce`
+# (vedi sotto), così il catalogo non può contraddire quanto la norma dice sulle fasce.
+#   necessarioFasce : fasce 1-2 in cui la norma dichiara l'indicatore «necessario» (dopo ogni prospetto)
+#   soloFasce       : fasce a cui la norma limita l'indicatore («applicabile solo a…»); se manca vale per tutte
+# Per le fasce 1 e 2 la norma prevede «semplificazioni»: si applicano solo gli indicatori necessari;
+# per le fasce 3 e 4 «sono applicati la totalità degli indicatori» (§5.1).
+
+_QUALITATIVO = "Presenza o non presenza (Sì/No)"
+
 AREE = [
     {
         "id": "cultura",
         "nome": "Cultura e Strategia",
+        "nomeNorma": "Cultura e strategia",
+        "paragrafo": "5.2",
+        "prospetto": 3,
         "peso": 15,
         "colore": "#1a5f7a",
         "icona": "🧭",
         "iconaSvg": "it-flag",
-        "descrizione": "Misura la coerenza dei valori, della visione e degli obiettivi di inclusione dell'organizzazione con le politiche dichiarate e i comportamenti concreti.",
+        "descrizione": "Verifica che principi e obiettivi di inclusione, parità di genere e attenzione alla diversità di genere siano coerenti con la visione, le finalità e i valori che caratterizzano l'ambiente di lavoro.",
         "kpi": [
             {
-                "id": "c1", "punti": 20, "tipo": "qualitativo",
-                "testo": "Piano strategico formalizzato e implementato",
-                "descrizione": "L'organizzazione ha adottato un piano strategico formale che favorisce e sostiene lo sviluppo di un ambiente di lavoro inclusivo, con valori aziendali esplicitamente coerenti con una cultura della parità.",
-                "fasceRichieste": [1, 2, 3, 4]
+                "id": "c1", "numero": 1, "punti": 20, "tipo": "qualitativo",
+                "testo": "Piano strategico formalizzato e attuato",
+                "descrizione": "L'organizzazione ha formalizzato e attua un piano strategico, come definito al punto 6.3 della prassi, che sostiene un ambiente di lavoro inclusivo e prevede valori aziendali coerenti con una cultura inclusiva.",
+                "misurazione": _QUALITATIVO, "fonte": "Interna",
+                "necessarioFasce": [1, 2]
             },
             {
-                "id": "c2", "punti": 10, "tipo": "qualitativo",
-                "testo": "Procedure interne per espressione anonima di opinioni",
-                "descrizione": "Esistono strumenti concreti che consentono a tutto il personale di esprimere opinioni e suggerimenti in modo anonimo.",
-                "fasceRichieste": [2, 3, 4]
+                "id": "c2", "numero": 2, "punti": 10, "tipo": "qualitativo",
+                "testo": "Procedure per esprimere opinioni e suggerimenti, anche in forma anonima",
+                "descrizione": "Esistono procedure interne con cui le persone possono dare opinioni e suggerimenti per il cambiamento, anche in forma anonima, favorendo dialogo e confronto nell'organizzazione.",
+                "misurazione": _QUALITATIVO, "fonte": "Interna",
+                "nota": "Oltre alle procedure in senso stretto contano iniziative, progetti e valori aziendali con lo stesso scopo: permettere alle persone di esprimersi e creare un ambiente aperto al confronto.",
+                "necessarioFasce": []
             },
             {
-                "id": "c3", "punti": 20, "tipo": "qualitativo",
-                "testo": "Comunicazione interna e sensibilizzazione sul linguaggio inclusivo",
-                "descrizione": "Nell'ultimo anno sono state realizzate iniziative sistematiche di comunicazione interna che promuovono comportamenti e un linguaggio capace di garantire un ambiente di lavoro inclusivo.",
-                "fasceRichieste": [2, 3, 4]
+                "id": "c3", "numero": 3, "punti": 20, "tipo": "qualitativo",
+                "testo": "Comunicazione interna e sensibilizzazione su comportamenti e linguaggio inclusivi",
+                "descrizione": "Sono svolte attività di comunicazione interna e di sensibilizzazione che promuovono comportamenti e un linguaggio capaci di garantire un ambiente di lavoro inclusivo e rispettoso delle diversità di genere.",
+                "misurazione": _QUALITATIVO, "fonte": "Interna",
+                "necessarioFasce": [2]
             },
             {
-                "id": "c4", "punti": 10, "tipo": "qualitativo",
-                "testo": "Politiche per rappresentanza di genere in eventi e panel",
-                "descrizione": "Esistono policy esplicite che garantiscono la rappresentanza equa dei generi tra i relatori di eventi aziendali.",
-                "fasceRichieste": [3, 4]
+                "id": "c4", "numero": 4, "punti": 10, "tipo": "qualitativo",
+                "testo": "Rappresentanza equilibrata dei generi tra chi interviene a panel ed eventi",
+                "descrizione": "Esistono politiche che garantiscono una rappresentanza equa dei generi tra le persone che intervengono a tavole rotonde, eventi, convegni o altre occasioni, anche di carattere scientifico.",
+                "misurazione": _QUALITATIVO, "fonte": "Interna",
+                "necessarioFasce": []
             },
             {
-                "id": "c5", "punti": 10, "tipo": "qualitativo",
-                "testo": "Formazione su genere, stereotipi e unconscious bias (ultimo biennio)",
-                "descrizione": "Nell'ultimo biennio sono stati realizzati interventi formativi specifici su differenza di genere, stereotipi e bias inconsci.",
-                "fasceRichieste": [2, 3, 4]
+                "id": "c5", "numero": 5, "punti": 10, "tipo": "qualitativo",
+                "testo": "Formazione su differenza di genere, stereotipi e bias inconsci (ultimo biennio)",
+                "descrizione": "Nell'ultimo biennio sono stati realizzati interventi formativi, a tutti i livelli e compresi i vertici, sulla differenza di genere e il suo valore, sugli stereotipi e sugli unconscious bias.",
+                "misurazione": _QUALITATIVO, "fonte": "Interna",
+                "necessarioFasce": [2]
             },
             {
-                "id": "c6", "punti": 20, "tipo": "qualitativo",
-                "testo": "Survey sulla percezione delle pari opportunità (ultimo anno)",
-                "descrizione": "Nell'ultimo anno è stata condotta almeno un'indagine strutturata per rilevare la percezione dei dipendenti sulle pari opportunità.",
-                "fasceRichieste": [3, 4]
+                "id": "c6", "numero": 6, "punti": 20, "tipo": "qualitativo",
+                "testo": "Analisi della percezione del personale sulle pari opportunità (ultimo anno)",
+                "descrizione": "Nell'ultimo anno sono stati realizzati interventi per analizzare come le persone che lavorano nell'organizzazione percepiscono le pari opportunità.",
+                "misurazione": _QUALITATIVO, "fonte": "Interna",
+                "necessarioFasce": []
             },
             {
-                "id": "c7", "punti": 10, "tipo": "qualitativo",
-                "testo": "Promozione delle pari opportunità verso stakeholder esterni (ultimo biennio)",
-                "descrizione": "Nell'ultimo biennio l'organizzazione ha realizzato iniziative verso l'esterno su temi di inclusione e parità.",
-                "fasceRichieste": [3, 4]
+                "id": "c7", "numero": 7, "punti": 10, "tipo": "qualitativo",
+                "testo": "Promozione delle pari opportunità fuori dall'organizzazione (ultimo biennio)",
+                "descrizione": "Nell'ultimo biennio sono stati realizzati interventi per promuovere le pari opportunità fuori dal proprio contesto organizzativo, con attività di comunicazione e coinvolgimento dei diversi stakeholder su inclusione, parità di genere e integrazione.",
+                "misurazione": _QUALITATIVO, "fonte": "Interna",
+                "necessarioFasce": []
             },
         ]
     },
     {
         "id": "governance",
         "nome": "Governance",
+        "nomeNorma": "Governance",
+        "paragrafo": "5.3",
+        "prospetto": 4,
         "peso": 15,
         "colore": "#2d8a6e",
         "icona": "🏛️",
         "iconaSvg": "it-pa",
-        "descrizione": "Verifica la presenza di presidi organizzativi formali, responsabilità assegnate e risorse allocate per la gestione delle tematiche di genere.",
+        "descrizione": "Verifica la maturità del modello di governance: presidi organizzativi adeguati, presenza del genere meno rappresentato negli organi di indirizzo e controllo e processi per individuare e rimediare a ogni evento di non inclusione.",
         "kpi": [
             {
-                "id": "g1", "punti": 25, "tipo": "qualitativo",
-                "testo": "Presidio organizzativo dedicato all'inclusione e parità di genere",
-                "descrizione": "Esiste nella struttura organizzativa un presidio specifico con mandato esplicito sulla gestione e il monitoraggio delle tematiche di inclusione e parità.",
-                "fasceRichieste": [1, 2, 3, 4]
+                "id": "g1", "numero": 1, "punti": 25, "tipo": "qualitativo",
+                "testo": "Presidio per inclusione e parità di genere nella governance",
+                "descrizione": "La governance prevede un presidio (comitato, unità o funzione, ruolo organizzativo o simile) che gestisce e monitora i temi di inclusione, parità di genere e integrazione.",
+                "misurazione": _QUALITATIVO, "fonte": "Interna",
+                "nota": "Il tipo di presidio può variare con la dimensione e la complessità dell'organizzazione; per la fascia 1 è ipotizzabile un presidio di base.",
+                "necessarioFasce": [1, 2]
             },
             {
-                "id": "g2", "punti": 25, "tipo": "qualitativo",
-                "testo": "Processi per gestire episodi di non inclusività",
-                "descrizione": "Sono definiti e operativi processi documentati per ricevere, istruire e risolvere segnalazioni di discriminazione.",
-                "fasceRichieste": [2, 3, 4]
+                "id": "g2", "numero": 2, "punti": 25, "tipo": "qualitativo",
+                "testo": "Processi per individuare e gestire ogni forma di non inclusività",
+                "descrizione": "Esistono processi per identificare, approfondire e gestire qualsiasi forma di non inclusività.",
+                "misurazione": _QUALITATIVO, "fonte": "Interna",
+                "necessarioFasce": [2]
             },
             {
-                "id": "g3", "punti": 15, "tipo": "qualitativo",
-                "testo": "Budget dedicato alle iniziative di inclusione e parità",
-                "descrizione": "È presente una voce di bilancio dedicata esplicitamente a iniziative per l'inclusione e la parità di genere.",
-                "fasceRichieste": [3, 4]
+                "id": "g3", "numero": 3, "punti": 15, "tipo": "qualitativo",
+                "testo": "Budget per le attività di inclusione e parità di genere",
+                "descrizione": "L'organizzazione dispone di un budget per sviluppare attività a supporto di inclusione, parità di genere e integrazione.",
+                "misurazione": _QUALITATIVO, "fonte": "Interna",
+                "necessarioFasce": []
             },
             {
-                "id": "g4", "punti": 15, "tipo": "qualitativo",
-                "testo": "Obiettivi di parità di genere inseriti nella valutazione del management",
-                "descrizione": "I vertici e il management hanno obiettivi specifici e misurabili legati alla parità di genere inseriti nel sistema di valutazione della performance.",
-                "fasceRichieste": [3, 4]
+                "id": "g4", "numero": 4, "punti": 15, "tipo": "qualitativo",
+                "testo": "Obiettivi di parità di genere assegnati a vertici e management",
+                "descrizione": "Sono definiti obiettivi legati alla parità di genere e sono attribuiti ai vertici e al management, che vengono valutati sul loro raggiungimento.",
+                "misurazione": _QUALITATIVO, "fonte": "Interna",
+                "necessarioFasce": []
             },
             {
-                "id": "g5", "punti": 20, "tipo": "quantitativo",
-                "testo": "Quota del genere meno rappresentato nel CdA/organo di controllo ≥ 1/3",
-                "descrizione": "Il genere meno rappresentato deve costituire almeno 1/3 della composizione complessiva del consiglio di amministrazione.",
-                "fasceRichieste": [2, 3, 4],
-                "soglia": "≥ 1/3 composizione CdA"
+                "id": "g5", "numero": 5, "punti": 20, "tipo": "quantitativo",
+                "testo": "Presenza del genere meno rappresentato negli organi di amministrazione e controllo",
+                "descrizione": "Nell'organo amministrativo e di controllo sono presenti esponenti del genere meno rappresentato.",
+                "misurazione": "Numero assoluto di componenti del genere meno rappresentato rispetto ai requisiti normativi di riferimento o comunque pari a 1/3 della composizione complessiva del consiglio di amministrazione",
+                "fonte": "Normativa vigente o regolamentazione interna",
+                "soglia": "quota prevista dalla normativa o comunque ≥ 1/3 del CdA",
+                "necessarioFasce": []
             },
         ]
     },
     {
         "id": "hr",
         "nome": "Processi HR",
+        "nomeNorma": "Processi HR",
+        "paragrafo": "5.4",
+        "prospetto": 5,
         "peso": 10,
         "colore": "#5b7fa6",
         "icona": "👥",
         "iconaSvg": "it-user",
-        "descrizione": "Valuta la neutralità rispetto al genere dei principali processi di gestione del personale lungo tutto il ciclo di vita lavorativo.",
+        "descrizione": "Verifica la maturità dei principali processi di gestione del personale lungo il ciclo di vita delle persone, che dovrebbero basarsi su inclusione e rispetto delle diversità.",
         "kpi": [
             {
-                "id": "h1", "punti": 25, "tipo": "qualitativo",
-                "testo": "Processi HR neutrali rispetto al genere (selezione, contratto, on-boarding, valutazione)",
-                "descrizione": "I processi chiave del ciclo HR sono documentati e prevedono esplicite misure anti-discriminatorie.",
-                "fasceRichieste": [1, 2, 3, 4]
+                "id": "h1", "numero": 1, "punti": 25, "tipo": "qualitativo",
+                "testo": "Processi di gestione e sviluppo del personale a favore dell'inclusione",
+                "descrizione": "Sono definiti processi di gestione e sviluppo delle risorse umane a favore di inclusione, parità di genere e integrazione, come selezione, condizioni generali di contratto e on-boarding neutrali e valutazione delle prestazioni.",
+                "misurazione": _QUALITATIVO, "fonte": "Interna",
+                "necessarioFasce": [1, 2]
             },
             {
-                "id": "h2", "punti": 15, "tipo": "qualitativo",
-                "testo": "Analisi del turnover disaggregata per genere",
-                "descrizione": "L'organizzazione raccoglie e analizza regolarmente i dati di turnover disaggregati per genere.",
-                "fasceRichieste": [3, 4]
+                "id": "h2", "numero": 2, "punti": 15, "tipo": "qualitativo",
+                "testo": "Analisi del turnover per genere",
+                "descrizione": "Esistono meccanismi per analizzare il turnover in base al genere.",
+                "misurazione": _QUALITATIVO, "fonte": "Interna",
+                "necessarioFasce": []
             },
             {
-                "id": "h3", "punti": 15, "tipo": "qualitativo",
-                "testo": "Accesso equo a formazione e percorsi di valorizzazione",
-                "descrizione": "Esistono policy che garantiscono la partecipazione equa e paritaria di uomini e donne a tutti i percorsi formativi.",
-                "fasceRichieste": [3, 4]
+                "id": "h3", "numero": 3, "punti": 15, "tipo": "qualitativo",
+                "testo": "Partecipazione equa a formazione e percorsi di valorizzazione",
+                "descrizione": "Esistono politiche che garantiscono una partecipazione equa e paritaria, con la presenza di entrambi i sessi, a percorsi di formazione e valorizzazione, compresi i corsi sulla leadership.",
+                "misurazione": _QUALITATIVO, "fonte": "Interna",
+                "necessarioFasce": []
             },
             {
-                "id": "h4", "punti": 20, "tipo": "qualitativo",
-                "testo": "Politiche di mobilità interna e piani di successione inclusivi",
-                "descrizione": "I processi di mobilità interna e i piani di successione sono strutturati in modo da garantire pari opportunità.",
-                "fasceRichieste": [2, 3, 4]
+                "id": "h4", "numero": 4, "punti": 20, "tipo": "qualitativo",
+                "testo": "Mobilità interna e successione coerenti con la parità di genere",
+                "descrizione": "Esistono politiche di mobilità interna e di successione alle posizioni manageriali coerenti con i principi di un'organizzazione inclusiva e rispettosa della parità di genere.",
+                "misurazione": _QUALITATIVO, "fonte": "Interna",
+                "necessarioFasce": [2]
             },
             {
-                "id": "h5", "punti": 15, "tipo": "qualitativo",
-                "testo": "Protezione del ruolo e della retribuzione nel post-maternità",
-                "descrizione": "Esistono procedure documentate che garantiscono al dipendente che rientra da un congedo di maternità di ritrovare la stessa posizione o una equivalente.",
-                "fasceRichieste": [3, 4]
+                "id": "h5", "numero": 5, "punti": 15, "tipo": "qualitativo",
+                "testo": "Tutela del posto di lavoro e del livello retributivo dopo la maternità",
+                "descrizione": "Esistono meccanismi che proteggono il posto di lavoro e garantiscono lo stesso livello retributivo dopo la maternità.",
+                "misurazione": _QUALITATIVO, "fonte": "Interna",
+                "necessarioFasce": []
             },
             {
-                "id": "h6", "punti": 10, "tipo": "qualitativo",
-                "testo": "Referente aziendale e prassi a tutela da molestie e mobbing",
-                "descrizione": "È presente almeno una figura referente con mandato esplicito sulla tutela dei dipendenti da molestie e mobbing.",
-                "fasceRichieste": [1, 2, 3, 4]
+                "id": "h6", "numero": 6, "punti": 10, "tipo": "qualitativo",
+                "testo": "Referenti e prassi contro molestie e mobbing",
+                "descrizione": "Esistono referenti e prassi aziendali a tutela dell'ambiente di lavoro, con particolare riferimento a episodi di molestie o mobbing.",
+                "misurazione": _QUALITATIVO, "fonte": "Interna",
+                "necessarioFasce": [1, 2]
             },
         ]
     },
     {
         "id": "crescita",
         "nome": "Opportunità di Crescita",
+        "nomeNorma": "Opportunità di crescita ed inclusione delle donne in azienda",
+        "paragrafo": "5.5",
+        "prospetto": 6,
         "peso": 20,
         "colore": "#7b5ea7",
         "icona": "📈",
         "iconaSvg": "it-chart-line",
-        "descrizione": "Misura l'effettivo accesso neutrale rispetto al genere ai percorsi di carriera e di crescita professionale.",
+        "descrizione": "Verifica la maturità rispetto all'accesso neutrale dei generi ai percorsi di carriera e di crescita interni e alla relativa accelerazione.",
         "kpi": [
-            # NB: oc1/oc2 e oc3/oc4 sono coppie MUTUAMENTE ESCLUSIVE: stessa metrica,
-            # benchmark diverso a seconda della fascia (biennio precedente per le
-            # fasce 1-2, media ATECO di settore per le fasce 3-4). Le `fasceRichieste`
-            # delle due KPI di ciascuna coppia NON devono mai sovrapporsi, altrimenti
-            # lo score conta due volte la stessa metrica (verificato da tests/test_catalogo.py).
-            # Il campo `equivalente` indica l'altro KPI della coppia ed è usato dall'interfaccia
-            # per spiegare all'utente perché in un'area compaiono indicatori quasi identici.
-            # Cfr. UNI/PdR 125:2022, Prospetto 6.
+            # NB: oc1/oc2 e oc3/oc4 sono coppie MUTUAMENTE ESCLUSIVE: la norma le dichiara «applicabili solo» a fasce
+            # diverse (oc1 fasce 1-2, oc2 fasce 3-4, oc3 fascia 2, oc4 fasce 3-4): stessa metrica, benchmark diverso
+            # (biennio precedente per le fasce 1-2, media di settore per le fasce 3-4). Le `fasceRichieste` delle due
+            # KPI di ciascuna coppia NON devono mai sovrapporsi, altrimenti lo score conta due volte la stessa metrica
+            # (verificato da tests/test_catalogo.py). Il campo `equivalente` indica l'altro KPI della coppia ed è usato
+            # dall'interfaccia per spiegare perché in un'area compaiono indicatori quasi identici.
             {
-                "id": "oc1", "punti": 25, "tipo": "quantitativo",
-                "testo": "% donne sull'organico totale — fascia 1-2 (confronto biennale)",
-                "descrizione": "La percentuale di donne sull'organico totale deve crescere di almeno +10 punti percentuali rispetto al biennio precedente.",
-                "fasceRichieste": [1, 2],
-                "equivalente": "oc2",
-                "soglia": "+10pp vs biennio precedente → parità"
+                "id": "oc1", "numero": 1, "punti": 25, "tipo": "quantitativo",
+                "testo": "% donne sull'organico: variazione sul biennio precedente (fasce 1-2)",
+                "descrizione": "Percentuale di donne sul totale dell'organico, considerando anche le altre forme di collaborazione. Vale solo per le organizzazioni di fascia 1 e 2.",
+                "misurazione": "Raggiunto con un aumento di almeno 10 punti percentuali rispetto al valore del biennio precedente, fino al raggiungimento della parità",
+                "fonte": "Interna",
+                "soglia": "+10 pp sul biennio precedente, fino alla parità",
+                "equivalente": "oc2", "soloFasce": [1, 2], "necessarioFasce": [1, 2]
             },
             {
-                "id": "oc2", "punti": 25, "tipo": "quantitativo",
-                "testo": "% donne sull'organico totale vs benchmark industry — fascia 3-4",
-                "descrizione": "La percentuale di donne sull'organico deve essere almeno +10 punti percentuali superiore alla media del settore di appartenenza.",
-                "fasceRichieste": [3, 4],
-                "equivalente": "oc1",
-                "soglia": "+10pp vs media ATECO industry"
+                "id": "oc2", "numero": 2, "punti": 25, "tipo": "quantitativo",
+                "testo": "% donne sull'organico rispetto al benchmark di settore (fasce 3-4)",
+                "descrizione": "Percentuale di donne sul totale dell'organico, considerando anche le altre forme di collaborazione, rispetto al benchmark del settore di riferimento. Vale solo per le organizzazioni di fascia 3 e 4.",
+                "misurazione": "Raggiunto con una differenza di almeno +10 punti percentuali rispetto al valore medio del settore di appartenenza e comunque in crescita anno su anno, fino al raggiungimento della parità",
+                "fonte": "Istat, Rilevazione sulle Forze di lavoro",
+                "nota": "Per la percentuale di riferimento si usa il codice ATECO più disaggregato.",
+                "soglia": "+10 pp sulla media di settore, in crescita fino alla parità",
+                "equivalente": "oc1", "soloFasce": [3, 4], "necessarioFasce": []
             },
             {
-                "id": "oc3", "punti": 25, "tipo": "quantitativo",
-                "testo": "% donne dirigenti — fascia 2 (confronto biennale)",
-                "descrizione": "La percentuale di donne con qualifica dirigenziale deve crescere di almeno +10 punti percentuali rispetto al biennio precedente.",
-                "fasceRichieste": [2],
-                "equivalente": "oc4",
-                "soglia": "+10pp vs biennio precedente"
+                "id": "oc3", "numero": 3, "punti": 25, "tipo": "quantitativo",
+                "testo": "% donne dirigenti: variazione sul biennio precedente (fascia 2)",
+                "descrizione": "Percentuale di donne con qualifica di dirigente nell'organizzazione. Vale solo per le organizzazioni di fascia 2.",
+                "misurazione": "Raggiunto con un aumento di almeno 10 punti percentuali rispetto al valore del biennio precedente, fino al raggiungimento della parità",
+                "fonte": "Interna",
+                "nota": "Nelle imprese familiari si considerano anche le donne con ruoli dirigenziali espressione della proprietà.",
+                "soglia": "+10 pp sul biennio precedente, fino alla parità",
+                "equivalente": "oc4", "soloFasce": [2], "necessarioFasce": [2]
             },
             {
-                "id": "oc4", "punti": 25, "tipo": "quantitativo",
-                "testo": "% donne dirigenti vs benchmark industry — fascia 3-4",
-                "descrizione": "La percentuale di donne con qualifica di dirigente deve essere almeno +10pp superiore alla media dell'industry.",
-                "fasceRichieste": [3, 4],
-                "equivalente": "oc3",
-                "soglia": "+10pp vs media ATECO industry"
+                "id": "oc4", "numero": 4, "punti": 25, "tipo": "quantitativo",
+                "testo": "% donne dirigenti rispetto al benchmark di settore (fasce 3-4)",
+                "descrizione": "Percentuale di donne con qualifica di dirigente nell'organizzazione. Vale solo per le organizzazioni di fascia 3 e 4.",
+                "misurazione": "Raggiunto con una differenza di almeno +10 punti percentuali rispetto al valore medio del settore di appartenenza e comunque in crescita anno su anno, fino al raggiungimento della parità",
+                "fonte": "Istat, Rilevazione sulle Forze di lavoro",
+                "nota": "Nelle imprese familiari si considerano solo le donne non espressione della proprietà.",
+                "soglia": "+10 pp sulla media di settore, in crescita fino alla parità",
+                "equivalente": "oc3", "soloFasce": [3, 4], "necessarioFasce": []
             },
             {
-                "id": "oc5", "punti": 20, "tipo": "quantitativo",
-                "testo": "% donne responsabili di unità organizzative ≥ 40%",
-                "descrizione": "La percentuale di donne tra i responsabili di unità organizzative deve essere almeno pari al 40%.",
-                "fasceRichieste": [2, 3, 4],
-                "soglia": "≥ 40% del totale responsabili"
+                "id": "oc5", "numero": 5, "punti": 20, "tipo": "quantitativo",
+                "testo": "% donne responsabili di unità organizzative",
+                "descrizione": "Percentuale di donne responsabili di una o più unità organizzative rispetto al totale della popolazione di riferimento.",
+                "misurazione": "Raggiunto con una quota di almeno il 40% del totale dei responsabili e comunque in crescita anno su anno, fino al raggiungimento della parità",
+                "fonte": "Interna",
+                "soglia": "≥ 40% dei responsabili, in crescita fino alla parità",
+                "necessarioFasce": []
             },
             {
-                "id": "oc6", "punti": 20, "tipo": "quantitativo",
+                "id": "oc6", "numero": 6, "punti": 20, "tipo": "quantitativo",
                 "testo": "% donne nella prima linea di riporto al Vertice",
-                "descrizione": "La percentuale di donne nei ruoli di riporto diretto al CEO deve essere almeno +10pp superiore alla percentuale media di dirigenti donne.",
-                "fasceRichieste": [3, 4],
-                "soglia": "+10pp vs % dirigenti femminili industry"
+                "descrizione": "Percentuale di donne presenti nella prima linea di riporto al Vertice.",
+                "misurazione": "Raggiunto con una differenza di almeno +10 punti percentuali rispetto al valore medio della % di donne con qualifica di dirigente nel settore di appartenenza e comunque in crescita anno su anno, fino al raggiungimento della parità",
+                "fonte": "Interna",
+                "soglia": "+10 pp sulla % di donne dirigenti del settore, in crescita fino alla parità",
+                "necessarioFasce": []
             },
             {
-                "id": "oc7", "punti": 10, "tipo": "quantitativo",
-                "testo": "% donne con delega su budget di spesa/investimento",
-                "descrizione": "La percentuale di donne con delega formale su budget deve essere almeno +10pp superiore alla % media di dirigenti donne.",
-                "fasceRichieste": [3, 4],
-                "soglia": "+10pp vs % dirigenti femminili industry"
+                "id": "oc7", "numero": 7, "punti": 10, "tipo": "quantitativo",
+                "testo": "% donne con delega su un budget di spesa o investimento",
+                "descrizione": "Percentuale di donne presenti nell'organizzazione con delega su un budget di spesa o di investimento.",
+                "misurazione": "Raggiunto con una differenza di almeno +10 punti percentuali rispetto al valore medio della % di donne con qualifica di dirigente nel settore di appartenenza e comunque in crescita anno su anno, fino al raggiungimento della parità",
+                "fonte": "Interna",
+                "nota": "Nel calcolo si considerano le donne con delega di spesa o nella prima linea di riporto al vertice, come per i responsabili di unità organizzative nell'indicatore 5, rispetto al numero totale delle persone di questi gruppi.",
+                "soglia": "+10 pp sulla % di donne dirigenti del settore, in crescita fino alla parità",
+                "necessarioFasce": []
             },
         ]
     },
     {
         "id": "retribuzione",
         "nome": "Equità Remunerativa",
+        "nomeNorma": "Equità remunerativa per genere",
+        "paragrafo": "5.6",
+        "prospetto": 7,
         "peso": 20,
         "colore": "#c4622d",
         "icona": "⚖️",
         "iconaSvg": "it-check-circle",
-        "descrizione": "Misura il differenziale retributivo tra generi in logica di total reward.",
+        "descrizione": "Verifica la maturità rispetto al differenziale retributivo in logica di total reward, che comprende anche compensi non monetari come i sistemi di welfare e well-being.",
         "kpi": [
             {
-                "id": "r1", "punti": 40, "tipo": "quantitativo",
-                "testo": "Gap retributivo per stesso livello e mansione < 10%",
-                "descrizione": "La differenza tra la retribuzione media lorda annua di uomini e donne a parità di livello deve essere inferiore al 10%.",
-                "fasceRichieste": [1, 2, 3, 4],
-                "soglia": "Gap < 10% e decrescente nel tempo"
+                "id": "r1", "numero": 1, "punti": 40, "tipo": "quantitativo",
+                "testo": "Differenza retributiva tra generi a pari livello e competenze",
+                "descrizione": "Percentuale di differenza retributiva tra uomini e donne a parità di livello di inquadramento e di competenze.",
+                "misurazione": "Raggiunto quando la differenza tra retribuzione media maschile e femminile, a parità di mansione o ruolo, è inferiore al 10% e, come per ogni indicatore, decrescente negli anni successivi",
+                "fonte": "Interna",
+                "nota": "Dal computo si escludono le somme legate a prestazioni maggiori o diverse, come straordinari, indennità e rimborsi vari.",
+                "soglia": "differenza < 10% e decrescente",
+                "necessarioFasce": [1, 2]
             },
             {
-                "id": "r2", "punti": 30, "tipo": "quantitativo",
-                "testo": "Parità nel tasso di promozione annuale per genere",
-                "descrizione": "La percentuale di donne promosse deve essere uguale alla percentuale di uomini promossi.",
-                "fasceRichieste": [3, 4],
-                "soglia": "Tasso promozione F = Tasso promozione M per livello"
+                "id": "r2", "numero": 2, "punti": 30, "tipo": "quantitativo",
+                "testo": "Parità nella percentuale di promozioni annue per genere",
+                "descrizione": "Percentuale di promozioni delle donne su base annua, confrontata con quella degli uomini.",
+                "misurazione": "Raggiunto quando la % di donne promosse sul totale delle donne in organico è pari alla % di uomini promossi sul totale degli uomini, considerando i diversi livelli funzionali e non i valori assoluti",
+                "fonte": "Interna",
+                "soglia": "% promosse donne = % promossi uomini, per livello",
+                "necessarioFasce": []
             },
             {
-                "id": "r3", "punti": 30, "tipo": "quantitativo",
-                "testo": "Accesso paritario alla remunerazione variabile",
-                "descrizione": "La percentuale di donne che ricevono remunerazione variabile deve essere uguale alla percentuale di uomini.",
-                "fasceRichieste": [3, 4],
-                "soglia": "% accesso variabile F = % accesso variabile M"
+                "id": "r3", "numero": 3, "punti": 30, "tipo": "quantitativo",
+                "testo": "Parità di accesso alla remunerazione variabile",
+                "descrizione": "Percentuale di donne con remunerazione variabile: la parte variabile va corrisposta in modo equo e vanno rese note alle lavoratrici e ai lavoratori procedure e criteri seguiti nelle politiche retributive per questa parte del salario.",
+                "misurazione": "Raggiunto quando la % di donne con variabile target sul totale delle donne in organico è pari alla % di uomini con variabile target sul totale degli uomini",
+                "fonte": "Interna",
+                "soglia": "% donne con variabile = % uomini con variabile",
+                "necessarioFasce": []
             },
         ]
     },
     {
         "id": "genitorialita",
         "nome": "Tutela Genitorialità",
+        "nomeNorma": "Tutela della genitorialità e conciliazione vita-lavoro",
+        "paragrafo": "5.7",
+        "prospetto": 8,
         "peso": 20,
         "colore": "#b8873f",
         "icona": "🌱",
         "iconaSvg": "it-star-outline",
-        "descrizione": "Valuta la presenza di politiche a sostegno della genitorialità in tutte le sue forme.",
+        "descrizione": "Verifica la maturità rispetto alle politiche a sostegno della genitorialità nelle diverse forme e alle procedure che facilitano e supportano la presenza anche di donne con figli e figlie in età prescolare.",
         "kpi": [
             {
-                "id": "ge1", "punti": 20, "tipo": "qualitativo",
-                "testo": "Servizi dedicati al rientro post maternità/paternità",
-                "descrizione": "Esistono servizi strutturati per il rientro al lavoro dopo un congedo di maternità o paternità.",
-                "fasceRichieste": [3, 4]
+                "id": "ge1", "numero": 1, "punti": 20, "tipo": "qualitativo",
+                "testo": "Servizi dedicati al rientro dopo maternità o paternità",
+                "descrizione": "Esistono servizi dedicati al rientro dopo la maternità o la paternità, ad esempio procedure e attività di back to work, coaching, part-time temporaneo e reversibile su richiesta, smart working, un piano di welfare dedicato o un asilo nido aziendale.",
+                "misurazione": _QUALITATIVO, "fonte": "Interna",
+                "necessarioFasce": []
             },
             {
-                "id": "ge2", "punti": 35, "tipo": "qualitativo",
-                "testo": "Policy oltre CCNL per maternità/paternità e conciliazione vita-lavoro",
-                "descrizione": "L'organizzazione ha adottato policy che vanno oltre quanto previsto dal CCNL.",
-                "fasceRichieste": [1, 2, 3, 4]
+                "id": "ge2", "numero": 2, "punti": 35, "tipo": "qualitativo",
+                "testo": "Policy oltre il CCNL per maternità, paternità e conciliazione vita-lavoro",
+                "descrizione": "Esistono policy, oltre quelle del CCNL di riferimento, dedicate alla tutela della maternità e della paternità e servizi per conciliare i tempi di vita personale e di lavoro, ad esempio congedo di paternità oltre il CCNL, back to work, coaching, part-time reversibile, smart working, welfare dedicato, asilo nido aziendale, programmi volontari di engagement durante il congedo di maternità.",
+                "misurazione": _QUALITATIVO, "fonte": "Interna",
+                "necessarioFasce": [1, 2]
             },
             {
-                "id": "ge3", "punti": 25, "tipo": "qualitativo",
-                "testo": "Policy per valorizzare la genitorialità come acquisizione di competenze",
-                "descrizione": "Esistono policy esplicite che riconoscono e valorizzano la genitorialità come momento di acquisizione di nuove competenze.",
-                "fasceRichieste": [1, 2, 3, 4]
+                "id": "ge3", "numero": 3, "punti": 25, "tipo": "qualitativo",
+                "testo": "Policy per mantenere i benefit e valorizzare la genitorialità",
+                "descrizione": "Esistono policy per mantenere benefit e iniziative che valorizzino la genitorialità come occasione per acquisire nuove competenze, a vantaggio della persona e dell'organizzazione, e che tutelino il rapporto tra persona e azienda prima, durante e dopo la maternità o la paternità.",
+                "misurazione": _QUALITATIVO, "fonte": "Interna",
+                "necessarioFasce": [1, 2]
             },
             {
-                "id": "ge4", "punti": 10, "tipo": "quantitativo",
-                "testo": "Tasso di fruizione effettiva dei congedi di paternità obbligatori",
-                "descrizione": "Rapporto tra il numero di padri che hanno fruito del congedo di paternità obbligatorio e il totale dei padri potenzialmente beneficiari.",
-                "fasceRichieste": [3, 4],
-                "soglia": "→ 100% fruizione"
+                "id": "ge4", "numero": 4, "punti": 10, "tipo": "quantitativo",
+                "testo": "Uomini che fruiscono del congedo di paternità obbligatorio",
+                "descrizione": "Rapporto tra gli uomini che hanno effettivamente fruito dei congedi di paternità obbligatori e il totale dei beneficiari potenziali, nei primi dodici anni di vita del bambino.",
+                "misurazione": "Considerato progressivamente raggiunto quanto più ci si avvicina al 100%",
+                "fonte": "INPS e dati interni",
+                "soglia": "progressivamente raggiunto verso il 100%",
+                "necessarioFasce": []
             },
             {
-                "id": "ge5", "punti": 10, "tipo": "quantitativo",
-                "testo": "Tasso di fruizione dei giorni di congedo di paternità previsti dalla legge",
-                "descrizione": "Rapporto tra i giorni medi di congedo di paternità effettivamente fruiti e il totale dei giorni potenziali.",
-                "fasceRichieste": [3, 4],
-                "soglia": "→ 100% giorni fruiti"
+                "id": "ge5", "numero": 5, "punti": 10, "tipo": "quantitativo",
+                "testo": "Giorni di congedo di paternità obbligatorio fruiti",
+                "descrizione": "Rapporto tra il numero medio di giorni di congedo di paternità obbligatorio fruiti e il totale dei giorni potenziali previsti dalla legge.",
+                "misurazione": "Considerato progressivamente raggiunto quanto più ci si avvicina al 100%",
+                "fonte": "INPS e dati interni",
+                "soglia": "progressivamente raggiunto verso il 100%",
+                "necessarioFasce": []
             },
         ]
     }
 ]
+
+
+def _applica_fasce():
+    """Ricava `fasceRichieste` dai dati della norma (`soloFasce`, `necessarioFasce`).
+
+    Fasce 3 e 4: tutti gli indicatori (salvo «applicabile solo a…»). Fasce 1 e 2: solo gli indicatori «necessari».
+    """
+    for area in AREE:
+        for k in area["kpi"]:
+            applicabili = k.get("soloFasce", [1, 2, 3, 4])
+            k["fasceRichieste"] = [f for f in applicabili if f in (3, 4) or f in k["necessarioFasce"]]
+
+
+_applica_fasce()
+
 
 CLUSTER = [
     {"id": 1, "nome": "Micro", "range": "1–9 addetti", "emoji": "🔹"},
@@ -332,38 +423,14 @@ ATECO = [
     {"id": "R-U", "codice": "12", "etichetta": "Altri servizi collettivi e personali", "donneTempoIndeterminato": 49, "donneDirigenti": 19, "differenzialeRetributivo": -35},
 ]
 
-# KPI che le organizzazioni di fascia 1 e 2 devono obbligatoriamente
-# misurare e rendicontare (non necessariamente con esito positivo).
-# Fonte: UNI/PdR 125:2022, Prospetti 3-8, clausole "è considerato necessario".
-# NB: per fascia 3 e 4 si applicano tutti gli indicatori (nessuna
-# semplificazione), ma non esiste alcun KPI il cui esito negativo blocchi
-# individualmente la certificazione: conta solo lo score globale >= 60%.
-# Cfr. UNI/PdR 125:2022, §5.1.
+# Indicatori «necessari» per le fasce 1 e 2: UNI/PdR 125:2022, frase che chiude ciascuno dei Prospetti 3-8
+# («è considerato necessario il raggiungimento dell'indicatore…»). Non si scrive a mano: deriva da `necessarioFasce`
+# di ciascun indicatore, quindi non può divergere da AREE. Per le fasce 1 e 2 sono gli unici indicatori applicati
+# (`fasceRichieste`); per le fasce 3 e 4 si applicano tutti, ma nessun indicatore blocca da solo la certificazione:
+# conta lo score complessivo >= 60% (§5.1). Se «necessario» significhi solo rendicontare o anche raggiungere è la
+# questione C2 (docs/conformita-norma.md).
 KPI_DA_RENDICONTARE_PER_FASCIA = {
-    # Area Cultura e Strategia (Prospetto 3)
-    "c1": [1, 2],   # Piano strategico formalizzato
-    "c3": [2],      # Comunicazione interna e linguaggio inclusivo
-    "c5": [2],      # Formazione su genere e bias
-
-    # Area Governance (Prospetto 4)
-    "g1": [1, 2],   # Presidio organizzativo dedicato
-    "g2": [2],      # Processi per gestire episodi di non inclusività
-
-    # Area Processi HR (Prospetto 5)
-    "h1": [1, 2],   # Processi HR neutrali rispetto al genere
-    "h4": [2],      # Mobilità interna e piani di successione inclusivi
-    "h6": [1, 2],   # Referente aziendale per molestie e mobbing
-
-    # Area Opportunità di Crescita (Prospetto 6)
-    "oc1": [1, 2],  # % donne sull’organico totale (confronto biennale)
-    "oc3": [2],     # % donne dirigenti (confronto biennale)
-
-    # Area Equità Remunerativa (Prospetto 7)
-    "r1": [1, 2],   # Gap retributivo < 10%
-
-    # Area Tutela Genitorialità (Prospetto 8)
-    "ge2": [1, 2],  # Policy oltre CCNL per genitorialità e conciliazione
-    "ge3": [1, 2],  # Valorizzazione genitorialità come acquisizione competenze
+    k["id"]: list(k["necessarioFasce"]) for area in AREE for k in area["kpi"] if k["necessarioFasce"]
 }
 
 # =============================================================================
@@ -426,13 +493,13 @@ CALCOLATORI_KPI = {
     "r1": {
         "label": "Calcola gap retributivo per stesso livello/mansione",
         "inputs": [
-            {"name": "retr_uomini", "label": "Retribuzione media annua lorda uomini (€)", "type": "float", "min": 0.0},
-            {"name": "retr_donne", "label": "Retribuzione media annua lorda donne (€)", "type": "float", "min": 0.0}
+            {"name": "retr_uomini", "label": "Retribuzione media uomini (€)", "type": "float", "min": 0.0},
+            {"name": "retr_donne", "label": "Retribuzione media donne (€)", "type": "float", "min": 0.0}
         ],
         "formula": {"tipo": "gap_percentuale", "riferimento": "retr_uomini", "confronto": "retr_donne"},
         "soglia": 10,
         "valutazione": {"confronto": "minore", "soglia_si": 10},
-        "nota": "Criterio della norma: differenza retributiva inferiore al 10% a parità di mansione/ruolo e decrescente negli anni successivi; il calcolatore verifica solo la soglia. «Sì» se raggiunto, altrimenti «No»."
+        "nota": "Criterio della norma: differenza retributiva inferiore al 10% a parità di mansione/ruolo e decrescente negli anni successivi; il calcolatore verifica solo la soglia. Dal computo vanno escluse le somme legate a prestazioni maggiori o diverse (straordinari, indennità, rimborsi vari). «Sì» se raggiunto, altrimenti «No»."
     },
     "ge4": {
         "label": "Calcola tasso di fruizione congedi di paternità obbligatori",

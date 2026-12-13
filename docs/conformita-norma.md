@@ -9,14 +9,15 @@ I dati della norma sono trascritti in `tests/fixtures/uni_pdr_125_prospetti.json
 
 - Soglia di certificazione del **60%** sullo score complessivo e le quattro fasce (1–9, 10–49, 50–249, 250 e oltre addetti).
 - **Peso** delle sei aree (15, 15, 10, 20, 20, 20: somma 100), **punti** e **tipologia** (qualitativo/quantitativo) di tutti i 33 indicatori.
-- Gli indicatori **«necessari»** per le fasce 1 e 2 (`KPI_DA_RENDICONTARE_PER_FASCIA`) e quelli applicabili alle fasce 3 e 4, comprese le coppie oc1/oc2 e oc3/oc4 che valgono per fasce diverse.
+- Gli indicatori **«necessari»** per le fasce 1 e 2 e quelli applicabili alle fasce 3 e 4, comprese le coppie oc1/oc2 e oc3/oc4 che la norma dichiara «applicabili solo» a fasce diverse. In `kpi_catalog.py` si scrivono solo questi dati della norma (`necessarioFasce`, `soloFasce`): `fasceRichieste` e `KPI_DA_RENDICONTARE_PER_FASCIA` ne **derivano**, quindi non possono contraddirla.
+- **Numero** dell'indicatore nel prospetto, **modalità di misurazione** (Sì/No o regola quantitativa), **fonte** dei dati (Interna, Istat, INPS e dati interni, normativa) e, dove c'è, la **nota** del prospetto; per ogni area il paragrafo, il prospetto e il nome ufficiale. I testi sono una sintesi con parole nostre: per il testo ufficiale vale la prassi.
 - Le soglie dei calcolatori dove la norma ne dà una: g5 (1/3), oc1–oc4 e oc6–oc7 (+10 punti percentuali), oc5 (40%), r1 (< 10%), r2 e r3 (parità), ge4 e ge5 (100%).
 
 ## 2. Scostamenti e decisioni aperte
 
 | ID | Cosa dice la norma | Cosa fa lo strumento | Decisione da prendere |
 |---|---|---|---|
-| **C1** | Per la fascia 2 sono «necessari» solo alcuni indicatori (Cultura 1, 3, 5; Governance 1, 2; Crescita 1, 3) | Per la fascia 2 sono applicabili (e contano nello score) anche **c2, g5 e oc5**, che non sono tra i necessari (`SCOSTAMENTI_NOTI` nel test) | Toglierli dalla fascia 2 (come per la fascia 1 e in linea con «sono previste semplificazioni») oppure confermare che sono facoltativi ma conteggiati |
+| **C1** | Per la fascia 2 sono «necessari» solo alcuni indicatori (Cultura 1, 3, 5; Governance 1, 2; HR 1, 4, 6; Crescita 1, 3; Equità 1; Genitorialità 2, 3) e per le fasce 1 e 2 «sono previste semplificazioni» (§5.1) | **Risolta:** il catalogo è stato riscritto sui Prospetti 3–8 e `fasceRichieste` si ricava dai dati della norma (`soloFasce`, `necessarioFasce`). Prima la fascia 2 applicava anche **c2, g5 e oc5**: ora no, e il massimo punti di ogni area in fascia 2 coincide con la somma dei necessari (50 in Cultura, Governance e Crescita) | Nessuna. Resta il significato di «necessario» (C2) e di score nelle fasce 1 e 2 (C7) |
 | **C2** | «È considerato necessario il **raggiungimento** dell'indicatore numero 1» (fasce 1 e 2) | Il catalogo legge «necessario» come obbligo di *rendicontare*, non di ottenere esito positivo (CHANGELOG 0.2.0, issue #2) | Le due letture portano a esiti diversi per le fasce 1 e 2; conviene chiarirlo con UNI o con un organismo di certificazione |
 | **C3** | Gli indicatori qualitativi si misurano come **presenza / non presenza**; i quantitativi come soglia raggiunta o no | **Risolta:** «Parziale» (metà dei punti, e le soglie «Parziale» di oc1, oc3, oc5, r1, ge4, ge5) **non è nella norma** ed è stato tolto: valgono solo «Sì» e «No». Un «Parziale» presente in un file precedente torna «Non valutato» all'apertura, con un avviso | Nessuna: scelta l'opzione «togliere». Resta aperto il caso di ge4 e ge5 (C8) |
 | **C4** | oc2, oc4, oc5, oc6, oc7: soglia **e** «in crescita anno su anno fino alla parità»; r1: «decrescente negli anni successivi» | I calcolatori verificano solo la soglia (la nota sotto ciascuno lo dice) | Usare lo storico per verificare la tendenza |
@@ -25,7 +26,7 @@ I dati della norma sono trascritti in `tests/fixtures/uni_pdr_125_prospetti.json
 | **C7** | Non dice come si calcola lo score di un'area nelle fasce 1 e 2, dove si applicano pochi indicatori | Score d'area = punti ottenuti / punti degli indicatori applicabili | Confermare la normalizzazione |
 | **C8** | ge4 e ge5 «si considerano progressivamente raggiunti quanto più si avvicinano al 100%», senza una formula in punti | «Sì» solo al 100%, «No» altrimenti (assunzione dichiarata sotto i calcolatori); prudente per chi è vicino al 100% | Chiarire con UNI o con un organismo di certificazione come tradurre il raggiungimento progressivo |
 
-Le bozze delle issue per C1, C2 e C4–C8 (la C3 è risolta; con opzioni, proposta e criteri di accettazione) sono in `issues/conformita-norma/`; si creano su GitHub con `bash scripts/crea_issue_conformita.sh` (serve la GitHub CLI `gh`).
+Le bozze delle issue per C2 e C4–C8 (C1 e C3 sono risolte; con opzioni, proposta e criteri di accettazione) sono in `issues/conformita-norma/`; si creano su GitHub con `bash scripts/crea_issue_conformita.sh` (serve la GitHub CLI `gh`).
 
 ## 3. Appendice B e benchmark ATECO (issue #19)
 

@@ -327,3 +327,17 @@ def test_ateco_nel_file_salvato_e_ripreso(pagina, contesto, url):
     vai(q, "Organizzazione")
     assert q.input_value("#ateco") == "K"
     altro.close()
+
+
+def test_fascia_2_applica_solo_gli_indicatori_necessari_e_mostra_i_dati_della_norma(pagina):
+    """Catalogo sulla norma: in fascia 2 non compaiono c2, g5 e oc5; in fascia 3 ogni indicatore mostra misurazione, fonte e nota."""
+    p = pagina
+    p.click("text=Fascia 2"); vai(p, "Compilazione")
+    area(p, "cultura"); assert p.locator("#v-c2").count() == 0 and p.locator("#v-c1, #v-c3, #v-c5").count() == 3
+    area(p, "governance"); assert p.locator("#v-g5").count() == 0 and p.locator("#v-g1, #v-g2").count() == 2
+    area(p, "crescita"); assert p.locator("#v-oc5").count() == 0 and p.locator("#v-oc1, #v-oc3").count() == 2
+    vai(p, "Organizzazione"); p.click("text=Fascia 3"); vai(p, "Compilazione"); area(p, "crescita")
+    testo = p.inner_text("main")
+    assert "Come si misura:" in testo and "Fonte dei dati: Istat, Rilevazione sulle Forze di lavoro" in testo
+    assert "Nota della norma:" in testo and "imprese familiari" in testo
+    assert not p.errori

@@ -22,7 +22,11 @@
      3,
      5
     ]
-   }
+   },
+   "paragrafo": "5.2",
+   "prospetto": 3,
+   "nome": "Cultura e strategia",
+   "fonti": "IIIIIII"
   },
   "governance": {
    "peso": 15,
@@ -42,7 +46,11 @@
      1,
      2
     ]
-   }
+   },
+   "paragrafo": "5.3",
+   "prospetto": 4,
+   "nome": "Governance",
+   "fonti": "IIIIN"
   },
   "hr": {
    "peso": 10,
@@ -65,7 +73,11 @@
      4,
      6
     ]
-   }
+   },
+   "paragrafo": "5.4",
+   "prospetto": 5,
+   "nome": "Processi HR",
+   "fonti": "IIIIII"
   },
   "crescita": {
    "peso": 20,
@@ -104,7 +116,11 @@
      3,
      4
     ]
-   }
+   },
+   "paragrafo": "5.5",
+   "prospetto": 6,
+   "nome": "Opportunità di crescita ed inclusione delle donne in azienda",
+   "fonti": "ISISIII"
   },
   "retribuzione": {
    "peso": 20,
@@ -121,7 +137,11 @@
     "2": [
      1
     ]
-   }
+   },
+   "paragrafo": "5.6",
+   "prospetto": 7,
+   "nome": "Equità remunerativa per genere",
+   "fonti": "III"
   },
   "genitorialita": {
    "peso": 20,
@@ -142,7 +162,11 @@
      2,
      3
     ]
-   }
+   },
+   "paragrafo": "5.7",
+   "prospetto": 8,
+   "nome": "Tutela della genitorialità e conciliazione vita-lavoro",
+   "fonti": "IIIPP"
   }
  },
  "soglia_certificazione": 60,
@@ -151,5 +175,11 @@
   "2": "10-49",
   "3": "50-249",
   "4": "250 e oltre"
+ },
+ "legenda_fonti": {
+  "I": "Interna",
+  "S": "Istat, Rilevazione sulle Forze di lavoro",
+  "P": "INPS e dati interni",
+  "N": "Normativa vigente o regolamentazione interna"
  }
 }
