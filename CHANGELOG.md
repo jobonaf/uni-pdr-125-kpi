@@ -7,6 +7,11 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Modificato (C2 risolta: «necessario» vale come obbligo di rendicontare)
+
+- Decisione del referente del progetto: le frasi che chiudono i Prospetti 3–8 («è considerato necessario il raggiungimento…») fissano **che cosa va rendicontato** per ciascuna scala dimensionale; l'**unico criterio di raggiungimento resta il 60%** sullo score complessivo e nessun indicatore blocca da solo la certificazione. È il comportamento già in uso: non cambia il calcolo, solo `docs/conformita-norma.md` (C2 risolta), il commento in `kpi_catalog.py` e le bozze delle issue (tolta la C2, restano C4–C8; epic, script e test aggiornati)
+- Nelle bozze delle issue sostituite due citazioni lunghe della norma con una sintesi
+
 ### Modificato (catalogo riscritto sulla norma)
 
 - **Catalogo (`kpi_catalog.py`) riscritto sui Prospetti 3–8 della UNI/PdR 125:2022.** Ogni indicatore riporta numero, punti, tipologia, modalità di misurazione, fonte dei dati ed eventuale nota del prospetto; ogni area, paragrafo, prospetto e nome ufficiale. I testi sono sintesi con parole nostre, senza i dettagli che non stavano nella norma (ad esempio «ultimo anno» in c3 o «almeno un'indagine strutturata» in c6)

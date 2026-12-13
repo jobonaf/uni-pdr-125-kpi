@@ -427,8 +427,8 @@ ATECO = [
 # («è considerato necessario il raggiungimento dell'indicatore…»). Non si scrive a mano: deriva da `necessarioFasce`
 # di ciascun indicatore, quindi non può divergere da AREE. Per le fasce 1 e 2 sono gli unici indicatori applicati
 # (`fasceRichieste`); per le fasce 3 e 4 si applicano tutti, ma nessun indicatore blocca da solo la certificazione:
-# conta lo score complessivo >= 60% (§5.1). Se «necessario» significhi solo rendicontare o anche raggiungere è la
-# questione C2 (docs/conformita-norma.md).
+# conta lo score complessivo >= 60% (§5.1). «Necessario» vale come obbligo di RENDICONTARE (non di ottenere «Sì»):
+# decisione C2 del referente del progetto, in docs/conformita-norma.md.
 KPI_DA_RENDICONTARE_PER_FASCIA = {
     k["id"]: list(k["necessarioFasce"]) for area in AREE for k in area["kpi"] if k["necessarioFasce"]
 }
