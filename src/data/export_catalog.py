@@ -20,6 +20,7 @@ def costruisci_catalogo_json():
         "cluster": cat.CLUSTER,
         "aree": cat.AREE,
         "kpiDaRendicontarePerFascia": cat.KPI_DA_RENDICONTARE_PER_FASCIA,
+        "scelteInterpretative": cat.SCELTE_INTERPRETATIVE,
         "calcolatori": cat.CALCOLATORI_KPI,
         "ateco": cat.ATECO,
     }

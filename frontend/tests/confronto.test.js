@@ -46,3 +46,17 @@ test("import senza storico (file di Streamlit) → storico vuoto", () => {
   const d = creaExport(catalogo, statoIniziale(catalogo)); delete d.storico;
   assert.deepEqual(validaImport(catalogo, d).stato.storico, []);
 });
+
+test("confrontaAnni: ge4 e ge5 si confrontano per quota di punti, non solo Sì/No", () => {
+  const a = con("Sì", 2025), b = con("Sì", 2026);
+  a.kpi_values.ge4 = { valore: "No", note: "", percentuale: "80.0" };
+  b.kpi_values.ge4 = { valore: "No", note: "", percentuale: "90.0" };    // entrambi «No» al 100%, ma il tasso sale
+  a.kpi_values.ge5 = { valore: "No", note: "", percentuale: "50.0" };
+  b.kpi_values.ge5 = { valore: "No", note: "", percentuale: "50.0" };
+  const r = confrontaAnni(catalogo, b, a);
+  const k = (id) => r.kpi.find((x) => x.id === id);
+  assert.deepEqual([k("ge4").riferimento, k("ge4").corrente, k("ge4").variazione], ["80%", "90%", "su"]);
+  assert.deepEqual([k("ge5").riferimento, k("ge5").corrente, k("ge5").variazione], ["50%", "50%", "uguale"]);
+  b.kpi_values.ge4 = { valore: "N/V", note: "", percentuale: "90" };
+  assert.equal(confrontaAnni(catalogo, b, a).kpi.find((x) => x.id === "ge4").variazione, "nd");
+});

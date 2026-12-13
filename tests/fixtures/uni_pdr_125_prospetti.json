@@ -181,5 +181,12 @@
   "S": "Istat, Rilevazione sulle Forze di lavoro",
   "P": "INPS e dati interni",
   "N": "Normativa vigente o regolamentazione interna"
- }
+ },
+ "progressivi": {
+  "genitorialita": [
+   4,
+   5
+  ]
+ },
+ "progressivi_nota": "Prospetto 8 (§5.7, p. 28), indicatori 4 e 5: «progressivamente raggiunti» avvicinandosi al 100% (scelta C8: punti proporzionali)"
 }

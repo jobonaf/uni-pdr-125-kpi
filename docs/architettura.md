@@ -49,6 +49,8 @@ frontend/                   # sito statico pubblicato su GitHub Pages
     "soglia": "...",               # solo per KPI quantitativi: soglia in breve
     "necessarioFasce": [1, 2],     # fasce 1-2 in cui la norma lo dichiara «necessario»
     "soloFasce": [1, 2],           # opzionale: fasce a cui la norma lo limita («applicabile solo a…»)
+    "punteggio": "proporzionale",  # opzionale (solo ge4, ge5, scelta C8): punti = punti × tasso in `percentuale`; assente = Sì/No
+    "interpretazione": "...",      # opzionale: la scelta interpretativa dello strumento, mostrata nella scheda
     "equivalente": "oc2",          # opzionale: altro KPI della coppia mutuamente esclusiva
     "fasceRichieste": [1, 2, 3, 4] # DERIVATO da soloFasce e necessarioFasce (non si scrive a mano)
 }
@@ -56,7 +58,9 @@ frontend/                   # sito statico pubblicato su GitHub Pages
 
 Fasce 3 e 4: tutti gli indicatori (salvo «applicabile solo a…»). Fasce 1 e 2: solo i necessari (§5.1).
 `KPI_DA_RENDICONTARE_PER_FASCIA` deriva a sua volta da `necessarioFasce`. Ogni area ha anche `paragrafo`,
-`prospetto` e `nomeNorma` (nome ufficiale). Il confronto con la norma è in `tests/test_conformita_norma.py`.
+`prospetto` e `nomeNorma` (nome ufficiale). Il catalogo ha anche `SCELTE_INTERPRETATIVE` (C2, C7, C8: dove la norma è
+ambigua o silente, con riferimento al paragrafo e fasce a cui si applicano), esportate nel JSON come `scelteInterpretative`
+e riportate nel rapporto. Il confronto con la norma è in `tests/test_conformita_norma.py`.
 
 ### Struttura di `kpi_values` (session state)
 

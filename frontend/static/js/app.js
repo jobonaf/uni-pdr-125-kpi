@@ -1,5 +1,5 @@
 // frontend/static/js/app.js — interfaccia (DOM). La logica è in scoring.js e stato.js.
-import { calcolaScoreArea, calcolaScoreGlobale, calcolaKpiNonCompilati, kpiApplicabile, certificabile } from "./scoring.js";
+import { calcolaScoreArea, calcolaScoreGlobale, calcolaKpiNonCompilati, kpiApplicabile, certificabile, quotaRaggiunta, tassoValido } from "./scoring.js";
 import { calcolaKpi, descriviCalcolo } from "./calcolatori.js";
 import { confrontaAnni } from "./confronto.js";
 import { benchmarkAteco, notaEquivalente, trovaAteco } from "./catalogo.js";
@@ -99,6 +99,20 @@ function vistaOrg() {
   );
 }
 
+// ge4 e ge5 (scelta C8): i punti sono proporzionali al tasso raggiunto; `percentuale` è la fonte, `valore` ne deriva.
+const progressivo = (k) => k.punteggio === "proporzionale";
+const percentuale = (q) => `${Math.round(q * 1000) / 10}%`;
+function riepilogoProgressivo(k, v) {
+  const q = quotaRaggiunta(k, v);
+  return q === null ? "Indica il tasso raggiunto o scegli la valutazione per vedere i punti."
+    : `Tasso ${percentuale(q)} → ${(k.punti * q).toFixed(1)} punti su ${k.punti}`;
+}
+function aggiornaProgressivo(k, v, riallineaCampo = true) {   // false se la modifica viene dal campo stesso (non lo riscrive mentre si digita)
+  const t = document.getElementById(`p-${k.id}`), o = document.getElementById(`punti-${k.id}`);
+  if (t && riallineaCampo) t.value = v.percentuale;
+  if (o) o.textContent = riepilogoProgressivo(k, v);
+}
+
 function calcolatore(k, v) {
   const cfg = catalogo.calcolatori[k.id];
   if (!cfg) return null;
@@ -132,7 +146,8 @@ function calcolatore(k, v) {
     v.valore = r.valutazione; v.percentuale = r.valore.toFixed(1); salva();
     document.getElementById(`v-${k.id}`).value = r.valutazione;
     render_nav();                                   // aggiorna «N di M compilati» e il conteggio
-    esito.textContent = `${cfg.risultato ?? "Valore calcolato"}: ${v.percentuale} → ${r.valutazione}`;
+    if (progressivo(k)) aggiornaProgressivo(k, v);
+    esito.textContent = `${cfg.risultato ?? "Valore calcolato"}: ${v.percentuale} → ${progressivo(k) ? riepilogoProgressivo(k, v) : r.valutazione}`;
   };
   return el("details", { class: "mt-2" }, el("summary", { class: "small" }, "Calcolatore"),
     el("p", { class: "small fw-bold mt-2 mb-2" }, cfg.label), campi,
@@ -160,11 +175,26 @@ function bloccoIndicatore(k) {
       el("div", { class: "col-lg-6 mb-3" }, el("div", { class: "small fw-bold" }, "Che cosa significa"), el("p", { class: "mb-1" }, k.descrizione),
         k.tipo === "quantitativo" && k.misurazione ? el("p", { class: "small mb-1" }, el("strong", {}, "Come si misura: "), k.misurazione) : null,
         k.nota ? el("p", { class: "small mb-1" }, el("strong", {}, "Nota della norma: "), k.nota) : null,
-        k.fonte && k.fonte !== "Interna" ? el("p", { class: "small mb-0" }, el("strong", {}, "Fonte dei dati: "), k.fonte) : null),
+        k.fonte && k.fonte !== "Interna" ? el("p", { class: "small mb-1" }, el("strong", {}, "Fonte dei dati: "), k.fonte) : null,
+        k.interpretazione ? el("p", { class: "small mb-0" }, el("strong", {}, "Scelta interpretativa dello strumento: "), k.interpretazione) : null),
       el("div", { class: "col-lg-6" },
         titoloAiuto("Valutazione", `val-${k.id}`, TESTO_VALUTAZIONE, `valutazione di «${k.testo}»`),
-        el("select", { id: `v-${k.id}`, class: "form-select w-auto", onchange: (e) => { v.valore = e.target.value; salva(); render_nav(); } },
+        el("select", { id: `v-${k.id}`, class: "form-select w-auto", onchange: (e) => {
+          v.valore = e.target.value;
+          if (progressivo(k)) { v.percentuale = v.valore === "Sì" ? "100" : v.valore === "No" ? "0" : ""; aggiornaProgressivo(k, v); }
+          salva(); render_nav(); } },
           catalogo.scoring.valutazioni.map((o) => el("option", { value: o, selected: o === v.valore }, lab(o)))),
+        progressivo(k) ? el("div", { class: "mt-2" },
+          el("label", { for: `p-${k.id}`, class: "form-label small mb-1" }, "Tasso raggiunto (%)"),
+          el("input", { id: `p-${k.id}`, type: "number", class: "form-control w-auto", min: "0", step: "any", value: v.percentuale,
+            oninput: (e) => {
+              const t = tassoValido(e.target.value);
+              if (e.target.value.trim() === "") { v.percentuale = ""; v.valore = "N/V"; }
+              else if (t !== null) { v.percentuale = e.target.value.trim(); v.valore = Math.min(Math.max(t, 0), 100) >= 100 ? "Sì" : "No"; }
+              else return;
+              document.getElementById(`v-${k.id}`).value = v.valore; aggiornaProgressivo(k, v, false); salva(); render_nav();
+            } }),
+          el("div", { id: `punti-${k.id}`, class: "small mt-1", role: "status" }, riepilogoProgressivo(k, v))) : null,
         calcolatore(k, v),
         titoloAiuto("Note / evidenze", `note-${k.id}`, TESTO_NOTE, `note di «${k.testo}»`),
         el("textarea", { class: "form-control", rows: "3", "aria-label": `Note: ${k.testo}`,
@@ -277,10 +307,21 @@ function dettagliReport(k, v) {
   const c = v.percentuale ? descriviCalcolo(catalogo, k.id, stato.calc_data[k.id], v.valore) : null;   // percentuale piena = calcolo applicato
   if (c) nodi.push(el("div", { class: "small mt-1" }, el("strong", {}, "Calcolo:"),
     el("ul", { class: "mb-0 ps-3" }, c.dati.map((d) => el("li", {}, `${d.etichetta}: ${d.valore}`))),
-    el("div", {}, `${c.etichetta}: ${c.valore.toFixed(1)} → ${c.valutazione}`, c.sceltaAMano ? ` (valutazione scelta a mano: ${lab(v.valore)})` : "")));
+    el("div", {}, `${c.etichetta}: ${c.valore.toFixed(1)} → ${progressivo(k) ? riepilogoProgressivo(k, v) : c.valutazione}`, c.sceltaAMano ? ` (valutazione scelta a mano: ${lab(v.valore)})` : "")));
   else if (v.percentuale) nodi.push(riga("Valore indicato", v.percentuale));
   if (v.note) nodi.push(riga("Note / evidenze", v.note));
   return nodi;
+}
+
+// Le letture dello strumento dove la norma è ambigua o silente, per le sole fasce a cui si applicano.
+function scelteReport(fascia) {
+  const scelte = (catalogo.scelteInterpretative ?? []).filter((s) => s.fasce.includes(fascia));
+  if (!scelte.length) return null;
+  return el("div", { class: "mb-4", id: "scelte-interpretative" },
+    el("h2", { class: "h5" }, "Scelte interpretative"),
+    el("p", { class: "small" }, "Dove la norma è ambigua o non dice come procedere, il punteggio si basa su queste letture dello strumento, non verificate con UNI:"),
+    el("ul", { class: "small" }, scelte.map((s) => el("li", { class: "mb-2" }, el("strong", {}, `${s.titolo}. `), s.testo,
+      el("span", { class: "d-block text-muted" }, `Riferimento: ${s.riferimento}`)))));
 }
 
 function vistaRep() {
@@ -295,8 +336,10 @@ function vistaRep() {
       el("h2", { class: "h5" }, icona(area.iconaSvg, "icon me-1"), ` ${area.nome} — ${area.score.toFixed(1)}% (${area.completati}/${area.totale} indicatori compilati)`),
       tabella(["Indicatore", "Valutazione"], area.kpi.filter((k) => kpiApplicabile(k, fascia)).map((k) => {
         const v = stato.kpi_values[k.id];
-        return [[el("div", {}, k.testo), ...dettagliReport(k, v)], lab(v.valore)];
+        const q = progressivo(k) ? quotaRaggiunta(k, v) : null;
+        return [[el("div", {}, k.testo), ...dettagliReport(k, v)], q === null ? lab(v.valore) : `${percentuale(q)} dei punti (${(k.punti * q).toFixed(1)} su ${k.punti})`];
       })))),
+    scelteReport(fascia),
     el("p", { class: "small text-muted" }, `Generato il ${new Date().toLocaleDateString("it-IT")}. Autovalutazione: non sostituisce la certificazione rilasciata da un organismo accreditato.`),
     el("button", { class: "btn btn-primary no-print", type: "button", onclick: () => window.print() }, "Stampa / salva PDF"));
 }

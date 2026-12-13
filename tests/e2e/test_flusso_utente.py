@@ -347,3 +347,39 @@ def test_dashboard_dichiara_su_quali_indicatori_si_calcola_il_punteggio_d_area(p
     p = pagina
     p.click("text=Fascia 2"); vai(p, "Dashboard")
     assert "indicatori previsti dalla norma per la fascia 2" in p.inner_text("main")
+
+
+def test_ge4_ge5_punti_proporzionali_al_tasso_e_scelta_tracciata(pagina):
+    """Scelta C8: il tasso (non solo Sì/No) dà i punti; lo strumento dichiara la scelta nella scheda, nel rapporto e nel confronto."""
+    p = pagina                                                    # fascia 3
+    vai(p, "Compilazione"); area(p, "genitorialita")
+    assert "Scelta interpretativa dello strumento" in p.inner_text("main")
+    p.fill("#p-ge4", "90")
+    assert p.input_value("#v-ge4") == "No"                        # non al 100%
+    assert p.inner_text("#punti-ge4") == "Tasso 90% → 9.0 punti su 10"
+    p.select_option("#v-ge4", "Sì"); assert p.input_value("#p-ge4") == "100" and "10.0 punti su 10" in p.inner_text("#punti-ge4")
+    p.select_option("#v-ge4", "N/V"); assert p.input_value("#p-ge4") == ""
+    p.fill("#p-ge4", "90")
+    box = "details.mt-2:has(#c-ge5-giorni_fruiti)"
+    p.locator(box + " > summary").click()
+    p.fill("#c-ge5-giorni_fruiti", "4"); p.fill("#c-ge5-giorni_legge", "10"); p.locator(box + " button").click()
+    assert p.input_value("#v-ge5") == "No" and p.input_value("#p-ge5") == "40.0" and "4.0 punti su 10" in p.inner_text("#punti-ge5")
+    for kid in ("ge1", "ge2", "ge3"): p.select_option(f"#v-{kid}", "Sì")
+    vai(p, "Dashboard")
+    assert "Punteggio complessivo: 18.6%" in p.inner_text("main")   # 20 × (80 + 9 + 4) / 100 = 18,6
+    vai(p, "Report")
+    corpo = p.inner_text("main")
+    assert "90% dei punti (9.0 su 10)" in corpo and "40% dei punti (4.0 su 10)" in corpo
+    assert "Scelte interpretative" in corpo and "Punti proporzionali al tasso per ge4 e ge5" in corpo
+    assert "Riferimento: Prospetto 8, indicatori 4 e 5" in corpo and "non verificate con UNI" in corpo
+    assert "obbligo di rendicontare" not in corpo               # C2 e C7 valgono solo per le fasce 1 e 2
+    assert not p.errori
+
+
+def test_rapporto_fasce_1_e_2_dichiara_le_scelte_su_necessario_e_punteggio_d_area(pagina):
+    p = pagina
+    p.click("text=Fascia 2"); vai(p, "Report")
+    corpo = p.inner_text("main")
+    assert "«Necessario» vale come obbligo di rendicontare" in corpo and "Punteggio d'area calcolato sugli indicatori applicabili" in corpo
+    assert "Punti proporzionali al tasso per ge4 e ge5" not in corpo
+    assert not p.errori

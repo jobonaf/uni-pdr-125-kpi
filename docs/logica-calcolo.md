@@ -28,6 +28,8 @@ Notazione: `kpi_values` = `{kpi_id: {"valore": "Sì"|"No"|"N/V", "note": str, "p
 |---|---|---|---|
 | `kpi_applicabile(kpi, fascia)` | un KPI del catalogo, la fascia | `bool` | `True` se `fascia` ∈ `kpi["fasceRichieste"]` |
 | `is_kpi_da_rendicontare(kpi_id, fascia)` | id del KPI, fascia | `bool` | `False` per le fasce fuori da `FASCE_CON_KPI_DA_RENDICONTARE` (3–4); altrimenti `True` se la fascia è nell'elenco del KPI in `KPI_DA_RENDICONTARE_PER_FASCIA` |
+| `tasso_valido(testo)` | il contenuto di `percentuale` | `float` oppure `None` | accetta virgola o punto decimale (`90,5`), nessun esponente; vuoto o non valido → `None` |
+| `quota_raggiunta(kpi, val)` | un KPI e il suo `{valore, percentuale, …}` | `float` 0–1 oppure `None` | `None` se non è `Sì`/`No`; `Sì` → 1, `No` → 0; per i KPI con `punteggio: "proporzionale"` (ge4, ge5) conta il tasso in `percentuale` limitato a 0–100% |
 | `calcola_score_area(area, kpi_values, fascia)` | un'area, i valori, la fascia | `dict` con `score` (0–100), `massimo`, `ottenuti`, `completati`, `totale` | considera solo i KPI applicabili; area senza KPI applicabili → tutti zeri |
 | `calcola_score_globale(kpi_values, fascia)` | i valori, la fascia | `dict` con `score_globale` (0–100) e `aree_details` (area + risultati + `contributo`) | somma dei contributi pesati delle aree |
 | `calcola_kpi_non_compilati(kpi_values, fascia)` | i valori, la fascia | lista di `dict` (`area`, `icona`, `colore`, `kpi`, `valore_attuale`) | KPI applicabili, "da rendicontare" e ancora `N/V` o assenti |
@@ -35,7 +37,7 @@ Notazione: `kpi_values` = `{kpi_id: {"valore": "Sì"|"No"|"N/V", "note": str, "p
 
 Regole di punteggio (in `calcola_score_area`):
 
-- `Sì` → tutti i punti del KPI; `No` → 0 punti. La norma non prevede valutazioni intermedie: **non esiste «Parziale»**;
+- `Sì` → tutti i punti del KPI; `No` → 0 punti. La norma non prevede valutazioni intermedie: **non esiste «Parziale»**. Unica eccezione, **ge4 e ge5** (`punteggio: "proporzionale"`, scelta interpretativa C8): i punti sono `punti × tasso`, con il tasso (0–100%) letto da `percentuale`; se `percentuale` è vuota o non valida valgono `Sì` = 100% e `No` = 0. Per gli altri KPI `percentuale` non incide sul punteggio;
 - `Sì` e `No` contano come **compilati**; `N/V`, valore assente o qualunque altro valore (compreso un «Parziale» di file precedenti) no, e non danno punti;
 - `score = ottenuti / massimo × 100`; `contributo = score / 100 × peso dell'area`;
 - `massimo` è la somma dei punti dei soli indicatori **applicabili alla fascia** (nelle fasce 1 e 2, i necessari): è una scelta dichiarata (C7 in `docs/conformita-norma.md`), perché dividendo per i 100 punti dell'area il 60% non sarebbe raggiungibile (35,25% in fascia 1, 50,5% in fascia 2 con tutti gli indicatori necessari raggiunti).
@@ -136,6 +138,8 @@ Le funzioni JavaScript ricevono il catalogo (`kpi-catalog.json`) come primo argo
 |---|---|---|
 | `scoring.kpi_applicabile(kpi, fascia)` | `kpiApplicabile(kpi, fascia)` | — |
 | `scoring.is_kpi_da_rendicontare(kpi_id, fascia)` | `isKpiDaRendicontare(catalogo, kpiId, fascia)` | catalogo esplicito |
+| `scoring.tasso_valido(testo)` | `tassoValido(testo)` | `None` → `null` |
+| `scoring.quota_raggiunta(kpi, val)` | `quotaRaggiunta(kpi, val)` | `None` → `null`; stessa regola, stessi valori (fixture golden con le `percentuali`) |
 | `scoring.calcola_score_area(area, kpi_values, fascia)` | `calcolaScoreArea(catalogo, area, kpiValues, fascia)` | chiavi del risultato identiche |
 | `scoring.calcola_score_globale(kpi_values, fascia)` | `calcolaScoreGlobale(catalogo, kpiValues, fascia)` | `score_globale`/`aree_details` → `scoreGlobale`/`areeDetails` |
 | `scoring.calcola_kpi_non_compilati(kpi_values, fascia)` | `calcolaKpiNonCompilati(catalogo, kpiValues, fascia)` | `valore_attuale` → `valoreAttuale` (`null` se assente) |

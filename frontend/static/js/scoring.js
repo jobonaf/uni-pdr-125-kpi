@@ -17,6 +17,25 @@ export function isKpiDaRendicontare(catalogo, kpiId, fascia) {
   return Array.isArray(fasce) && fasce.includes(fascia);
 }
 
+const TASSO = /^[+-]?[0-9]+(?:[.,][0-9]+)?$/;
+
+/** Numero da `percentuale` (virgola o punto decimale) oppure null se vuoto o non valido. */
+export function tassoValido(testo) {
+  const s = String(testo ?? "").trim();
+  return TASSO.test(s) ? Number(s.replace(",", ".")) : null;
+}
+
+/** Quota dei punti ottenuta: 1 («Sì»), 0 («No») o, per i KPI con `punteggio: "proporzionale"` (ge4, ge5: scelta C8),
+ * il tasso in `percentuale` limitato a 0-100%. null se il KPI non è compilato. Come src/logic/scoring.py. */
+export function quotaRaggiunta(kpi, val) {
+  const valore = val?.valore;
+  if (valore !== "Sì" && valore !== "No") return null;
+  const base = valore === "Sì" ? 1 : 0;
+  if (kpi.punteggio !== "proporzionale") return base;
+  const tasso = tassoValido(val.percentuale);
+  return tasso === null ? base : Math.min(Math.max(tasso, 0), 100) / 100;
+}
+
 export function calcolaScoreArea(catalogo, area, kpiValues, fascia) {
   const applicabili = area.kpi.filter((k) => kpiApplicabile(k, fascia));
   if (applicabili.length === 0) {
@@ -27,11 +46,9 @@ export function calcolaScoreArea(catalogo, area, kpiValues, fascia) {
   let completati = 0;
   for (const k of applicabili) {
     massimo += k.punti;
-    const val = kpiValues[k.id]?.valore;
-    if (val === "Sì") {
-      ottenuti += k.punti;
-      completati += 1;
-    } else if (val === "No") {
+    const quota = quotaRaggiunta(k, kpiValues[k.id]);
+    if (quota !== null) {
+      ottenuti += k.punti * quota;
       completati += 1;
     }
   }

@@ -127,3 +127,40 @@ def test_area_score_calculation():
     kpi_values[kpi_id] = {"valore": "No", "note": "", "percentuale": ""}
     res = calcola_score_area(area, kpi_values, fascia=3)
     assert res["ottenuti"] == 0
+
+# --- ge4 e ge5: punti proporzionali al tasso (scelta interpretativa C8) -------------------------------------------
+
+from src.logic.scoring import quota_raggiunta, tasso_valido  # noqa: E402
+
+
+def _kpi(kid):
+    return next(k for a in AREE for k in a["kpi"] if k["id"] == kid)
+
+
+@pytest.mark.parametrize("testo, atteso", [("90", 90.0), ("90.5", 90.5), (" 87,5 ", 87.5), ("-5", -5.0), ("+3", 3.0),
+                                           ("", None), ("abc", None), ("1e3", None), ("0x10", None), ("12%", None), (None, None)])
+def test_tasso_valido(testo, atteso):
+    assert tasso_valido(testo) == atteso
+
+
+def test_quota_proporzionale_solo_per_ge4_e_ge5():
+    ge4, c1 = _kpi("ge4"), _kpi("c1")
+    assert quota_raggiunta(ge4, {"valore": "No", "percentuale": "90.0"}) == pytest.approx(0.9)
+    assert quota_raggiunta(ge4, {"valore": "Sì", "percentuale": "105"}) == 1.0          # oltre 100: limitato
+    assert quota_raggiunta(ge4, {"valore": "No", "percentuale": "-5"}) == 0.0           # sotto 0: limitato
+    assert quota_raggiunta(ge4, {"valore": "Sì", "percentuale": ""}) == 1.0             # senza tasso vale Sì/No
+    assert quota_raggiunta(ge4, {"valore": "No", "percentuale": "abc"}) == 0.0
+    assert quota_raggiunta(ge4, {"valore": "N/V", "percentuale": "90"}) is None         # non compilato
+    assert quota_raggiunta(ge4, {}) is None
+    assert quota_raggiunta(c1, {"valore": "No", "percentuale": "50"}) == 0.0            # gli altri KPI ignorano il tasso
+    assert quota_raggiunta(c1, {"valore": "Sì", "percentuale": "10"}) == 1.0
+
+
+def test_score_ge4_ge5_proporzionale_nell_area_genitorialita():
+    area = next(a for a in AREE if a["id"] == "genitorialita")
+    kv = {k["id"]: {"valore": "Sì", "percentuale": ""} for k in area["kpi"]}
+    kv["ge4"] = {"valore": "No", "percentuale": "90"}      # 10 punti × 0,9
+    kv["ge5"] = {"valore": "No", "percentuale": "40"}      # 10 punti × 0,4
+    res = calcola_score_area(area, kv, fascia=3)
+    assert res["ottenuti"] == pytest.approx(80 + 9 + 4) and res["completati"] == 5 and res["massimo"] == 100
+    assert calcola_score_area(area, kv, fascia=1)["massimo"] == 60       # fascia 1: ge4 e ge5 non si applicano

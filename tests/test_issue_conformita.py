@@ -1,4 +1,4 @@
-# tests/test_issue_conformita.py — le bozze delle issue C4, C5, C6 e C8 (issues/conformita-norma/) restano coerenti con il catalogo e con la documentazione.
+# tests/test_issue_conformita.py — le bozze delle issue C4, C5 e C6 (issues/conformita-norma/) restano coerenti con il catalogo e con la documentazione.
 import json
 import pathlib
 import re
@@ -8,7 +8,7 @@ import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIR = ROOT / "issues" / "conformita-norma"
-SIGLE = ["C4", "C5", "C6", "C8"]      # C1, C2, C3 e C7 sono risolte: non hanno una bozza
+SIGLE = ["C4", "C5", "C6"]      # C1, C2, C3, C7 e C8 sono risolte: non hanno una bozza
 NORMA = json.loads((ROOT / "tests" / "fixtures" / "uni_pdr_125_prospetti.json").read_text(encoding="utf-8"))
 DOC = (ROOT / "docs" / "conformita-norma.md").read_text(encoding="utf-8")
 

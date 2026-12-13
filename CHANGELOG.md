@@ -7,6 +7,13 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Modificato (C8 risolta: punti proporzionali per ge4 e ge5, scelta tracciata)
+
+- **ge4 e ge5 non sono più «Sì» solo al 100%.** Il Prospetto 8 (§5.7, p. 28) dice che si considerano «progressivamente raggiunti» avvicinandosi al 100%, mentre il §5.1 parla di raggiungimento «o meno» e nessuna formula è data. **Scelta interpretativa** del referente del progetto (non verificata con UNI): i punti sono **proporzionali al tasso raggiunto**, limitato a 0–100% (90% = 90% dei punti). Nuovo campo `punteggio: "proporzionale"` sui due indicatori; in `percentuale` sta il tasso, e la valutazione ne deriva («Sì» al 100%, altrimenti «No»); senza tasso valgono «Sì» = 100% e «No» = 0. Per gli altri indicatori `percentuale` non incide sul punteggio. Python (`quota_raggiunta`, `tasso_valido`) e JavaScript restano allineati dalle fixture golden, ora con scenari sui tassi
+- **Tracciamento dell'ambiguità e della scelta:** `docs/conformita-norma.md` (C8 con i due riferimenti e le alternative scartate), `interpretazione` su ge4 e ge5, nota dei calcolatori, nuovo elenco `SCELTE_INTERPRETATIVE` (C2, C7, C8) nel catalogo e nel JSON, e sezione **«Scelte interpretative»** nel rapporto, limitata alle fasce a cui ciascuna si applica
+- Interfaccia: campo «Tasso raggiunto (%)» con i punti calcolati sotto la valutazione di ge4 e ge5 (il calcolatore lo compila); il rapporto mostra «90% dei punti (9.0 su 10)»; il confronto tra anni confronta la quota di punti. Corretto durante i test un caso in cui il campo del tasso non si riallineava cambiando la valutazione
+- Tolta la bozza dell'issue C8 (restano C4, C5 e C6)
+
 ### Modificato (C7 risolta: score d'area sugli indicatori applicabili)
 
 - Decisione del referente del progetto: lo score di un'area si calcola sui soli indicatori applicabili alla fascia (punti ottenuti / punti applicabili), come già faceva lo strumento. Con la divisione per i 100 punti dell'area chi raggiunge tutti gli indicatori necessari non arriverebbe al 60% (35,25% in fascia 1, 50,5% in fascia 2). Nessuna modifica al calcolo: documentazione (`docs/conformita-norma.md`, `docs/logica-calcolo.md`), due test che ripetono il calcolo e tolta la bozza dell'issue C7 (restano C4, C5, C6 e C8; la dashboard dichiara su quali indicatori si calcola il punteggio d'area)

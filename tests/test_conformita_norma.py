@@ -106,3 +106,23 @@ def test_c7_raggiungendo_tutti_gli_indicatori_della_fascia_si_ottiene_il_100_per
     from src.logic.scoring import calcola_score_globale
     kpi_values = {k["id"]: {"valore": "Sì"} for a in AREE for k in a["kpi"] if fascia in k["fasceRichieste"]}
     assert calcola_score_globale(kpi_values, fascia)["score_globale"] == pytest.approx(100.0)
+
+
+def test_c8_solo_gli_indicatori_progressivi_della_norma_hanno_punti_proporzionali():
+    progressivi = {AREA[a]["kpi"][n - 1]["id"] for a, numeri in N["progressivi"].items() for n in numeri}
+    reali = {k["id"] for a in AREE for k in a["kpi"] if k.get("punteggio") == "proporzionale"}
+    assert reali == progressivi == {"ge4", "ge5"}
+    for a in AREE:
+        for k in a["kpi"]:
+            assert bool(k.get("interpretazione")) == (k["id"] in progressivi), k["id"]
+            if k["id"] in progressivi:
+                assert k["tipo"] == "quantitativo" and "C8" in k["interpretazione"]
+
+
+def test_scelte_interpretative_tracciate_nel_catalogo_e_nella_documentazione():
+    from src.data.kpi_catalog import SCELTE_INTERPRETATIVE
+    doc = (pathlib.Path(__file__).resolve().parent.parent / "docs" / "conformita-norma.md").read_text(encoding="utf-8")
+    assert [s["id"] for s in SCELTE_INTERPRETATIVE] == ["C2", "C7", "C8"]
+    for s in SCELTE_INTERPRETATIVE:
+        assert s["titolo"] and s["testo"] and s["riferimento"] and set(s["fasce"]) <= {1, 2, 3, 4} and s["fasce"], s["id"]
+        assert f"| **{s['id']}** |" in doc, s["id"]

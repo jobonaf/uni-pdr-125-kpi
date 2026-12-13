@@ -17,6 +17,14 @@
 
 _QUALITATIVO = "Presenza o non presenza (Sì/No)"
 
+# Scelta interpretativa C8 (docs/conformita-norma.md): la norma parla di raggiungimento «progressivo» per ge4 e ge5
+# (Prospetto 8, §5.7) ma non dà una formula. Lo strumento assegna punti PROPORZIONALI al tasso raggiunto.
+_INTERPRETAZIONE_PROGRESSIVA = (
+    "La norma dice che l'indicatore si considera raggiunto «progressivamente» avvicinandosi al 100% (Prospetto 8, §5.7), "
+    "ma non indica come tradurlo in punti. Scelta interpretativa dello strumento (C8): i punti sono proporzionali al tasso "
+    "raggiunto, fino a un massimo del 100%; non è una regola verificata con UNI."
+)
+
 AREE = [
     {
         "id": "cultura",
@@ -358,7 +366,8 @@ AREE = [
                 "descrizione": "Rapporto tra gli uomini che hanno effettivamente fruito dei congedi di paternità obbligatori e il totale dei beneficiari potenziali, nei primi dodici anni di vita del bambino.",
                 "misurazione": "Considerato progressivamente raggiunto quanto più ci si avvicina al 100%",
                 "fonte": "INPS e dati interni",
-                "soglia": "progressivamente raggiunto verso il 100%",
+                "soglia": "punti proporzionali al tasso raggiunto (100% = tutti i punti)",
+                "punteggio": "proporzionale", "interpretazione": _INTERPRETAZIONE_PROGRESSIVA,
                 "necessarioFasce": []
             },
             {
@@ -367,7 +376,8 @@ AREE = [
                 "descrizione": "Rapporto tra il numero medio di giorni di congedo di paternità obbligatorio fruiti e il totale dei giorni potenziali previsti dalla legge.",
                 "misurazione": "Considerato progressivamente raggiunto quanto più ci si avvicina al 100%",
                 "fonte": "INPS e dati interni",
-                "soglia": "progressivamente raggiunto verso il 100%",
+                "soglia": "punti proporzionali al tasso raggiunto (100% = tutti i punti)",
+                "punteggio": "proporzionale", "interpretazione": _INTERPRETAZIONE_PROGRESSIVA,
                 "necessarioFasce": []
             },
         ]
@@ -432,6 +442,30 @@ ATECO = [
 KPI_DA_RENDICONTARE_PER_FASCIA = {
     k["id"]: list(k["necessarioFasce"]) for area in AREE for k in area["kpi"] if k["necessarioFasce"]
 }
+
+# Scelte interpretative dello strumento dove la norma è ambigua o silente: le decisioni sono del referente del progetto e
+# NON sono state verificate con UNI (dettaglio e storia in docs/conformita-norma.md). Il rapporto le riporta, per le sole
+# fasce a cui si applicano, così chi legge sa su quali letture si basa il punteggio.
+SCELTE_INTERPRETATIVE = [
+    {
+        "id": "C2", "fasce": [1, 2],
+        "titolo": "«Necessario» vale come obbligo di rendicontare",
+        "riferimento": "Frasi che chiudono i Prospetti 3-8 (§5.2-5.7)",
+        "testo": "Nelle fasce 1 e 2 la norma indica quali indicatori sono «necessari». Lo strumento li legge come gli indicatori da rendicontare per quella scala dimensionale, non come indicatori che debbano avere esito «Sì»: l'unico criterio di raggiungimento è il punteggio complessivo di almeno il 60%.",
+    },
+    {
+        "id": "C7", "fasce": [1, 2],
+        "titolo": "Punteggio d'area calcolato sugli indicatori applicabili",
+        "riferimento": "§5.1 (ponderazione per il peso dell'area)",
+        "testo": "La norma pesa ogni indicatore per l'area ma non dice su quale totale si calcola il punteggio d'area quando gli indicatori applicabili sono pochi. Lo strumento divide per i punti degli indicatori applicabili alla fascia: dividendo per i 100 punti dell'area il 60% non sarebbe raggiungibile nelle fasce 1 e 2.",
+    },
+    {
+        "id": "C8", "fasce": [3, 4],
+        "titolo": "Punti proporzionali al tasso per ge4 e ge5",
+        "riferimento": "Prospetto 8, indicatori 4 e 5 (§5.7, p. 28); §5.1 (p. 18)",
+        "testo": "Per ge4 e ge5 la norma parla di raggiungimento progressivo avvicinandosi al 100%, mentre altrove di raggiungimento «o meno» (§5.1), e non dà una formula. Lo strumento assegna punti proporzionali al tasso raggiunto, fino a un massimo del 100%.",
+    },
+]
 
 # =============================================================================
 # CALCOLATORI PER KPI QUANTITATIVI
@@ -510,7 +544,7 @@ CALCOLATORI_KPI = {
         "formula": {"tipo": "percentuale", "parte": "padri_fruitori", "totale": "padri_potenziali"},
         "soglia": 100,
         "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 100},
-        "nota": "La norma considera l'indicatore «progressivamente raggiunto» quanto più ci si avvicina al 100%, ma non dice come tradurlo in punti: lo strumento assegna «Sì» solo al 100% e «No» altrimenti (assunzione da chiarire con UNI: vedi docs/conformita-norma.md, C8)."
+        "nota": "La norma considera l'indicatore «progressivamente raggiunto» avvicinandosi al 100% (Prospetto 8, §5.7) ma non dice come tradurlo in punti: per scelta interpretativa dello strumento (C8) i punti sono proporzionali al tasso, fino al 100%. Il calcolatore imposta «Sì» al 100% e «No» altrimenti, ma il punteggio usa il tasso."
     },
     "ge5": {
         "label": "Calcola tasso di fruizione giorni di congedo di paternità",
@@ -521,7 +555,7 @@ CALCOLATORI_KPI = {
         "formula": {"tipo": "percentuale", "parte": "giorni_fruiti", "totale": "giorni_legge"},
         "soglia": 100,
         "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 100},
-        "nota": "La norma considera l'indicatore «progressivamente raggiunto» quanto più ci si avvicina al 100%, ma non dice come tradurlo in punti: lo strumento assegna «Sì» solo al 100% e «No» altrimenti (assunzione da chiarire con UNI: vedi docs/conformita-norma.md, C8)."
+        "nota": "La norma considera l'indicatore «progressivamente raggiunto» avvicinandosi al 100% (Prospetto 8, §5.7) ma non dice come tradurlo in punti: per scelta interpretativa dello strumento (C8) i punti sono proporzionali al tasso, fino al 100%. Il calcolatore imposta «Sì» al 100% e «No» altrimenti, ma il punteggio usa il tasso."
     },
     # --- Indicatori con una sola soglia nel catalogo: il calcolatore assegna Sì o No ---
     "g5": {

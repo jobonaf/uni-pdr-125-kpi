@@ -5,21 +5,23 @@ import {
   calcolaKpiNonCompilati,
   initKpiValues,
   certificabile,
+  quotaRaggiunta,
+  tassoValido,
 } from "../static/js/scoring.js";
 import { catalogo, caricaJson } from "./helpers.js";
 
 const golden = caricaJson("tests", "fixtures", "scoring_golden.json");
 const vicino = (a, b) => Math.abs(a - b) <= 1e-9;
 
-function kpiValuesDa(valori) {
-  return Object.fromEntries(Object.entries(valori).map(([id, v]) => [id, { valore: v, note: "", percentuale: "" }]));
+function kpiValuesDa(valori, percentuali = {}) {
+  return Object.fromEntries(Object.entries(valori).map(([id, v]) => [id, { valore: v, note: "", percentuale: percentuali[id] ?? "" }]));
 }
 
 test("scoring: stesso risultato dell'implementazione Python su tutti gli scenari golden", () => {
   assert.ok(golden.length >= 100);
   for (const c of golden) {
     const etichetta = `fascia ${c.fascia} — ${c.nome}`;
-    const kv = kpiValuesDa(c.valori);
+    const kv = kpiValuesDa(c.valori, c.percentuali);
 
     const g = calcolaScoreGlobale(catalogo, kv, c.fascia);
     assert.ok(vicino(g.scoreGlobale, c.scoreGlobale), `${etichetta}: score globale ${g.scoreGlobale} ≠ ${c.scoreGlobale}`);
@@ -50,4 +52,20 @@ test("initKpiValues: un valore N/V per ogni KPI del catalogo", () => {
 test("certificabile: soglia al 60% inclusa", () => {
   assert.equal(certificabile(catalogo, 60), true);
   assert.equal(certificabile(catalogo, 59.99), false);
+});
+
+test("ge4 e ge5: punti proporzionali al tasso (scelta C8), come in Python", () => {
+  const ge4 = catalogo.aree.flatMap((a) => a.kpi).find((k) => k.id === "ge4"), c1 = catalogo.aree.flatMap((a) => a.kpi).find((k) => k.id === "c1");
+  assert.equal(ge4.punteggio, "proporzionale");
+  assert.ok(vicino(quotaRaggiunta(ge4, { valore: "No", percentuale: "90.0" }), 0.9));
+  assert.equal(quotaRaggiunta(ge4, { valore: "Sì", percentuale: "105" }), 1);
+  assert.equal(quotaRaggiunta(ge4, { valore: "No", percentuale: "-5" }), 0);
+  assert.ok(vicino(quotaRaggiunta(ge4, { valore: "No", percentuale: "87,5" }), 0.875));
+  assert.equal(quotaRaggiunta(ge4, { valore: "Sì", percentuale: "" }), 1);
+  assert.equal(quotaRaggiunta(ge4, { valore: "No", percentuale: "1e3" }), 0);
+  assert.equal(quotaRaggiunta(ge4, { valore: "N/V", percentuale: "90" }), null);
+  assert.equal(quotaRaggiunta(c1, { valore: "No", percentuale: "50" }), 0);
+  for (const [t, atteso] of [["90", 90], [" 87,5 ", 87.5], ["", null], ["abc", null], ["0x10", null], ["12%", null], [undefined, null]]) {
+    assert.equal(tassoValido(t), atteso, String(t));
+  }
 });
