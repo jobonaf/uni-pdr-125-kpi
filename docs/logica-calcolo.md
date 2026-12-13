@@ -37,7 +37,8 @@ Regole di punteggio (in `calcola_score_area`):
 
 - `Sì` → tutti i punti del KPI; `No` → 0 punti. La norma non prevede valutazioni intermedie: **non esiste «Parziale»**;
 - `Sì` e `No` contano come **compilati**; `N/V`, valore assente o qualunque altro valore (compreso un «Parziale» di file precedenti) no, e non danno punti;
-- `score = ottenuti / massimo × 100`; `contributo = score / 100 × peso dell'area`.
+- `score = ottenuti / massimo × 100`; `contributo = score / 100 × peso dell'area`;
+- `massimo` è la somma dei punti dei soli indicatori **applicabili alla fascia** (nelle fasce 1 e 2, i necessari): è una scelta dichiarata (C7 in `docs/conformita-norma.md`), perché dividendo per i 100 punti dell'area il 60% non sarebbe raggiungibile (35,25% in fascia 1, 50,5% in fascia 2 con tutti gli indicatori necessari raggiunti).
 
 ### `src/logic/calcolatori.py`
 

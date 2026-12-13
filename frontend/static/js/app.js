@@ -241,6 +241,7 @@ function vistaDash() {
     el("div", { class: "alert " + (ok ? "alert-success" : "alert-warning"), role: "status" },
       `Punteggio complessivo: ${scoreGlobale.toFixed(1)}% — ` + (ok ? `soglia di certificazione (${soglia}%) raggiunta` : `mancano ${(soglia - scoreGlobale).toFixed(1)} punti alla soglia del ${soglia}%`)),
     el("h2", { class: "h4 mt-4" }, "Punteggio per area"),
+    el("p", { class: "small text-muted" }, `Il punteggio di ogni area è calcolato sugli indicatori previsti dalla norma per la fascia ${fascia}, e conta per il peso dell'area.`),
     el("div", { class: "row" },
       el("div", { class: "col-lg-5 mb-3" }, radar(aree)),
       el("div", { class: "col-lg-7 tab-punteggi" }, tabella(["N.", "Area", "Punteggio", "Compilati", "Contributo"], aree.map((a, i) => [

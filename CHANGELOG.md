@@ -7,6 +7,10 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Modificato (C7 risolta: score d'area sugli indicatori applicabili)
+
+- Decisione del referente del progetto: lo score di un'area si calcola sui soli indicatori applicabili alla fascia (punti ottenuti / punti applicabili), come già faceva lo strumento. Con la divisione per i 100 punti dell'area chi raggiunge tutti gli indicatori necessari non arriverebbe al 60% (35,25% in fascia 1, 50,5% in fascia 2). Nessuna modifica al calcolo: documentazione (`docs/conformita-norma.md`, `docs/logica-calcolo.md`), due test che ripetono il calcolo e tolta la bozza dell'issue C7 (restano C4, C5, C6 e C8; la dashboard dichiara su quali indicatori si calcola il punteggio d'area)
+
 ### Modificato (C2 risolta: «necessario» vale come obbligo di rendicontare)
 
 - Decisione del referente del progetto: le frasi che chiudono i Prospetti 3–8 («è considerato necessario il raggiungimento…») fissano **che cosa va rendicontato** per ciascuna scala dimensionale; l'**unico criterio di raggiungimento resta il 60%** sullo score complessivo e nessun indicatore blocca da solo la certificazione. È il comportamento già in uso: non cambia il calcolo, solo `docs/conformita-norma.md` (C2 risolta), il commento in `kpi_catalog.py` e le bozze delle issue (tolta la C2, restano C4–C8; epic, script e test aggiornati)

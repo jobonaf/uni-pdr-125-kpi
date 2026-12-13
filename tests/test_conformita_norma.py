@@ -91,3 +91,18 @@ def test_fasce_3_e_4_hanno_100_punti_per_area():
     for area in AREE:
         for fascia in (3, 4):
             assert sum(k["punti"] for k in area["kpi"] if fascia in k["fasceRichieste"]) == 100, (area["id"], fascia)
+
+
+def test_c7_senza_normalizzazione_il_60_non_sarebbe_raggiungibile_nelle_fasce_1_e_2():
+    """Motivo della scelta C7: score d'area sui soli indicatori applicabili, non su tutti i 100 punti dell'area."""
+    attesi = {"1": 35.25, "2": 50.5}
+    for fascia, atteso in attesi.items():
+        totale = sum(sum(n["punti"][i - 1] for i in n["necessari"][fascia]) / 100 * n["peso"] for n in N["aree"].values())
+        assert totale == pytest.approx(atteso) and totale < N["soglia_certificazione"]
+
+
+@pytest.mark.parametrize("fascia", [1, 2, 3, 4])
+def test_c7_raggiungendo_tutti_gli_indicatori_della_fascia_si_ottiene_il_100_per_cento(fascia):
+    from src.logic.scoring import calcola_score_globale
+    kpi_values = {k["id"]: {"valore": "Sì"} for a in AREE for k in a["kpi"] if fascia in k["fasceRichieste"]}
+    assert calcola_score_globale(kpi_values, fascia)["score_globale"] == pytest.approx(100.0)

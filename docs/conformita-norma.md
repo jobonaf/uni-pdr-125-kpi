@@ -23,10 +23,10 @@ I dati della norma sono trascritti in `tests/fixtures/uni_pdr_125_prospetti.json
 | **C4** | oc2, oc4, oc5, oc6, oc7: soglia **e** «in crescita anno su anno fino alla parità»; r1: «decrescente negli anni successivi» | I calcolatori verificano solo la soglia (la nota sotto ciascuno lo dice) | Usare lo storico per verificare la tendenza |
 | **C5** | r2 e r3: percentuali «pari» tra donne e uomini, r2 «per livello funzionale» | Si assegna «Sì» se il tasso delle donne è uguale **o superiore**; il confronto usa i totali | Confermare «uguale o superiore» e se serve il confronto per livello |
 | **C6** | g5: quota di genere pari ai requisiti normativi di riferimento o comunque a 1/3 del CdA | Soglia di 1/3; se vale un requisito normativo diverso (ad esempio per le quotate) si valuta a mano | — |
-| **C7** | Non dice come si calcola lo score di un'area nelle fasce 1 e 2, dove si applicano pochi indicatori | Score d'area = punti ottenuti / punti degli indicatori applicabili | Confermare la normalizzazione |
+| **C7** | Associa a ogni indicatore un punteggio ponderato per il peso dell'area, ma non dice su quale totale si calcola lo score d'area nelle fasce 1 e 2, dove si applicano pochi indicatori | **Risolta per decisione del referente del progetto (dicembre 2026):** score d'area = punti ottenuti / punti degli indicatori **applicabili alla fascia**; contributo = score × peso dell'area. È l'unica lettura per cui il 60% è raggiungibile: dividendo per i 100 punti dell'area, chi raggiunge tutti gli indicatori necessari arriverebbe al 35,25% in fascia 1 e al 50,5% in fascia 2 (calcolo ripetuto dai test) | Nessuna |
 | **C8** | ge4 e ge5 «si considerano progressivamente raggiunti quanto più si avvicinano al 100%», senza una formula in punti | «Sì» solo al 100%, «No» altrimenti (assunzione dichiarata sotto i calcolatori); prudente per chi è vicino al 100% | Chiarire con UNI o con un organismo di certificazione come tradurre il raggiungimento progressivo |
 
-Le bozze delle issue per C4–C8 (C1, C2 e C3 sono risolte; con opzioni, proposta e criteri di accettazione) sono in `issues/conformita-norma/`; si creano su GitHub con `bash scripts/crea_issue_conformita.sh` (serve la GitHub CLI `gh`).
+Le bozze delle issue per C4–C8 (C1, C2, C3 e C7 sono risolte; con opzioni, proposta e criteri di accettazione) sono in `issues/conformita-norma/`; si creano su GitHub con `bash scripts/crea_issue_conformita.sh` (serve la GitHub CLI `gh`).
 
 ## 3. Appendice B e benchmark ATECO (issue #19)
 

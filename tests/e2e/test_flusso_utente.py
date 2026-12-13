@@ -341,3 +341,9 @@ def test_fascia_2_applica_solo_gli_indicatori_necessari_e_mostra_i_dati_della_no
     assert "Come si misura:" in testo and "Fonte dei dati: Istat, Rilevazione sulle Forze di lavoro" in testo
     assert "Nota della norma:" in testo and "imprese familiari" in testo
     assert not p.errori
+
+
+def test_dashboard_dichiara_su_quali_indicatori_si_calcola_il_punteggio_d_area(pagina):
+    p = pagina
+    p.click("text=Fascia 2"); vai(p, "Dashboard")
+    assert "indicatori previsti dalla norma per la fascia 2" in p.inner_text("main")
