@@ -39,9 +39,10 @@ def costruisci():
     out = {}
     for kid in STORICI:
         cfg = CALCOLATORI_KPI[kid]
-        nomi = [i["name"] for i in cfg["inputs"]]
+        formula = [i for i in cfg["inputs"] if not i.get("storico")]    # il valore dell'anno precedente (tendenza) non entra in formula
+        nomi = [i["name"] for i in formula]
         casi = []
-        for combo in itertools.product(*[griglia(i) for i in cfg["inputs"]]):
+        for combo in itertools.product(*[griglia(i) for i in formula]):
             inputs = dict(zip(nomi, combo))
             valore = calcola_valore(cfg, inputs)
             casi.append({"inputs": inputs, "valore": valore, "valutazione": valuta(cfg, valore)})

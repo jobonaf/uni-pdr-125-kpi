@@ -454,6 +454,12 @@ SCELTE_INTERPRETATIVE = [
         "testo": "Nelle fasce 1 e 2 la norma indica quali indicatori sono «necessari». Lo strumento li legge come gli indicatori da rendicontare per quella scala dimensionale, non come indicatori che debbano avere esito «Sì»: l'unico criterio di raggiungimento è il punteggio complessivo di almeno il 60%.",
     },
     {
+        "id": "C4", "fasce": [1, 2, 3, 4],
+        "titolo": "Tendenza anno su anno verificata con i dati dell'anno precedente",
+        "riferimento": "Prospetto 6 (oc2, oc4-oc7) e Prospetto 7 (r1)",
+        "testo": "La norma chiede per oc2 e oc4-oc7 una crescita anno su anno fino alla parità e per r1 una differenza retributiva decrescente (nella cella di r1 compare «come per ogni indicatore»). Lo strumento verifica la tendenza solo per questi sei indicatori, confrontando la percentuale propria, non lo scarto dalla media di settore, con il valore dell'anno precedente (da storico o inserito): serve una crescita stretta, salvo parità (50%) già raggiunta; per r1 una differenza minore, salvo differenza già nulla. Con la tendenza non rispettata l'indicatore è «No» anche a soglia raggiunta; senza anno precedente la valutazione si sceglie a mano.",
+    },
+    {
         "id": "C7", "fasce": [1, 2],
         "titolo": "Punteggio d'area calcolato sugli indicatori applicabili",
         "riferimento": "§5.1 (ponderazione per il peso dell'area)",
@@ -517,23 +523,33 @@ CALCOLATORI_KPI = {
         "label": "Calcola % donne responsabili di unità organizzative",
         "inputs": [
             {"name": "donne_responsabili", "label": "Numero donne responsabili", "type": "int", "min": 0},
-            {"name": "totale_responsabili", "label": "Numero totale responsabili", "type": "int", "min": 1}
+            {"name": "totale_responsabili", "label": "Numero totale responsabili", "type": "int", "min": 1},
+            {"name": "perc_prec", "label": "% donne tra i responsabili, anno precedente", "type": "float", "min": 0.0, "max": 100.0, "storico": True}
         ],
         "formula": {"tipo": "percentuale", "parte": "donne_responsabili", "totale": "totale_responsabili"},
         "soglia": 40,
         "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 40},
-        "nota": "Criterio della norma: quota di donne tra i responsabili almeno pari al 40% e comunque in crescita anno su anno fino alla parità; il calcolatore verifica solo la quota. «Sì» se raggiunta, altrimenti «No»."
+        "tendenza": {
+            "etichetta": "% donne responsabili", "direzione": "crescita", "limite": 50.0,
+            "corrente": {"tipo": "risultato"}, "precedente": "perc_prec"
+        },
+        "nota": "Criterio della norma: quota di donne tra i responsabili almeno pari al 40% e comunque in crescita anno su anno fino alla parità. Il calcolatore confronta la quota con quella dell'anno precedente, precompilata dallo storico se c'è (scelta C4): crescita stretta, salvo parità (50%) già raggiunta. «Sì» solo se quota e tendenza sono rispettate, altrimenti «No». Se non c'è un anno precedente, scegli la valutazione a mano."
     },
     "r1": {
         "label": "Calcola gap retributivo per stesso livello/mansione",
         "inputs": [
             {"name": "retr_uomini", "label": "Retribuzione media uomini (€)", "type": "float", "min": 0.0},
-            {"name": "retr_donne", "label": "Retribuzione media donne (€)", "type": "float", "min": 0.0}
+            {"name": "retr_donne", "label": "Retribuzione media donne (€)", "type": "float", "min": 0.0},
+            {"name": "gap_prec", "label": "Differenza retributiva dell'anno precedente (%)", "type": "float", "storico": True}
         ],
         "formula": {"tipo": "gap_percentuale", "riferimento": "retr_uomini", "confronto": "retr_donne"},
         "soglia": 10,
         "valutazione": {"confronto": "minore", "soglia_si": 10},
-        "nota": "Criterio della norma: differenza retributiva inferiore al 10% a parità di mansione/ruolo e decrescente negli anni successivi; il calcolatore verifica solo la soglia. Dal computo vanno escluse le somme legate a prestazioni maggiori o diverse (straordinari, indennità, rimborsi vari). «Sì» se raggiunto, altrimenti «No»."
+        "tendenza": {
+            "etichetta": "differenza retributiva", "direzione": "decrescita", "limite": 0.0,
+            "corrente": {"tipo": "risultato"}, "precedente": "gap_prec"
+        },
+        "nota": "Criterio della norma: differenza retributiva inferiore al 10% a parità di mansione/ruolo e decrescente negli anni successivi. Il calcolatore confronta la differenza con quella dell'anno precedente, precompilata dallo storico se c'è (scelta C4): diminuzione stretta, salvo differenza già nulla. «Sì» solo se soglia e tendenza sono rispettate, altrimenti «No». Se non c'è un anno precedente, scegli la valutazione a mano. Dal computo vanno escluse le somme legate a prestazioni maggiori o diverse (straordinari, indennità, rimborsi vari)."
     },
     "ge4": {
         "label": "Calcola tasso di fruizione congedi di paternità obbligatori",
@@ -574,51 +590,71 @@ CALCOLATORI_KPI = {
         "label": "Calcola lo scarto delle donne sull'organico rispetto alla media di settore",
         "inputs": [
             {"name": "perc_donne", "label": "% donne sull'organico totale", "type": "float", "min": 0.0, "max": 100.0},
-            {"name": "media_settore", "label": "Media di settore (ATECO), % donne sull'organico", "type": "float", "min": 0.0, "max": 100.0}
+            {"name": "media_settore", "label": "Media di settore (ATECO), % donne sull'organico", "type": "float", "min": 0.0, "max": 100.0},
+            {"name": "perc_donne_prec", "label": "% donne sull'organico, anno precedente", "type": "float", "min": 0.0, "max": 100.0, "storico": True}
         ],
         "formula": {"tipo": "differenza", "a": "perc_donne", "b": "media_settore"},
         "soglia": 10,
         "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 10},
         "risultato": "Scarto rispetto alla media di settore (punti percentuali)",
-        "nota": "«Sì» se lo scarto è di almeno +10 punti percentuali, altrimenti «No». La media di settore va inserita da chi compila. Il Prospetto B.1 non riporta la % di donne sull'organico (ma quella con contratto a tempo indeterminato): usa il dato Istat, Rilevazione sulle Forze di lavoro, per il codice ATECO più disaggregato. La norma richiede anche che il valore sia in crescita anno su anno fino alla parità: il calcolatore verifica solo la soglia."
+        "tendenza": {
+            "etichetta": "% donne sull'organico", "direzione": "crescita", "limite": 50.0,
+            "corrente": {"tipo": "input", "nome": "perc_donne"}, "precedente": "perc_donne_prec"
+        },
+        "nota": "«Sì» se lo scarto è di almeno +10 punti percentuali, altrimenti «No». La media di settore va inserita da chi compila. Il Prospetto B.1 non riporta la % di donne sull'organico (ma quella con contratto a tempo indeterminato): usa il dato Istat, Rilevazione sulle Forze di lavoro, per il codice ATECO più disaggregato. La norma richiede anche la crescita anno su anno fino alla parità: il calcolatore la verifica sulla % donne dell'organico (non sullo scarto dalla media), confrontandola con l'anno precedente, precompilato dallo storico se c'è (scelta C4). Crescita stretta, salvo parità (50%) già raggiunta. «Sì» solo se soglia e tendenza sono rispettate. Se non c'è un anno precedente, scegli la valutazione a mano."
     },
     "oc4": {
         "label": "Calcola lo scarto delle donne dirigenti rispetto alla media di settore",
         "inputs": [
             {"name": "perc_dirigenti_donne", "label": "% donne tra i dirigenti", "type": "float", "min": 0.0, "max": 100.0},
-            {"name": "media_settore", "label": "Media di settore (ATECO), % donne tra i dirigenti", "type": "float", "min": 0.0, "max": 100.0, "benchmark": "donneDirigenti"}
+            {"name": "media_settore", "label": "Media di settore (ATECO), % donne tra i dirigenti", "type": "float", "min": 0.0, "max": 100.0, "benchmark": "donneDirigenti"},
+            {"name": "perc_dirigenti_donne_prec", "label": "% donne tra i dirigenti, anno precedente", "type": "float", "min": 0.0, "max": 100.0, "storico": True}
         ],
         "formula": {"tipo": "differenza", "a": "perc_dirigenti_donne", "b": "media_settore"},
         "soglia": 10,
         "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 10},
         "risultato": "Scarto rispetto alla media di settore (punti percentuali)",
-        "nota": "«Sì» se lo scarto è di almeno +10 punti percentuali, altrimenti «No». La media di settore si precompila dal Prospetto B.1 se scegli il settore ATECO, e si può modificare. La norma richiede anche che il valore sia in crescita anno su anno fino alla parità: il calcolatore verifica solo la soglia."
+        "tendenza": {
+            "etichetta": "% donne dirigenti", "direzione": "crescita", "limite": 50.0,
+            "corrente": {"tipo": "input", "nome": "perc_dirigenti_donne"}, "precedente": "perc_dirigenti_donne_prec"
+        },
+        "nota": "«Sì» se lo scarto è di almeno +10 punti percentuali, altrimenti «No». La media di settore si precompila dal Prospetto B.1 se scegli il settore ATECO, e si può modificare. La norma richiede anche la crescita anno su anno fino alla parità: il calcolatore la verifica sulla % di donne dirigenti (non sullo scarto dalla media), confrontandola con l'anno precedente, precompilato dallo storico se c'è (scelta C4). Crescita stretta, salvo parità (50%) già raggiunta. «Sì» solo se soglia e tendenza sono rispettate. Se non c'è un anno precedente, scegli la valutazione a mano."
     },
     "oc6": {
         "label": "Calcola lo scarto delle donne nella prima linea di riporto al Vertice",
         "inputs": [
             {"name": "donne_prima_linea", "label": "Numero di donne in riporto diretto al Vertice", "type": "int", "min": 0},
             {"name": "totale_prima_linea", "label": "Numero totale di persone in riporto diretto al Vertice", "type": "int", "min": 1},
-            {"name": "media_dirigenti_donne", "label": "Media di settore (ATECO), % donne tra i dirigenti", "type": "float", "min": 0.0, "max": 100.0, "benchmark": "donneDirigenti"}
+            {"name": "media_dirigenti_donne", "label": "Media di settore (ATECO), % donne tra i dirigenti", "type": "float", "min": 0.0, "max": 100.0, "benchmark": "donneDirigenti"},
+            {"name": "perc_prima_linea_prec", "label": "% donne in riporto al Vertice, anno precedente", "type": "float", "min": 0.0, "max": 100.0, "storico": True}
         ],
         "formula": {"tipo": "percentuale_meno_riferimento", "parte": "donne_prima_linea", "totale": "totale_prima_linea", "riferimento": "media_dirigenti_donne"},
         "soglia": 10,
         "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 10},
         "risultato": "Scarto rispetto alla % media di dirigenti donne (punti percentuali)",
-        "nota": "«Sì» se la % di donne in prima linea supera di almeno 10 punti percentuali la % media di dirigenti donne del settore, altrimenti «No». La norma richiede anche che il valore sia in crescita anno su anno fino alla parità: il calcolatore verifica solo la soglia."
+        "tendenza": {
+            "etichetta": "% donne in prima linea", "direzione": "crescita", "limite": 50.0,
+            "corrente": {"tipo": "percentuale", "parte": "donne_prima_linea", "totale": "totale_prima_linea"}, "precedente": "perc_prima_linea_prec"
+        },
+        "nota": "«Sì» se la % di donne in prima linea supera di almeno 10 punti percentuali la % media di dirigenti donne del settore, altrimenti «No». La norma richiede anche la crescita anno su anno fino alla parità: il calcolatore la verifica sulla % di donne in prima linea (non sullo scarto dalla media), confrontandola con l'anno precedente, precompilato dallo storico se c'è (scelta C4). Crescita stretta, salvo parità (50%) già raggiunta. «Sì» solo se soglia e tendenza sono rispettate. Se non c'è un anno precedente, scegli la valutazione a mano."
     },
     "oc7": {
         "label": "Calcola lo scarto delle donne con delega su budget",
         "inputs": [
             {"name": "donne_con_delega", "label": "Numero di donne con delega formale su budget", "type": "int", "min": 0},
             {"name": "totale_con_delega", "label": "Numero totale di persone con delega formale su budget", "type": "int", "min": 1},
-            {"name": "media_dirigenti_donne", "label": "Media di settore (ATECO), % donne tra i dirigenti", "type": "float", "min": 0.0, "max": 100.0, "benchmark": "donneDirigenti"}
+            {"name": "media_dirigenti_donne", "label": "Media di settore (ATECO), % donne tra i dirigenti", "type": "float", "min": 0.0, "max": 100.0, "benchmark": "donneDirigenti"},
+            {"name": "perc_con_delega_prec", "label": "% donne con delega su budget, anno precedente", "type": "float", "min": 0.0, "max": 100.0, "storico": True}
         ],
         "formula": {"tipo": "percentuale_meno_riferimento", "parte": "donne_con_delega", "totale": "totale_con_delega", "riferimento": "media_dirigenti_donne"},
         "soglia": 10,
         "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 10},
         "risultato": "Scarto rispetto alla % media di dirigenti donne (punti percentuali)",
-        "nota": "«Sì» se la % di donne con delega su budget supera di almeno 10 punti percentuali la % media di dirigenti donne del settore, altrimenti «No». La norma richiede anche che il valore sia in crescita anno su anno fino alla parità: il calcolatore verifica solo la soglia."
+        "tendenza": {
+            "etichetta": "% donne con delega", "direzione": "crescita", "limite": 50.0,
+            "corrente": {"tipo": "percentuale", "parte": "donne_con_delega", "totale": "totale_con_delega"}, "precedente": "perc_con_delega_prec"
+        },
+        "nota": "«Sì» se la % di donne con delega su budget supera di almeno 10 punti percentuali la % media di dirigenti donne del settore, altrimenti «No». La norma richiede anche la crescita anno su anno fino alla parità: il calcolatore la verifica sulla % di donne con delega (non sullo scarto dalla media), confrontandola con l'anno precedente, precompilato dallo storico se c'è (scelta C4). Crescita stretta, salvo parità (50%) già raggiunta. «Sì» solo se soglia e tendenza sono rispettate. Se non c'è un anno precedente, scegli la valutazione a mano."
     },
     "r2": {
         "label": "Calcola la differenza tra i tassi di promozione degli uomini e delle donne",

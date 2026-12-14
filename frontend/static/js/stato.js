@@ -69,6 +69,21 @@ function normalizza(catalogo, dati) {
   return { errori, avvisi, azienda, kpi_values };
 }
 
+// Dati dei calcolatori: solo calcolatori noti e solo input numerici.
+function puliscoCalcData(catalogo, calc_data) {
+  const out = {};
+  if (!oggetto(calc_data)) return out;
+  for (const [id, inp] of Object.entries(calc_data)) {
+    if (!catalogo.calcolatori[id] || !oggetto(inp)) continue;
+    const puliti = {};
+    for (const i of catalogo.calcolatori[id].inputs) {
+      if (typeof inp[i.name] === "number" && Number.isFinite(inp[i.name])) puliti[i.name] = inp[i.name];
+    }
+    out[id] = puliti;
+  }
+  return out;
+}
+
 /**
  * Valida e normalizza un file importato (o lo stato salvato nel browser).
  * Restituisce { ok, errori, avvisi, stato }: gli errori bloccano l'import, gli avvisi no
@@ -80,16 +95,7 @@ export function validaImport(catalogo, dati) {
   const stato = { azienda: n.azienda, kpi_values: n.kpi_values, calc_data: {}, storico: [] };
   const avvisi = [...n.avvisi];
 
-  if (oggetto(dati.calc_data)) {   // solo calcolatori noti e solo input numerici
-    for (const [id, inp] of Object.entries(dati.calc_data)) {
-      if (!catalogo.calcolatori[id] || !oggetto(inp)) continue;
-      const puliti = {};
-      for (const i of catalogo.calcolatori[id].inputs) {
-        if (typeof inp[i.name] === "number" && Number.isFinite(inp[i.name])) puliti[i.name] = inp[i.name];
-      }
-      stato.calc_data[id] = puliti;
-    }
-  }
+  stato.calc_data = puliscoCalcData(catalogo, dati.calc_data);
   if (Array.isArray(dati.storico)) {
     const visti = new Set();
     dati.storico.forEach((voce, i) => {
@@ -98,7 +104,9 @@ export function validaImport(catalogo, dati) {
       else if (visti.has(m.azienda.anno)) avvisi.push(`Anno ${m.azienda.anno} duplicato nello storico: ignorato`);
       else {
         avvisi.push(...m.avvisi.map((x) => `Storico ${m.azienda.anno}: ${x}`));
-        visti.add(m.azienda.anno); stato.storico.push({ azienda: m.azienda, kpi_values: m.kpi_values });
+        visti.add(m.azienda.anno);
+        const calc_data = puliscoCalcData(catalogo, voce.calc_data);     // opzionale: i file precedenti non lo hanno
+        stato.storico.push({ azienda: m.azienda, kpi_values: m.kpi_values, ...(Object.keys(calc_data).length ? { calc_data } : {}) });
       }
     });
     stato.storico.sort((a, b) => a.azienda.anno - b.azienda.anno);

@@ -48,7 +48,9 @@ Regole di punteggio (in `calcola_score_area`):
 |---|---|---|---|
 | `calcola_valore(config, inputs)` | configurazione del calcolatore (da `CALCOLATORI_KPI`), dict degli input | `float` | `formula.tipo`: `differenza`, `percentuale`, `gap_percentuale`, `quota_minoritaria`, `percentuale_meno_riferimento`, `differenza_di_percentuali` |
 | `valuta(config, valore)` | configurazione, valore calcolato | `"Sì"` o `"No"` | `valutazione.confronto`: `maggiore_uguale`, `minore` o `minore_uguale`, con `soglia_si`; un'eventuale `soglia_parziale` è ignorata; tolleranza di 1e-9 sui confronti con la soglia (3 su 9 vale esattamente 1/3) |
-| `calcola_kpi(kpi_id, inputs)` | id del KPI, dict degli input | `(valore, valutazione)` oppure `None` | `None` se il KPI non ha un calcolatore, manca un input (`None` o `""`) o c'è una divisione per zero |
+| `calcola_kpi(kpi_id, inputs)` | id del KPI, dict degli input | `(valore, valutazione)` oppure `None` | `None` se il KPI non ha un calcolatore, manca un input (`None` o `""`, compreso il valore dell'anno precedente dove la norma chiede la tendenza) o c'è una divisione per zero; «Sì» solo se la soglia è raggiunta e, dove prevista, la tendenza è rispettata |
+| `valore_tendenza(config, inputs)` | configurazione del calcolatore, input | `float` | valore dell'anno corrente da confrontare con quello precedente: un input, il risultato o una formula (es. la % donne, non lo scarto dalla media) |
+| `valuta_tendenza(config, inputs)` | configurazione del calcolatore, input | `dict` (`corrente`, `precedente`, `direzione`, `limite`, `rispettata`) oppure `None` | `None` se il calcolatore non prevede la tendenza; crescita rispettata se il valore supera quello precedente o ha già raggiunto la parità, decrescita se è minore o già a `limite` |
 
 ### `src/logic/catalogo.py`
 
@@ -65,6 +67,7 @@ Regole di punteggio (in `calcola_score_area`):
 Dove si trova oggi la validazione dei KPI:
 
 - **Valori ammessi**: `VALUTAZIONI` (`N/V`, `No`, `Sì`) è definito nel catalogo. La logica di scoring **non solleva errori** su un valore sconosciuto: lo tratta come non compilato. L'import del frontend (`stato.js`) converte un «Parziale» dei file precedenti in «Non valutato», conservando note e percentuale, e avvisa (anche per le annualità dello storico, indicando l'anno).
+- **Tendenza anno su anno (scelta C4)**: oc2, oc4, oc5, oc6, oc7 (crescita) e r1 (decrescita) hanno un blocco `tendenza` nel catalogo e un input «anno precedente» (`storico: true`). Il calcolatore dà «Sì» solo se soglia **e** tendenza sono rispettate; senza il valore dell'anno precedente non dà alcun esito (si sceglie la valutazione a mano). L'interfaccia lo precompila dalla voce di storico dell'anno − 1, che ora conserva anche `calc_data` (chiave opzionale: i file precedenti restano validi).
 - **Calcolatori**: i limiti dei campi (`min`, `max`) sono nel catalogo e li applica l'interfaccia; la logica protegge solo dai dati mancanti e dalla divisione per zero (`calcola_kpi` → `None`).
 - **Import di un file JSON** (versione Streamlit ≤ 0.2.0, rimossa; il frontend valida l'import in `stato.js`): controlla solo che esistano le chiavi `azienda` e `kpi_values`; non verifica gli id dei KPI né i valori. È un limite noto: nel frontend statico conviene validare l'import (id esistenti, valori ammessi, fascia 1–4).
 - **Coerenza del catalogo**: `tests/test_catalogo.py` controlla id univoci, pesi delle aree (somma 100), punti per area nelle fasce 3–4 (somma 100) e coppie di KPI mutuamente esclusive.
@@ -146,7 +149,9 @@ Le funzioni JavaScript ricevono il catalogo (`kpi-catalog.json`) come primo argo
 | `scoring.init_kpi_values()` | `initKpiValues(catalogo)` | — |
 | `calcolatori.calcola_valore(config, inputs)` | `calcolaValore(config, inputs)` | — |
 | `calcolatori.valuta(config, valore)` | `valuta(config, valore)` | — |
-| `calcolatori.calcola_kpi(kpi_id, inputs)` | `calcolaKpi(catalogo, kpiId, inputs)` | restituisce `{valore, valutazione}` invece di una tupla; `null` anche con `NaN` o risultato non finito |
+| `calcolatori.valore_tendenza(config, inputs)`, `calcolatori.valuta_tendenza(config, inputs)` | `valoreTendenza(config, inputs)`, `valutaTendenza(config, inputs)` | stesso risultato; `None` → `null` (golden: `tests/fixtures/calcolatori_tendenza_golden.json`) |
+| — (versione Streamlit: nessuna tendenza) | `descriviTendenza(config, tendenza)`, `valorePrecedenteDaStorico(catalogo, kpiId, storico, anno)` | solo JavaScript: testo della verifica («45% contro 38% dell'anno precedente → crescita rispettata») e valore dell'anno − 1 ricavato dai dati del calcolatore conservati nello storico (precisione piena; `null` se manca) |
+| `calcolatori.calcola_kpi(kpi_id, inputs)` | `calcolaKpi(catalogo, kpiId, inputs)` | restituisce `{valore, valutazione, soglia, tendenza}` invece di una tupla; `null` anche con `NaN` o risultato non finito |
 | `catalogo.trova_kpi`, `formatta_fasce`, `nota_equivalente` | `trovaKpi(catalogo, kpiId)`, `formattaFasce(fasce)`, `notaEquivalente(catalogo, kpi)` | stesse stringhe, verificate con `tests/fixtures/note_equivalenti.json` |
 | — (la UI confronta con `SOGLIA_CERTIFICAZIONE`) | `certificabile(catalogo, scoreGlobale)` | solo JavaScript |
 | — (versione Streamlit: confronto calcolato nella UI) | `confrontaAnni(catalogo, corrente, riferimento)`, `variazioneKpi(da, a)` | solo JavaScript (`confronto.js`): score globale, per area e per KPI di due annualità; `variazioneKpi` ordina `No` < `Sì` e restituisce `nd` se uno dei due valori è `N/V` |

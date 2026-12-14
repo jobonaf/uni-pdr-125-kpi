@@ -103,6 +103,24 @@ riusabile lato client. `src/logic/calcolatori.py` ne interpreta `formula`
 (`maggiore_uguale`, `minore`, `minore_uguale`). Livelli `data` e `logic` non importano Streamlit
 (verificato da `tests/test_calcolatori.py`).
 
+**Tendenza anno su anno (scelta C4).** Dove la norma la chiede (oc2, oc4, oc5, oc6, oc7: crescita; r1: decrescita) il
+calcolatore ha un blocco `tendenza` e un input in più, flaggato `"storico": true`:
+
+```python
+"tendenza": {
+    "etichetta": "% donne sull'organico",
+    "direzione": "crescita",                       # "crescita" | "decrescita"
+    "limite": 50.0,                                # parità: oltre non si chiede più la crescita (per la decrescita: differenza già nulla)
+    "corrente": {"tipo": "input", "nome": "perc_donne"},   # o {"tipo": "risultato"} o una formula (parte/totale)
+    "precedente": "perc_donne_prec",               # nome dell'input con il valore dell'anno precedente
+}
+```
+
+L'input `precedente` è richiesto (senza, il calcolatore non dà esito: si sceglie la valutazione a mano) e l'interfaccia lo
+precompila dalla voce di storico dell'anno − 1. Per questo ogni voce di `storico` del file può avere la chiave opzionale
+`calc_data` (stessa forma di quella dell'anno corrente); i file precedenti, senza, restano validi. Cambiando l'anno,
+l'interfaccia azzera gli input `storico` perché si ricavino di nuovo dallo storico.
+
 ## Esportazione per il frontend statico
 
 `scripts/export_catalog.py` serializza il catalogo (`src/data/export_catalog.py`) in

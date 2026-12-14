@@ -1,6 +1,6 @@
 // frontend/static/js/app.js — interfaccia (DOM). La logica è in scoring.js e stato.js.
 import { calcolaScoreArea, calcolaScoreGlobale, calcolaKpiNonCompilati, kpiApplicabile, certificabile, quotaRaggiunta, tassoValido } from "./scoring.js";
-import { calcolaKpi, descriviCalcolo } from "./calcolatori.js";
+import { calcolaKpi, descriviCalcolo, descriviTendenza, valorePrecedenteDaStorico } from "./calcolatori.js";
 import { confrontaAnni } from "./confronto.js";
 import { benchmarkAteco, notaEquivalente, trovaAteco } from "./catalogo.js";
 import { distribuzioneValutazioni, puntiRadar } from "./grafici.js";
@@ -78,7 +78,7 @@ function vistaOrg() {
     return el("div", { class: "col-md-4 mb-3" },
       el("div", { class: "d-flex align-items-center" }, el("label", { for: id, class: "form-label mb-0" }, etichetta), pulsante), riquadro,
       el("input", { id, type: tipo, class: "form-control", value: a[chiave],
-        oninput: (e) => { a[chiave] = tipo === "number" ? Number(e.target.value) : e.target.value; salva(); } }));
+        oninput: (e) => { a[chiave] = tipo === "number" ? Number(e.target.value) : e.target.value; if (chiave === "anno") azzeraAnnoPrecedente(); salva(); } }));
   };
   return el("section", {},
     el("h1", { class: "h3" }, "Dati dell'organizzazione"),
@@ -99,6 +99,13 @@ function vistaOrg() {
   );
 }
 
+// Cambiando anno, il valore «anno precedente» dei calcolatori con tendenza (C4) non vale più: si ricava di nuovo dallo storico.
+function azzeraAnnoPrecedente() {
+  for (const [kid, dati] of Object.entries(stato.calc_data)) {
+    for (const i of catalogo.calcolatori[kid]?.inputs ?? []) if (i.storico) delete dati[i.name];
+  }
+}
+
 // ge4 e ge5 (scelta C8): i punti sono proporzionali al tasso raggiunto; `percentuale` è la fonte, `valore` ne deriva.
 const progressivo = (k) => k.punteggio === "proporzionale";
 const percentuale = (q) => `${Math.round(q * 1000) / 10}%`;
@@ -117,8 +124,15 @@ function calcolatore(k, v) {
   const cfg = catalogo.calcolatori[k.id];
   if (!cfg) return null;
   const dati = () => stato.calc_data[k.id] ?? {};   // la voce si crea solo quando l'utente scrive
-  const predefinito = (i) => (i.benchmark ? benchmarkAteco(catalogo, stato.azienda.ateco, i.benchmark) : null);
+  const predefinito = (i) => (i.benchmark ? benchmarkAteco(catalogo, stato.azienda.ateco, i.benchmark)
+    : i.storico ? valorePrecedenteDaStorico(catalogo, k.id, stato.storico, stato.azienda.anno) : null);
   const suggerimento = (i) => {
+    if (i.storico) {      // valore dell'anno precedente per la tendenza (C4): dallo storico, se c'è
+      const anno = stato.azienda.anno - 1;
+      return el("div", { class: "small text-muted mb-1" }, predefinito(i) !== null
+        ? `Valore del ${anno} ricavato dallo storico: modificalo se serve.`
+        : `Nessun dato del ${anno} nello storico: inseriscilo tu. Se è il primo anno di rendicontazione, scegli la valutazione a mano.`);
+    }
     if (!i.benchmark) return null;
     const at = trovaAteco(catalogo, stato.azienda.ateco);
     const testo = !at ? "Scegli il settore ATECO nei dati dell'organizzazione per precompilare la media di settore (Prospetto B.1), oppure inseriscila tu."
@@ -147,7 +161,8 @@ function calcolatore(k, v) {
     document.getElementById(`v-${k.id}`).value = r.valutazione;
     render_nav();                                   // aggiorna «N di M compilati» e il conteggio
     if (progressivo(k)) aggiornaProgressivo(k, v);
-    esito.textContent = `${cfg.risultato ?? "Valore calcolato"}: ${v.percentuale} → ${progressivo(k) ? riepilogoProgressivo(k, v) : r.valutazione}`;
+    esito.textContent = `${cfg.risultato ?? "Valore calcolato"}: ${v.percentuale} → ${progressivo(k) ? riepilogoProgressivo(k, v) : r.valutazione}`
+      + (r.tendenza ? ` · ${descriviTendenza(cfg, r.tendenza)}${r.soglia === "Sì" && r.valutazione === "No" ? " (soglia raggiunta, ma tendenza non rispettata)" : ""}` : "");
   };
   return el("details", { class: "mt-2" }, el("summary", { class: "small" }, "Calcolatore"),
     el("p", { class: "small fw-bold mt-2 mb-2" }, cfg.label), campi,
@@ -307,6 +322,7 @@ function dettagliReport(k, v) {
   const c = v.percentuale ? descriviCalcolo(catalogo, k.id, stato.calc_data[k.id], v.valore) : null;   // percentuale piena = calcolo applicato
   if (c) nodi.push(el("div", { class: "small mt-1" }, el("strong", {}, "Calcolo:"),
     el("ul", { class: "mb-0 ps-3" }, c.dati.map((d) => el("li", {}, `${d.etichetta}: ${d.valore}`))),
+    c.tendenza ? el("div", {}, `Tendenza: ${c.tendenza}`) : null,
     el("div", {}, `${c.etichetta}: ${c.valore.toFixed(1)} → ${progressivo(k) ? riepilogoProgressivo(k, v) : c.valutazione}`, c.sceltaAMano ? ` (valutazione scelta a mano: ${lab(v.valore)})` : "")));
   else if (v.percentuale) nodi.push(riga("Valore indicato", v.percentuale));
   if (v.note) nodi.push(riga("Note / evidenze", v.note));
@@ -350,7 +366,7 @@ function vistaConf() {
     const anno = stato.azienda.anno;
     if (sto.some((e) => e.azienda.anno === anno)) messaggio = { tipo: "warning", testo: `L'anno ${anno} è già presente nello storico.` };
     else {
-      sto.push(structuredClone({ azienda: stato.azienda, kpi_values: stato.kpi_values }));
+      sto.push(structuredClone({ azienda: stato.azienda, kpi_values: stato.kpi_values, calc_data: stato.calc_data }));
       sto.sort((x, y) => x.azienda.anno - y.azienda.anno); salva();
       messaggio = { tipo: "success", testo: `Anno ${anno} salvato nello storico.` };
     }
@@ -384,7 +400,7 @@ function vistaConf() {
     [...sto].reverse().map((e) => el("div", { class: "d-flex align-items-center gap-2 mb-2" },
       el("span", { class: "me-auto" }, `${e.azienda.anno} — ${e.azienda.nome || "—"} — ${score(e).toFixed(1)}%`),
       el("button", { class: "btn btn-sm btn-outline-primary", type: "button", "data-foco": `carica-${e.azienda.anno}`, onclick: () => {
-        stato.azienda = structuredClone(e.azienda); stato.kpi_values = structuredClone(e.kpi_values); stato.calc_data = {};
+        stato.azienda = structuredClone(e.azienda); stato.kpi_values = structuredClone(e.kpi_values); stato.calc_data = structuredClone(e.calc_data ?? {});
         salva(); messaggio = { tipo: "success", testo: `Anno ${e.azienda.anno} caricato come annualità corrente.` }; render(); } }, "Carica"),
       el("button", { class: "btn btn-sm btn-outline-danger", type: "button", "data-foco": `elimina-${e.azienda.anno}`, onclick: () => {
         if (confirm(`Eliminare ${e.azienda.anno} dallo storico?`)) { stato.storico = stato.storico.filter((x) => x !== e); salva(); render(); document.getElementById("salva-anno")?.focus(); } } }, "Elimina"))));

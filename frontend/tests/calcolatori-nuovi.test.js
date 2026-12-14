@@ -26,8 +26,8 @@ test("calcolati a mano: g5 sulla soglia di 1/3, oc2 sulla soglia di +10, r2 con 
   assert.equal(calcolaKpi(catalogo, "g5", { donne_cda: 3, uomini_cda: 6 }).valutazione, "Sì");
   assert.equal(calcolaKpi(catalogo, "g5", { donne_cda: 2, uomini_cda: 6 }).valutazione, "No");
   assert.equal(calcolaKpi(catalogo, "g5", { donne_cda: 0, uomini_cda: 0 }), null);
-  assert.equal(calcolaKpi(catalogo, "oc2", { perc_donne: 43, media_settore: 33 }).valutazione, "Sì");
-  assert.equal(calcolaKpi(catalogo, "oc2", { perc_donne: 42.5, media_settore: 33 }).valutazione, "No");
+  assert.equal(calcolaKpi(catalogo, "oc2", { perc_donne: 43, media_settore: 33, perc_donne_prec: 0 }).valutazione, "Sì");
+  assert.equal(calcolaKpi(catalogo, "oc2", { perc_donne: 42.5, media_settore: 33, perc_donne_prec: 0 }).valutazione, "No");
   const r2 = calcolaKpi(catalogo, "r2", { promossi_uomini: 1, totale_uomini: 3, promosse_donne: 2, totale_donne: 6 });
   assert.ok(Math.abs(r2.valore) < 1e-9 && r2.valutazione === "Sì");
 });

@@ -35,6 +35,9 @@ def test_calcolatore(pagina):
     assert "Compila tutti i campi" in p.locator(box + " [role=status]").inner_text()
     p.fill("#c-r1-retr_uomini", "30000"); p.fill("#c-r1-retr_donne", "27000")
     p.locator(box + " button").click()
+    assert "Compila tutti i campi" in p.locator(box + " [role=status]").inner_text()      # manca la differenza dell'anno precedente
+    assert "Nessun dato del 2025 nello storico" in p.locator(box).inner_text()
+    p.fill("#c-r1-gap_prec", "20"); p.locator(box + " button").click()
     assert p.input_value("#v-r1") == "No"           # 10% non è inferiore al 10%: soglia non raggiunta
     assert "10.0" in p.locator(box + " [role=status]").inner_text()
 
@@ -232,10 +235,11 @@ def test_calcolatori_oc2_g5_r2(pagina):
     box = "details.mt-2:has(#c-oc2-perc_donne)"
     p.locator(box + " > summary").click()
     assert "«Sì» se" in p.locator(box).inner_text() and "Parziale" not in p.locator(box).inner_text()
-    p.fill("#c-oc2-perc_donne", "45"); p.fill("#c-oc2-media_settore", "33"); p.locator(box + " button").click()
+    p.fill("#c-oc2-perc_donne", "45"); p.fill("#c-oc2-media_settore", "33"); p.fill("#c-oc2-perc_donne_prec", "40"); p.locator(box + " button").click()
     assert p.input_value("#v-oc2") == "Sì"
     assert "1 di 5 compilati" in p.locator(NAV + ' button:has-text("Opportunità")').inner_text()      # il conteggio dell'area si aggiorna
     assert "Scarto rispetto alla media di settore (punti percentuali): 12.0 → Sì" in p.locator(box + " [role=status]").inner_text()
+    assert "45% contro 40% dell'anno precedente → crescita rispettata" in p.locator(box + " [role=status]").inner_text()
 
     area(p, "governance")
     box = "details.mt-2:has(#c-g5-donne_cda)"
@@ -260,7 +264,7 @@ def test_rapporto_con_calcoli_e_note_solo_dove_esistono(pagina, contesto, url, t
     vai(p, "Compilazione"); area(p, "crescita")
     box = "details.mt-2:has(#c-oc2-perc_donne)"
     p.locator(box + " > summary").click()
-    p.fill("#c-oc2-perc_donne", "45"); p.fill("#c-oc2-media_settore", "33"); p.locator(box + " button").click()
+    p.fill("#c-oc2-perc_donne", "45"); p.fill("#c-oc2-media_settore", "33"); p.fill("#c-oc2-perc_donne_prec", "40"); p.locator(box + " button").click()
     p.locator("textarea[aria-label^='Note: ']").first.fill("Dati HR 2026")           # nota sul primo indicatore dell'area
     vai(p, "Report")
     for tabella in p.locator("section table").all():
@@ -268,6 +272,7 @@ def test_rapporto_con_calcoli_e_note_solo_dove_esistono(pagina, contesto, url, t
     corpo = p.inner_text("main")
     assert "Valore indicato" not in corpo and corpo.count("Calcolo:") == 1 and corpo.count("Note / evidenze:") == 1
     assert "% donne sull'organico totale: 45" in corpo and "Scarto rispetto alla media di settore (punti percentuali): 12.0 → Sì" in corpo
+    assert "Tendenza: % donne sull'organico: 45% contro 40% dell'anno precedente → crescita rispettata" in corpo
     assert "valutazione scelta a mano" not in corpo and "Dati HR 2026" in corpo
     # se la valutazione viene cambiata a mano dopo il calcolo, il rapporto lo dice
     vai(p, "Compilazione"); area(p, "crescita"); p.select_option("#v-oc2", "No")
@@ -298,7 +303,7 @@ def test_ateco_precompila_la_media_di_settore(pagina):
     p.locator(box + " > summary").click()
     assert p.input_value("#c-oc4-media_settore") == "17"
     assert "Prospetto B.1" in p.locator(box).inner_text() and "Servizi di informazione e comunicazione" in p.locator(box).inner_text()
-    p.fill("#c-oc4-perc_dirigenti_donne", "30"); p.locator(box + " button").click()
+    p.fill("#c-oc4-perc_dirigenti_donne", "30"); p.fill("#c-oc4-perc_dirigenti_donne_prec", "25"); p.locator(box + " button").click()
     assert p.input_value("#v-oc4") == "Sì" and "13.0 → Sì" in p.locator(box + " [role=status]").inner_text()
     vai(p, "Report")
     assert "Media di settore (ATECO), % donne tra i dirigenti: 17" in p.inner_text("main") and "(ATECO J)" in p.inner_text("main")
@@ -382,4 +387,35 @@ def test_rapporto_fasce_1_e_2_dichiara_le_scelte_su_necessario_e_punteggio_d_are
     corpo = p.inner_text("main")
     assert "«Necessario» vale come obbligo di rendicontare" in corpo and "Punteggio d'area calcolato sugli indicatori applicabili" in corpo
     assert "Punti proporzionali al tasso per ge4 e ge5" not in corpo
+    assert not p.errori
+
+
+def test_tendenza_con_il_valore_dell_anno_precedente_precompilato_dallo_storico(pagina):
+    """Scelta C4: la tendenza cambia l'esito e l'anno precedente si ricava dallo storico, che conserva i dati dei calcolatori."""
+    p = pagina
+    p.fill("#anno", "2025")
+    vai(p, "Compilazione"); area(p, "crescita")
+    box = "details.mt-2:has(#c-oc5-donne_responsabili)"
+    p.locator(box + " > summary").click()
+    p.fill("#c-oc5-donne_responsabili", "4"); p.fill("#c-oc5-totale_responsabili", "10"); p.fill("#c-oc5-perc_prec", "30")
+    p.locator(box + " button").click()
+    assert p.input_value("#v-oc5") == "Sì"                                          # 40% e in crescita su 30%
+    vai(p, "Confronto"); p.click("text=Salva l'anno 2025")
+    vai(p, "Organizzazione"); p.fill("#anno", "2026")
+    vai(p, "Compilazione"); area(p, "crescita")
+    p.locator(box + " > summary").click()
+    assert p.input_value("#c-oc5-perc_prec") == "40"                                         # 4 su 10 del 2025, non il «30» inserito allora
+    assert "Valore del 2025 ricavato dallo storico" in p.locator(box).inner_text()
+    p.fill("#c-oc5-donne_responsabili", "4"); p.fill("#c-oc5-totale_responsabili", "10")      # stessa quota del 2025: nessuna crescita
+    p.locator(box + " button").click()
+    assert p.input_value("#v-oc5") == "No"
+    testo = p.locator(box + " [role=status]").inner_text()
+    assert "soglia raggiunta, ma tendenza non rispettata" in testo and "crescita non rispettata" in testo
+    p.fill("#c-oc5-donne_responsabili", "5"); p.locator(box + " button").click()              # 50%: cresce e raggiunge la parità
+    assert p.input_value("#v-oc5") == "Sì"
+    vai(p, "Report"); assert "Tendenza: % donne responsabili: 50% contro 40% dell'anno precedente → crescita rispettata" in p.inner_text("main")
+    # caricando l'annualità dallo storico tornano anche i dati del calcolatore
+    vai(p, "Confronto"); p.click("text=Carica"); vai(p, "Compilazione"); area(p, "crescita")
+    p.locator(box + " > summary").click()
+    assert p.input_value("#c-oc5-totale_responsabili") == "10" and p.input_value("#c-oc5-perc_prec") == "30"
     assert not p.errori

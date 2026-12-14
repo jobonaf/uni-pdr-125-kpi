@@ -7,6 +7,14 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Modificato (C4 risolta: tendenza anno su anno con lo storico)
+
+- **La tendenza ora cambia l'esito.** Per oc2, oc4, oc5, oc6, oc7 (crescita «fino alla parità») e r1 (differenza decrescente) il calcolatore dà «Sì» solo se la soglia **e** la tendenza sono rispettate; la nota di ciascuno non dice più «verifica solo la soglia». Il valore dell'anno precedente è un input **richiesto** del calcolatore e viene **precompilato dallo storico**; senza di esso il calcolatore non dà esito e la valutazione si sceglie a mano (primo anno di rendicontazione)
+- **Storico:** ogni annualità salvata conserva anche i dati dei calcolatori (`calc_data`, chiave opzionale: i file precedenti restano validi) e «Carica» li ripristina. La voce dell'anno − 1 fornisce il valore: `valorePrecedenteDaStorico` (precisione piena, niente arrotondamenti); cambiando anno gli input «anno precedente» si azzerano e si ricavano di nuovo
+- **Letture dello strumento, non verificate con UNI** (tracciate in `docs/conformita-norma.md`, `SCELTE_INTERPRETATIVE` e nel rapporto, ora anche per le fasce 1 e 2 e 3 e 4): si confronta la **percentuale propria** (non lo scarto dalla media di settore, che cambia ogni anno); la crescita è **stretta**, salvo **parità (50%)** già raggiunta; per r1 la differenza deve diminuire, salvo che sia già nulla; la tendenza è verificata solo per questi sei indicatori, anche se nella cella di r1 compare «come per ogni indicatore»
+- Logica: `valore_tendenza`, `valuta_tendenza` (Python) e `valoreTendenza`, `valutaTendenza`, `descriviTendenza`, `valorePrecedenteDaStorico` (JavaScript), con nuove fixture golden (`calcolatori_tendenza_golden.json`, generata da `scripts/export_golden_calcolatori_tendenza.py`); i golden storici sono invariati. L'esito del calcolatore mostra la tendenza e dice quando «la soglia è raggiunta, ma la tendenza non è rispettata»; il rapporto riporta la riga «Tendenza»
+- Tolta la bozza dell'issue C4 (restano C5 e C6)
+
 ### Modificato (C8 risolta: punti proporzionali per ge4 e ge5, scelta tracciata)
 
 - **ge4 e ge5 non sono più «Sì» solo al 100%.** Il Prospetto 8 (§5.7, p. 28) dice che si considerano «progressivamente raggiunti» avvicinandosi al 100%, mentre il §5.1 parla di raggiungimento «o meno» e nessuna formula è data. **Scelta interpretativa** del referente del progetto (non verificata con UNI): i punti sono **proporzionali al tasso raggiunto**, limitato a 0–100% (90% = 90% dei punti). Nuovo campo `punteggio: "proporzionale"` sui due indicatori; in `percentuale` sta il tasso, e la valutazione ne deriva («Sì» al 100%, altrimenti «No»); senza tasso valgono «Sì» = 100% e «No» = 0. Per gli altri indicatori `percentuale` non incide sul punteggio. Python (`quota_raggiunta`, `tasso_valido`) e JavaScript restano allineati dalle fixture golden, ora con scenari sui tassi
