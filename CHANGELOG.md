@@ -7,6 +7,10 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Modificato (C5 risolta: «pari» letto come «uguale o superiore»)
+
+- Decisione del referente del progetto, con una lettura dello strumento non verificata con UNI: per r2 e r3 «pari» vale come **«uguale o superiore»** (un tasso più alto per le donne non è uno svantaggio) e il confronto usa i **totali**, non i singoli livelli funzionali. Il calcolo non cambia; la scelta è ora tracciata in `docs/conformita-norma.md`, in `SCELTE_INTERPRETATIVE` (C5, per le fasce 3 e 4, quindi nel rapporto) e nelle note dei calcolatori. Un calcolatore per livello resta possibile in futuro. Tolta la bozza dell'issue C5 (resta la C6)
+
 ### Modificato (C4 risolta: tendenza anno su anno con lo storico)
 
 - **La tendenza ora cambia l'esito.** Per oc2, oc4, oc5, oc6, oc7 (crescita «fino alla parità») e r1 (differenza decrescente) il calcolatore dà «Sì» solo se la soglia **e** la tendenza sono rispettate; la nota di ciascuno non dice più «verifica solo la soglia». Il valore dell'anno precedente è un input **richiesto** del calcolatore e viene **precompilato dallo storico**; senza di esso il calcolatore non dà esito e la valutazione si sceglie a mano (primo anno di rendicontazione)

@@ -787,6 +787,16 @@
       "testo": "La norma chiede per oc2 e oc4-oc7 una crescita anno su anno fino alla parità e per r1 una differenza retributiva decrescente (nella cella di r1 compare «come per ogni indicatore»). Lo strumento verifica la tendenza solo per questi sei indicatori, confrontando la percentuale propria, non lo scarto dalla media di settore, con il valore dell'anno precedente (da storico o inserito): serve una crescita stretta, salvo parità (50%) già raggiunta; per r1 una differenza minore, salvo differenza già nulla. Con la tendenza non rispettata l'indicatore è «No» anche a soglia raggiunta; senza anno precedente la valutazione si sceglie a mano."
     },
     {
+      "id": "C5",
+      "fasce": [
+        3,
+        4
+      ],
+      "titolo": "«Pari» letto come «uguale o superiore», sui totali (r2 e r3)",
+      "riferimento": "Prospetto 7, indicatori 2 e 3 (§5.6)",
+      "testo": "Per r2 e r3 la norma chiede che la percentuale di donne promosse, o con retribuzione variabile, sia «pari» a quella degli uomini; per r2 aggiunge di considerare i diversi livelli funzionali e non il valore assoluto. Lo strumento assegna «Sì» se la percentuale delle donne è uguale o superiore a quella degli uomini, perché un tasso più alto per le donne non è una disparità a loro svantaggio, e confronta i totali dell'organizzazione, non livello per livello: per r2 la verifica per livello si fa ripetendo il calcolo e scegliendo la valutazione a mano."
+    },
+    {
       "id": "C7",
       "fasce": [
         1,
@@ -1295,7 +1305,7 @@
         "soglia_si": 0
       },
       "risultato": "Tasso uomini meno tasso donne (punti percentuali; positivo = donne svantaggiate)",
-      "nota": "«Sì» se il tasso di promozione delle donne è uguale o superiore a quello degli uomini, altrimenti «No». Il calcolo usa i totali; il testo dell'indicatore parla di parità «per livello»: per verificarla livello per livello ripeti il calcolo per ciascun livello e scegli la valutazione a mano."
+      "nota": "«Sì» se il tasso di promozione delle donne è uguale o superiore a quello degli uomini, altrimenti «No». Il calcolo usa i totali e legge «pari» come «uguale o superiore» (scelta C5); il testo dell'indicatore parla di parità «per livello»: per verificarla livello per livello ripeti il calcolo per ciascun livello e scegli la valutazione a mano."
     },
     "r3": {
       "label": "Calcola la differenza nell'accesso alla remunerazione variabile",
@@ -1338,7 +1348,7 @@
         "soglia_si": 0
       },
       "risultato": "% uomini meno % donne con remunerazione variabile (punti percentuali; positivo = donne svantaggiate)",
-      "nota": "«Sì» se la % di donne con remunerazione variabile è uguale o superiore a quella degli uomini, altrimenti «No»."
+      "nota": "«Sì» se la % di donne con remunerazione variabile è uguale o superiore a quella degli uomini (la norma dice «pari»: scelta C5), altrimenti «No»."
     }
   },
   "ateco": [
