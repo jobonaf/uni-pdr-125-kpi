@@ -38,22 +38,36 @@ frontend/                   # sito statico pubblicato su GitHub Pages
 ```python
 {
     "id": "c1",                    # identificatore univoco
-    "punti": 20,                   # punteggio massimo
-    "tipo": "qualitativo",         # "qualitativo" | "quantitativo"
-    "testo": "...",                # testo breve per UI
-    "descrizione": "...",          # testo esteso normativo
-    "fasceRichieste": [1, 2, 3, 4], # fasce dimensionali applicabili
-    "soglia": "...",               # solo per KPI quantitativi
-    "equivalente": "oc2"           # opzionale: altro KPI della coppia mutuamente esclusiva
+    "numero": 1,                   # numero dell'indicatore nel prospetto della norma
+    "punti": 20,                   # punteggio massimo (colonna «Punti»)
+    "tipo": "qualitativo",         # "qualitativo" | "quantitativo" (colonna «Tipologia»)
+    "testo": "...",                # titolo breve per l'interfaccia (sintesi con parole nostre)
+    "descrizione": "...",          # che cosa misura, in sintesi
+    "misurazione": "...",          # colonna «Modalità di misurazione»: Sì/No oppure la regola quantitativa
+    "fonte": "Interna",            # colonna «Fonte»: Interna, Istat, INPS e dati interni, normativa
+    "nota": "...",                 # opzionale: nota del prospetto
+    "soglia": "...",               # solo per KPI quantitativi: soglia in breve
+    "necessarioFasce": [1, 2],     # fasce 1-2 in cui la norma lo dichiara «necessario»
+    "soloFasce": [1, 2],           # opzionale: fasce a cui la norma lo limita («applicabile solo a…»)
+    "punteggio": "proporzionale",  # opzionale (solo ge4, ge5, scelta C8): punti = punti × tasso in `percentuale`; assente = Sì/No
+    "interpretazione": "...",      # opzionale: la scelta interpretativa dello strumento, mostrata nella scheda
+    "equivalente": "oc2",          # opzionale: altro KPI della coppia mutuamente esclusiva
+    "fasceRichieste": [1, 2, 3, 4] # DERIVATO da soloFasce e necessarioFasce (non si scrive a mano)
 }
 ```
+
+Fasce 3 e 4: tutti gli indicatori (salvo «applicabile solo a…»). Fasce 1 e 2: solo i necessari (§5.1).
+`KPI_DA_RENDICONTARE_PER_FASCIA` deriva a sua volta da `necessarioFasce`. Ogni area ha anche `paragrafo`,
+`prospetto` e `nomeNorma` (nome ufficiale). Il catalogo ha anche `SCELTE_INTERPRETATIVE` (C2, C7, C8: dove la norma è
+ambigua o silente, con riferimento al paragrafo e fasce a cui si applicano), esportate nel JSON come `scelteInterpretative`
+e riportate nel rapporto. Il confronto con la norma è in `tests/test_conformita_norma.py`.
 
 ### Struttura di `kpi_values` (session state)
 
 ```python
 {
     "c1": {
-        "valore": "Sì",      # "Sì" | "No" | "Parziale" | "N/V"
+        "valore": "Sì",      # "Sì" | "No" | "N/V"
         "note": "...",        # evidenze documentali
         "percentuale": "38.5" # solo per KPI quantitativi
     },
@@ -86,15 +100,33 @@ frontend/                   # sito statico pubblicato su GitHub Pages
 (input, tipo di formula, soglie), senza funzioni: è quindi serializzabile in JSON e
 riusabile lato client. `src/logic/calcolatori.py` ne interpreta `formula`
 (`differenza`, `percentuale`, `gap_percentuale`, `quota_minoritaria`, `percentuale_meno_riferimento`, `differenza_di_percentuali`) e `valutazione`
-(`maggiore_uguale`, `minore`, `minore_uguale`; `soglia_parziale` facoltativa). Livelli `data` e `logic` non importano Streamlit
+(`maggiore_uguale`, `minore`, `minore_uguale`). Livelli `data` e `logic` non importano Streamlit
 (verificato da `tests/test_calcolatori.py`).
+
+**Tendenza anno su anno (scelta C4).** Dove la norma la chiede (oc2, oc4, oc5, oc6, oc7: crescita; r1: decrescita) il
+calcolatore ha un blocco `tendenza` e un input in più, flaggato `"storico": true`:
+
+```python
+"tendenza": {
+    "etichetta": "% donne sull'organico",
+    "direzione": "crescita",                       # "crescita" | "decrescita"
+    "limite": 50.0,                                # parità: oltre non si chiede più la crescita (per la decrescita: differenza già nulla)
+    "corrente": {"tipo": "input", "nome": "perc_donne"},   # o {"tipo": "risultato"} o una formula (parte/totale)
+    "precedente": "perc_donne_prec",               # nome dell'input con il valore dell'anno precedente
+}
+```
+
+L'input `precedente` è richiesto (senza, il calcolatore non dà esito: si sceglie la valutazione a mano) e l'interfaccia lo
+precompila dalla voce di storico dell'anno − 1. Per questo ogni voce di `storico` del file può avere la chiave opzionale
+`calc_data` (stessa forma di quella dell'anno corrente); i file precedenti, senza, restano validi. Cambiando l'anno,
+l'interfaccia azzera gli input `storico` perché si ricavino di nuovo dallo storico.
 
 ## Esportazione per il frontend statico
 
 `scripts/export_catalog.py` serializza il catalogo (`src/data/export_catalog.py`) in
 `frontend/static/data/kpi-catalog.json`, che il frontend JavaScript (issue #20) usa come
-unica fonte dei dati. I parametri di scoring (soglia di certificazione, fattore per
-"Parziale", valutazioni ammesse) vivono in `kpi_catalog.py` e sono esportati nella sezione
+unica fonte dei dati. I parametri di scoring (soglia di certificazione e
+valutazioni ammesse: Sì, No, N/V) vivono in `kpi_catalog.py` e sono esportati nella sezione
 `scoring` del JSON. `tests/test_export_catalog.py` impedisce che JSON e catalogo divergano.
 
 ## Logica di scoring in JavaScript
@@ -117,8 +149,7 @@ score_area = (punti_ottenuti / punti_massimi) * 100
 
 dove `punti_ottenuti` vale:
 - `punti` del KPI se valore = `"Sì"`
-- `punti * 0.5` se valore = `"Parziale"`
-- `0` se valore = `"No"` o `"N/V"`
+- `0` se valore = `"No"` o `"N/V"` (la norma non prevede «Parziale»)
 
 Lo score globale è la somma pesata degli score delle aree:
 

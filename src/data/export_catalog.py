@@ -14,13 +14,13 @@ def costruisci_catalogo_json():
         "norma": NORMA,
         "scoring": {
             "sogliaCertificazione": cat.SOGLIA_CERTIFICAZIONE,
-            "fattoreParziale": cat.FATTORE_PARZIALE,
             "valutazioni": cat.VALUTAZIONI,
             "fasceConKpiDaRendicontare": cat.FASCE_CON_KPI_DA_RENDICONTARE,
         },
         "cluster": cat.CLUSTER,
         "aree": cat.AREE,
         "kpiDaRendicontarePerFascia": cat.KPI_DA_RENDICONTARE_PER_FASCIA,
+        "scelteInterpretative": cat.SCELTE_INTERPRETATIVE,
         "calcolatori": cat.CALCOLATORI_KPI,
         "ateco": cat.ATECO,
     }

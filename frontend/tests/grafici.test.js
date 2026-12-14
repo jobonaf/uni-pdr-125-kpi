@@ -25,9 +25,9 @@ test("distribuzioneValutazioni: somma = indicatori applicabili, valori non valid
   for (const fascia of [1, 2, 3, 4]) {
     const kv = initKpiValues(catalogo);
     const applicabili = catalogo.aree.flatMap((a) => a.kpi).filter((k) => kpiApplicabile(k, fascia));
-    kv[applicabili[0].id].valore = "Sì"; kv[applicabili[1].id].valore = "Parziale"; kv[applicabili[2].id].valore = "boh";
+    kv[applicabili[0].id].valore = "Sì"; kv[applicabili[1].id].valore = "No"; kv[applicabili[2].id].valore = "boh";
     const d = distribuzioneValutazioni(catalogo, kv, fascia);
     assert.equal(Object.values(d).reduce((x, y) => x + y, 0), applicabili.length);
-    assert.equal(d["Sì"], 1); assert.equal(d["Parziale"], 1); assert.equal(d["N/V"], applicabili.length - 2);
+    assert.equal(d["Sì"], 1); assert.equal(d["No"], 1); assert.equal(d["N/V"], applicabili.length - 2);
   }
 });

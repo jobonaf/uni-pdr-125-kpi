@@ -30,10 +30,12 @@ def test_score_hundred_percent():
     score_data = calcola_score_globale(kpi_values, fascia=3)
     assert score_data["score_globale"] == 100.0
 
-def test_score_parziale():
+def test_parziale_non_e_previsto_e_vale_come_non_compilato():
+    """«Parziale» (rimosso: la norma non lo prevede) non dà punti e non conta come compilato."""
     kpi_values = make_uniform_kpi_values("Parziale")
     score_data = calcola_score_globale(kpi_values, fascia=3)
-    assert score_data["score_globale"] == 50.0
+    assert score_data["score_globale"] == 0.0
+    assert all(a["completati"] == 0 for a in score_data["aree_details"])
 
 def test_score_exactly_sixty_percent():
     # Test semplificato: verifichiamo che la soglia di certificazione sia 60%
@@ -101,7 +103,7 @@ def test_kpi_da_rendicontare_fascia3():
         assert is_kpi_da_rendicontare(kpi_id, fascia=3) is False
 
 # ----------------------------------------------------------------------
-# Test sul calcolo dei punti per area (Sì/No/Parziale)
+# Test sul calcolo dei punti per area (Sì/No)
 # ----------------------------------------------------------------------
 def test_area_score_calculation():
     area = AREE[0]
@@ -116,12 +118,49 @@ def test_area_score_calculation():
     assert res["massimo"] == sum(k["punti"] for k in area["kpi"] if kpi_applicabile(k, 3))
     assert res["score"] == (kpi_punti / res["massimo"]) * 100
 
-    # Caso Parziale
+    # «Parziale» non è previsto: nessun punto e non compilato
     kpi_values[kpi_id] = {"valore": "Parziale", "note": "", "percentuale": ""}
     res = calcola_score_area(area, kpi_values, fascia=3)
-    assert res["ottenuti"] == kpi_punti * 0.5
+    assert res["ottenuti"] == 0 and res["completati"] == 0
 
     # Caso No
     kpi_values[kpi_id] = {"valore": "No", "note": "", "percentuale": ""}
     res = calcola_score_area(area, kpi_values, fascia=3)
     assert res["ottenuti"] == 0
+
+# --- ge4 e ge5: punti proporzionali al tasso (scelta interpretativa C8) -------------------------------------------
+
+from src.logic.scoring import quota_raggiunta, tasso_valido  # noqa: E402
+
+
+def _kpi(kid):
+    return next(k for a in AREE for k in a["kpi"] if k["id"] == kid)
+
+
+@pytest.mark.parametrize("testo, atteso", [("90", 90.0), ("90.5", 90.5), (" 87,5 ", 87.5), ("-5", -5.0), ("+3", 3.0),
+                                           ("", None), ("abc", None), ("1e3", None), ("0x10", None), ("12%", None), (None, None)])
+def test_tasso_valido(testo, atteso):
+    assert tasso_valido(testo) == atteso
+
+
+def test_quota_proporzionale_solo_per_ge4_e_ge5():
+    ge4, c1 = _kpi("ge4"), _kpi("c1")
+    assert quota_raggiunta(ge4, {"valore": "No", "percentuale": "90.0"}) == pytest.approx(0.9)
+    assert quota_raggiunta(ge4, {"valore": "Sì", "percentuale": "105"}) == 1.0          # oltre 100: limitato
+    assert quota_raggiunta(ge4, {"valore": "No", "percentuale": "-5"}) == 0.0           # sotto 0: limitato
+    assert quota_raggiunta(ge4, {"valore": "Sì", "percentuale": ""}) == 1.0             # senza tasso vale Sì/No
+    assert quota_raggiunta(ge4, {"valore": "No", "percentuale": "abc"}) == 0.0
+    assert quota_raggiunta(ge4, {"valore": "N/V", "percentuale": "90"}) is None         # non compilato
+    assert quota_raggiunta(ge4, {}) is None
+    assert quota_raggiunta(c1, {"valore": "No", "percentuale": "50"}) == 0.0            # gli altri KPI ignorano il tasso
+    assert quota_raggiunta(c1, {"valore": "Sì", "percentuale": "10"}) == 1.0
+
+
+def test_score_ge4_ge5_proporzionale_nell_area_genitorialita():
+    area = next(a for a in AREE if a["id"] == "genitorialita")
+    kv = {k["id"]: {"valore": "Sì", "percentuale": ""} for k in area["kpi"]}
+    kv["ge4"] = {"valore": "No", "percentuale": "90"}      # 10 punti × 0,9
+    kv["ge5"] = {"valore": "No", "percentuale": "40"}      # 10 punti × 0,4
+    res = calcola_score_area(area, kv, fascia=3)
+    assert res["ottenuti"] == pytest.approx(80 + 9 + 4) and res["completati"] == 5 and res["massimo"] == 100
+    assert calcola_score_area(area, kv, fascia=1)["massimo"] == 60       # fascia 1: ge4 e ge5 non si applicano

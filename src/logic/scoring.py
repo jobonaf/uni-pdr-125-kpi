@@ -1,5 +1,7 @@
 # src/logic/scoring.py
-from src.data.kpi_catalog import AREE, KPI_DA_RENDICONTARE_PER_FASCIA, FATTORE_PARZIALE, FASCE_CON_KPI_DA_RENDICONTARE
+import re
+
+from src.data.kpi_catalog import AREE, KPI_DA_RENDICONTARE_PER_FASCIA, FASCE_CON_KPI_DA_RENDICONTARE
 
 def kpi_applicabile(kpi, fascia):
     return fascia in kpi["fasceRichieste"]
@@ -8,6 +10,28 @@ def is_kpi_da_rendicontare(kpi_id, fascia):
     if fascia not in FASCE_CON_KPI_DA_RENDICONTARE:
         return False
     return kpi_id in KPI_DA_RENDICONTARE_PER_FASCIA and fascia in KPI_DA_RENDICONTARE_PER_FASCIA[kpi_id]
+
+_TASSO = re.compile(r"[+-]?[0-9]+(?:[.,][0-9]+)?")
+
+
+def tasso_valido(testo):
+    """Numero da `percentuale` (virgola o punto decimale) oppure None se vuoto o non valido."""
+    s = str(testo if testo is not None else "").strip()
+    return float(s.replace(",", ".")) if _TASSO.fullmatch(s) else None
+
+
+def quota_raggiunta(kpi, val):
+    """Quota dei punti del KPI ottenuta: 1.0 («Sì»), 0.0 («No») o, per i KPI con `punteggio: "proporzionale"`
+    (ge4 e ge5, scelta C8), il tasso in `percentuale` limitato a 0-100%. None se il KPI non è compilato."""
+    valore = (val or {}).get("valore")
+    if valore not in ("Sì", "No"):
+        return None
+    base = 1.0 if valore == "Sì" else 0.0
+    if kpi.get("punteggio") != "proporzionale":
+        return base
+    tasso = tasso_valido(val.get("percentuale"))
+    return base if tasso is None else min(max(tasso, 0.0), 100.0) / 100.0
+
 
 def calcola_score_area(area, kpi_values, fascia):
     kpi_appl = [k for k in area["kpi"] if kpi_applicabile(k, fascia)]
@@ -18,14 +42,9 @@ def calcola_score_area(area, kpi_values, fascia):
     completati = 0
     for k in kpi_appl:
         punti_massimi += k["punti"]
-        val = kpi_values.get(k["id"], {}).get("valore")
-        if val == "Sì":
-            punti_ottenuti += k["punti"]
-            completati += 1
-        elif val == "Parziale":
-            punti_ottenuti += k["punti"] * FATTORE_PARZIALE
-            completati += 1
-        elif val == "No":
+        quota = quota_raggiunta(k, kpi_values.get(k["id"], {}))
+        if quota is not None:
+            punti_ottenuti += k["punti"] * quota
             completati += 1
     score = (punti_ottenuti / punti_massimi * 100) if punti_massimi > 0 else 0
     return {

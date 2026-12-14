@@ -26,18 +26,17 @@ test("calcolati a mano: g5 sulla soglia di 1/3, oc2 sulla soglia di +10, r2 con 
   assert.equal(calcolaKpi(catalogo, "g5", { donne_cda: 3, uomini_cda: 6 }).valutazione, "Sì");
   assert.equal(calcolaKpi(catalogo, "g5", { donne_cda: 2, uomini_cda: 6 }).valutazione, "No");
   assert.equal(calcolaKpi(catalogo, "g5", { donne_cda: 0, uomini_cda: 0 }), null);
-  assert.equal(calcolaKpi(catalogo, "oc2", { perc_donne: 43, media_settore: 33 }).valutazione, "Sì");
-  assert.equal(calcolaKpi(catalogo, "oc2", { perc_donne: 42.5, media_settore: 33 }).valutazione, "No");
+  assert.equal(calcolaKpi(catalogo, "oc2", { perc_donne: 43, media_settore: 33, perc_donne_prec: 0 }).valutazione, "Sì");
+  assert.equal(calcolaKpi(catalogo, "oc2", { perc_donne: 42.5, media_settore: 33, perc_donne_prec: 0 }).valutazione, "No");
   const r2 = calcolaKpi(catalogo, "r2", { promossi_uomini: 1, totale_uomini: 3, promosse_donne: 2, totale_donne: 6 });
   assert.ok(Math.abs(r2.valore) < 1e-9 && r2.valutazione === "Sì");
 });
 
-test("nessun calcolatore nuovo assegna «Parziale»; valuta con soglia parziale facoltativa", () => {
-  for (const kpiId of Object.keys(golden)) assert.equal(catalogo.calcolatori[kpiId].valutazione.soglia_parziale, undefined);
-  const con = { valutazione: { confronto: "minore_uguale", soglia_si: 0, soglia_parziale: 5 } };
-  const senza = { valutazione: { confronto: "minore_uguale", soglia_si: 0 } };
-  assert.deepEqual([-1, 0, 3, 6].map((x) => valuta(con, x)), ["Sì", "Sì", "Parziale", "No"]);
-  assert.deepEqual([-1, 0, 3, 6].map((x) => valuta(senza, x)), ["Sì", "Sì", "No", "No"]);
+test("valuta assegna solo Sì o No (la norma non prevede «Parziale») e nessun calcolatore ha una soglia parziale", () => {
+  for (const [kpiId, cfg] of Object.entries(catalogo.calcolatori)) assert.equal(cfg.valutazione.soglia_parziale, undefined, kpiId);
+  const config = { valutazione: { confronto: "minore_uguale", soglia_si: 0 } };
+  assert.deepEqual([-1, 0, 3, 6].map((x) => valuta(config, x)), ["Sì", "Sì", "No", "No"]);
+  for (const casi of Object.values(golden)) for (const c of casi) if (c.risultato) assert.ok(["Sì", "No"].includes(c.risultato[1]));
 });
 
 test("tutti i 13 indicatori quantitativi del catalogo hanno un calcolatore", () => {

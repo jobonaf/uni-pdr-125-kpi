@@ -6,6 +6,7 @@
   "azienda": {
     "nome": "Ente di prova",
     "settore": "Servizi",
+    "ateco": "",
     "fascia": 3,
     "anno": 2026
   },
@@ -16,12 +17,12 @@
       "percentuale": ""
     },
     "c2": {
-      "valore": "Parziale",
+      "valore": "No",
       "note": "",
       "percentuale": ""
     },
     "c3": {
-      "valore": "No",
+      "valore": "Sì",
       "note": "",
       "percentuale": ""
     },
@@ -31,12 +32,12 @@
       "percentuale": ""
     },
     "c5": {
-      "valore": "Sì",
+      "valore": "No",
       "note": "",
       "percentuale": ""
     },
     "c6": {
-      "valore": "Parziale",
+      "valore": "Sì",
       "note": "",
       "percentuale": ""
     },
@@ -46,12 +47,12 @@
       "percentuale": ""
     },
     "g1": {
-      "valore": "Parziale",
+      "valore": "No",
       "note": "",
       "percentuale": ""
     },
     "g2": {
-      "valore": "No",
+      "valore": "Sì",
       "note": "",
       "percentuale": ""
     },
@@ -61,12 +62,12 @@
       "percentuale": ""
     },
     "g4": {
-      "valore": "Sì",
+      "valore": "No",
       "note": "",
       "percentuale": ""
     },
     "g5": {
-      "valore": "Parziale",
+      "valore": "Sì",
       "note": "",
       "percentuale": ""
     },
@@ -76,12 +77,12 @@
       "percentuale": ""
     },
     "h2": {
-      "valore": "Parziale",
+      "valore": "No",
       "note": "",
       "percentuale": ""
     },
     "h3": {
-      "valore": "No",
+      "valore": "Sì",
       "note": "",
       "percentuale": ""
     },
@@ -91,12 +92,12 @@
       "percentuale": ""
     },
     "h5": {
-      "valore": "Sì",
+      "valore": "No",
       "note": "",
       "percentuale": ""
     },
     "h6": {
-      "valore": "Parziale",
+      "valore": "Sì",
       "note": "",
       "percentuale": ""
     },
@@ -116,12 +117,12 @@
       "percentuale": ""
     },
     "oc4": {
-      "valore": "Parziale",
+      "valore": "No",
       "note": "",
       "percentuale": ""
     },
     "oc5": {
-      "valore": "No",
+      "valore": "Sì",
       "note": "",
       "percentuale": ""
     },
@@ -131,12 +132,12 @@
       "percentuale": ""
     },
     "oc7": {
-      "valore": "Sì",
+      "valore": "No",
       "note": "",
       "percentuale": ""
     },
     "r1": {
-      "valore": "Parziale",
+      "valore": "Sì",
       "note": "",
       "percentuale": ""
     },
@@ -182,97 +183,98 @@
       "azienda": {
         "nome": "Ente di prova",
         "settore": "Servizi",
+        "ateco": "",
         "fascia": 3,
         "anno": 2025
       },
       "kpi_values": {
         "c1": {
-          "valore": "Parziale",
+          "valore": "No",
           "note": "",
           "percentuale": ""
         },
         "c2": {
-          "valore": "No",
+          "valore": "Sì",
           "note": "",
           "percentuale": ""
         },
         "c3": {
-          "valore": "Sì",
+          "valore": "No",
           "note": "",
           "percentuale": ""
         },
         "c4": {
-          "valore": "Parziale",
+          "valore": "No",
           "note": "",
           "percentuale": ""
         },
         "c5": {
-          "valore": "No",
+          "valore": "Sì",
           "note": "",
           "percentuale": ""
         },
         "c6": {
-          "valore": "Sì",
+          "valore": "No",
           "note": "",
           "percentuale": ""
         },
         "c7": {
-          "valore": "Parziale",
+          "valore": "No",
           "note": "",
           "percentuale": ""
         },
         "g1": {
-          "valore": "No",
+          "valore": "Sì",
           "note": "",
           "percentuale": ""
         },
         "g2": {
-          "valore": "Sì",
+          "valore": "No",
           "note": "",
           "percentuale": ""
         },
         "g3": {
-          "valore": "Parziale",
+          "valore": "No",
           "note": "",
           "percentuale": ""
         },
         "g4": {
-          "valore": "No",
+          "valore": "Sì",
           "note": "",
           "percentuale": ""
         },
         "g5": {
-          "valore": "Sì",
+          "valore": "No",
           "note": "",
           "percentuale": ""
         },
         "h1": {
-          "valore": "Parziale",
+          "valore": "No",
           "note": "",
           "percentuale": ""
         },
         "h2": {
-          "valore": "No",
+          "valore": "Sì",
           "note": "",
           "percentuale": ""
         },
         "h3": {
-          "valore": "Sì",
-          "note": "",
-          "percentuale": ""
-        },
-        "h4": {
-          "valore": "Parziale",
-          "note": "",
-          "percentuale": ""
-        },
-        "h5": {
           "valore": "No",
           "note": "",
           "percentuale": ""
         },
-        "h6": {
+        "h4": {
+          "valore": "No",
+          "note": "",
+          "percentuale": ""
+        },
+        "h5": {
           "valore": "Sì",
+          "note": "",
+          "percentuale": ""
+        },
+        "h6": {
+          "valore": "No",
           "note": "",
           "percentuale": ""
         },

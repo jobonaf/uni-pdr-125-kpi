@@ -42,10 +42,9 @@ def test_input_con_benchmark_usano_la_misura_giusta():
     assert not any(i.get("benchmark") for i in CALCOLATORI_KPI["oc2"]["inputs"])        # B.1 non ha la % di donne sull'organico
 
 
-def test_ogni_calcolatore_ha_una_nota_che_distingue_norma_e_convenzione():
+def test_ogni_calcolatore_ha_una_nota_e_nessuno_assegna_parziale():
     for kid, cfg in CALCOLATORI_KPI.items():
         assert cfg.get("nota"), kid
-        if cfg["valutazione"].get("soglia_parziale") is not None:
-            assert "convenzione dello strumento" in cfg["nota"], kid
-        else:
-            assert "«Parziale» va scelto a mano" in cfg["nota"], kid
+        assert "soglia_parziale" not in cfg["valutazione"], kid
+        assert "Parziale" not in cfg["nota"], kid
+        assert "«Sì»" in cfg["nota"] and "«No»" in cfg["nota"], kid

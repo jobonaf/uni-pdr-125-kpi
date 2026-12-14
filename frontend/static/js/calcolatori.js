@@ -28,24 +28,60 @@ export function calcolaValore(config, inputs) {
   }
 }
 
-/** `soglia_parziale` è facoltativa: se manca, il calcolatore non assegna mai «Parziale». */
+/** Valutazione come nella norma: «Sì» se la soglia è raggiunta, altrimenti «No» (nessun «Parziale»). */
 export function valuta(config, valore) {
   const v = config.valutazione;
-  const parziale = v.soglia_parziale;
-  const haParziale = parziale !== undefined && parziale !== null;
-  if (v.confronto === "maggiore_uguale") {
-    if (valore >= v.soglia_si - EPS) return "Sì";
-    return haParziale && valore >= parziale - EPS ? "Parziale" : "No";
-  }
-  if (v.confronto === "minore") {
-    if (valore < v.soglia_si) return "Sì";
-    return haParziale && valore < parziale ? "Parziale" : "No";
-  }
-  if (v.confronto === "minore_uguale") {
-    if (valore <= v.soglia_si + EPS) return "Sì";
-    return haParziale && valore <= parziale + EPS ? "Parziale" : "No";
-  }
+  if (v.confronto === "maggiore_uguale") return valore >= v.soglia_si - EPS ? "Sì" : "No";
+  if (v.confronto === "minore") return valore < v.soglia_si ? "Sì" : "No";
+  if (v.confronto === "minore_uguale") return valore <= v.soglia_si + EPS ? "Sì" : "No";
   throw new Error(`Tipo di confronto sconosciuto: ${v.confronto}`);
+}
+
+/** Valore dell'anno corrente da confrontare con quello dell'anno precedente (blocco `tendenza`): un input, il risultato o una formula. */
+export function valoreTendenza(config, inputs) {
+  const c = config.tendenza.corrente;
+  if (c.tipo === "input") return inputs[c.nome];
+  if (c.tipo === "risultato") return calcolaValore(config, inputs);
+  return calcolaValore({ formula: c }, inputs);
+}
+
+/**
+ * Tendenza anno su anno (scelta C4); null se il calcolatore non la prevede. Crescita: rispettata se il valore supera quello
+ * dell'anno precedente o ha già raggiunto la parità (`limite`); decrescita: se è minore o ha già raggiunto il `limite`.
+ */
+export function valutaTendenza(config, inputs) {
+  const t = config.tendenza;
+  if (!t) return null;
+  const corrente = valoreTendenza(config, inputs), precedente = inputs[t.precedente];
+  let rispettata;
+  if (t.direzione === "crescita") rispettata = corrente > precedente + EPS || corrente >= t.limite - EPS;
+  else if (t.direzione === "decrescita") rispettata = corrente < precedente - EPS || corrente <= t.limite + EPS;
+  else throw new Error(`Direzione sconosciuta: ${t.direzione}`);
+  return { corrente, precedente, direzione: t.direzione, limite: t.limite, rispettata };
+}
+
+/** Testo per l'utente: «% donne: 45% contro 38% dell'anno precedente: crescita rispettata». */
+export function descriviTendenza(config, tendenza) {
+  const n = (x) => `${Math.round(x * 10) / 10}%`;
+  const crescita = tendenza.direzione === "crescita";
+  const esito = tendenza.rispettata ? (crescita ? "crescita rispettata" : "diminuzione rispettata") : (crescita ? "crescita non rispettata" : "diminuzione non rispettata");
+  const gia = tendenza.rispettata && (crescita ? tendenza.corrente <= tendenza.precedente + EPS : tendenza.corrente >= tendenza.precedente - EPS)
+    ? (crescita ? " (parità già raggiunta)" : " (nessuna differenza)") : "";
+  return `${config.tendenza.etichetta}: ${n(tendenza.corrente)} contro ${n(tendenza.precedente)} dell'anno precedente → ${esito}${gia}`;
+}
+
+/**
+ * Valore dell'anno precedente per un calcolatore con tendenza, ricavato dalla voce di storico dell'anno − 1 (che conserva i dati
+ * del calcolatore). Precisione piena (niente arrotondamenti, per non trasformare due rapporti uguali in una «crescita»).
+ * null se non c'è la voce, mancano i dati o il calcolo non è definito.
+ */
+export function valorePrecedenteDaStorico(catalogo, kpiId, storico, anno) {
+  const cfg = catalogo.calcolatori[kpiId];
+  if (!cfg?.tendenza) return null;
+  const dati = (storico ?? []).find((e) => e.azienda.anno === anno - 1)?.calc_data?.[kpiId];
+  if (!dati) return null;
+  const v = valoreTendenza(cfg, dati);
+  return Number.isFinite(v) ? v : null;
 }
 
 function mancante(x) {
@@ -54,8 +90,10 @@ function mancante(x) {
 
 /**
  * Esegue il calcolatore di un KPI.
- * Restituisce { valore, valutazione }, oppure null se il KPI non ha un calcolatore,
- * se manca almeno un input o se il calcolo non è definito (es. divisione per zero).
+ * Restituisce { valore, valutazione, soglia, tendenza }, oppure null se il KPI non ha un calcolatore, se manca almeno
+ * un input (compreso il valore dell'anno precedente, dove la norma chiede la tendenza) o se il calcolo non è definito
+ * (es. divisione per zero). `soglia` è l'esito della sola soglia; `tendenza` è null dove non è prevista; la
+ * valutazione è «Sì» solo se la soglia è raggiunta e la tendenza, dove prevista, è rispettata.
  */
 export function calcolaKpi(catalogo, kpiId, inputs) {
   const config = catalogo.calcolatori[kpiId];
@@ -63,7 +101,10 @@ export function calcolaKpi(catalogo, kpiId, inputs) {
   if (config.inputs.some((i) => mancante(inputs[i.name]))) return null;
   const valore = calcolaValore(config, inputs);
   if (!Number.isFinite(valore)) return null;
-  return { valore, valutazione: valuta(config, valore) };
+  const soglia = valuta(config, valore);
+  const tendenza = valutaTendenza(config, inputs);
+  if (tendenza && !Number.isFinite(tendenza.corrente)) return null;
+  return { valore, valutazione: soglia === "Sì" && (!tendenza || tendenza.rispettata) ? "Sì" : "No", soglia, tendenza };
 }
 
 /**
@@ -80,6 +121,7 @@ export function descriviCalcolo(catalogo, kpiId, inputs, valutazione) {
     etichetta: cfg.risultato ?? "Valore calcolato",
     valore: r.valore,
     valutazione: r.valutazione,
+    tendenza: r.tendenza ? descriviTendenza(cfg, r.tendenza) : null,
     sceltaAMano: Boolean(valutazione) && valutazione !== "N/V" && valutazione !== r.valutazione,
   };
 }

@@ -16,15 +16,15 @@ A_MANO = [
     ("g5", {"donne_cda": 6, "uomini_cda": 3}, 100 / 3, "Sì"),        # vale anche a generi invertiti
     ("g5", {"donne_cda": 2, "uomini_cda": 6}, 25.0, "No"),
     ("g5", {"donne_cda": 5, "uomini_cda": 5}, 50.0, "Sì"),
-    ("oc2", {"perc_donne": 45, "media_settore": 33}, 12.0, "Sì"),
-    ("oc2", {"perc_donne": 43, "media_settore": 33}, 10.0, "Sì"),    # sulla soglia
-    ("oc2", {"perc_donne": 42.5, "media_settore": 33}, 9.5, "No"),
-    ("oc4", {"perc_dirigenti_donne": 28, "media_settore": 18}, 10.0, "Sì"),
-    ("oc4", {"perc_dirigenti_donne": 20, "media_settore": 18}, 2.0, "No"),
-    ("oc6", {"donne_prima_linea": 3, "totale_prima_linea": 10, "media_dirigenti_donne": 18}, 12.0, "Sì"),
-    ("oc6", {"donne_prima_linea": 2, "totale_prima_linea": 10, "media_dirigenti_donne": 18}, 2.0, "No"),
-    ("oc7", {"donne_con_delega": 5, "totale_con_delega": 10, "media_dirigenti_donne": 40}, 10.0, "Sì"),
-    ("oc7", {"donne_con_delega": 4, "totale_con_delega": 10, "media_dirigenti_donne": 40}, 0.0, "No"),
+    ("oc2", {"perc_donne": 45, "media_settore": 33, "perc_donne_prec": 0.0}, 12.0, "Sì"),
+    ("oc2", {"perc_donne": 43, "media_settore": 33, "perc_donne_prec": 0.0}, 10.0, "Sì"),    # sulla soglia
+    ("oc2", {"perc_donne": 42.5, "media_settore": 33, "perc_donne_prec": 0.0}, 9.5, "No"),
+    ("oc4", {"perc_dirigenti_donne": 28, "media_settore": 18, "perc_dirigenti_donne_prec": 0.0}, 10.0, "Sì"),
+    ("oc4", {"perc_dirigenti_donne": 20, "media_settore": 18, "perc_dirigenti_donne_prec": 0.0}, 2.0, "No"),
+    ("oc6", {"donne_prima_linea": 3, "totale_prima_linea": 10, "media_dirigenti_donne": 18, "perc_prima_linea_prec": 0.0}, 12.0, "Sì"),
+    ("oc6", {"donne_prima_linea": 2, "totale_prima_linea": 10, "media_dirigenti_donne": 18, "perc_prima_linea_prec": 0.0}, 2.0, "No"),
+    ("oc7", {"donne_con_delega": 5, "totale_con_delega": 10, "media_dirigenti_donne": 40, "perc_con_delega_prec": 0.0}, 10.0, "Sì"),
+    ("oc7", {"donne_con_delega": 4, "totale_con_delega": 10, "media_dirigenti_donne": 40, "perc_con_delega_prec": 0.0}, 0.0, "No"),
     ("r2", {"promossi_uomini": 5, "totale_uomini": 10, "promosse_donne": 4, "totale_donne": 10}, 10.0, "No"),
     ("r2", {"promossi_uomini": 5, "totale_uomini": 10, "promosse_donne": 6, "totale_donne": 10}, -10.0, "Sì"),
     ("r2", {"promossi_uomini": 1, "totale_uomini": 3, "promosse_donne": 2, "totale_donne": 6}, 0.0, "Sì"),   # tassi uguali
@@ -41,7 +41,7 @@ def test_calcolati_a_mano(kpi_id, inputs, valore, valutazione):
 
 @pytest.mark.parametrize("kpi_id,inputs", [
     ("g5", {"donne_cda": 0, "uomini_cda": 0}),
-    ("oc6", {"donne_prima_linea": 1, "totale_prima_linea": 0, "media_dirigenti_donne": 18}),
+    ("oc6", {"donne_prima_linea": 1, "totale_prima_linea": 0, "media_dirigenti_donne": 18, "perc_prima_linea_prec": 0.0}),
     ("r2", {"promossi_uomini": 1, "totale_uomini": 0, "promosse_donne": 1, "totale_donne": 4}),
     ("r3", {"uomini_con_variabile": 1, "totale_uomini_variabile": 4, "donne_con_variabile": 1, "totale_donne_variabile": 0}),
 ])
@@ -54,8 +54,8 @@ def test_ogni_indicatore_quantitativo_ha_un_calcolatore():
     assert quantitativi == set(CALCOLATORI_KPI) and len(quantitativi) == 13
 
 
-def test_i_nuovi_calcolatori_non_assegnano_mai_parziale():
-    """Il catalogo dà una sola soglia: «Parziale» resta una scelta manuale."""
+def test_i_calcolatori_non_assegnano_mai_parziale():
+    """La norma non prevede «Parziale»: i calcolatori assegnano solo Sì o No."""
     for kid, casi in GOLDEN.items():
         assert "soglia_parziale" not in CALCOLATORI_KPI[kid]["valutazione"]
         assert {c["risultato"][1] for c in casi if c["risultato"]} <= {"Sì", "No"}, kid
@@ -64,14 +64,18 @@ def test_i_nuovi_calcolatori_non_assegnano_mai_parziale():
 def test_nota_e_risultato_dichiarati_per_i_nuovi_calcolatori():
     for kid in GOLDEN:
         cfg = CALCOLATORI_KPI[kid]
-        assert "«Parziale» va scelto a mano" in cfg["nota"] and cfg["risultato"]
+        assert "«Sì»" in cfg["nota"] and "«No»" in cfg["nota"] and cfg["risultato"]
 
 
-def test_valuta_con_e_senza_soglia_parziale():
-    con = {"valutazione": {"confronto": "minore_uguale", "soglia_si": 0, "soglia_parziale": 5}}
+def test_valuta_assegna_solo_si_o_no_anche_se_la_configurazione_ha_una_soglia_parziale_residua():
+    """Una `soglia_parziale` eventualmente rimasta in una configurazione è ignorata."""
+    residua = {"valutazione": {"confronto": "minore_uguale", "soglia_si": 0, "soglia_parziale": 5}}
     senza = {"valutazione": {"confronto": "minore_uguale", "soglia_si": 0}}
-    assert [valuta(con, x) for x in (-1, 0, 3, 6)] == ["Sì", "Sì", "Parziale", "No"]
+    assert [valuta(residua, x) for x in (-1, 0, 3, 6)] == ["Sì", "Sì", "No", "No"]
     assert [valuta(senza, x) for x in (-1, 0, 3, 6)] == ["Sì", "Sì", "No", "No"]
+    for confronto, soglia, casi in (("maggiore_uguale", 10, (9.99, 10, 11)), ("minore", 10, (9.99, 10, 11))):
+        cfg = {"valutazione": {"confronto": confronto, "soglia_si": soglia}}
+        assert {valuta(cfg, x) for x in casi} <= {"Sì", "No"}
 
 
 def test_golden_nuovi_calcolatori_aggiornati():

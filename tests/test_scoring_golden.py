@@ -23,7 +23,7 @@ def test_fixture_golden_aggiornate():
 def test_golden_copre_tutte_le_fasce_e_gli_stati():
     assert {c["fascia"] for c in FIXTURE} == {1, 2, 3, 4}
     stati = {v for c in FIXTURE for v in c["valori"].values()}
-    assert stati == {"N/V", "No", "Parziale", "Sì"}
+    assert stati == {"N/V", "No", "Sì"}
 
 
 @pytest.mark.parametrize("fascia", [1, 2])

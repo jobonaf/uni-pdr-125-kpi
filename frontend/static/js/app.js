@@ -1,6 +1,6 @@
 // frontend/static/js/app.js — interfaccia (DOM). La logica è in scoring.js e stato.js.
-import { calcolaScoreArea, calcolaScoreGlobale, calcolaKpiNonCompilati, kpiApplicabile, certificabile } from "./scoring.js";
-import { calcolaKpi, descriviCalcolo } from "./calcolatori.js";
+import { calcolaScoreArea, calcolaScoreGlobale, calcolaKpiNonCompilati, kpiApplicabile, certificabile, quotaRaggiunta, tassoValido } from "./scoring.js";
+import { calcolaKpi, descriviCalcolo, descriviTendenza, valorePrecedenteDaStorico } from "./calcolatori.js";
 import { confrontaAnni } from "./confronto.js";
 import { benchmarkAteco, notaEquivalente, trovaAteco } from "./catalogo.js";
 import { distribuzioneValutazioni, puntiRadar } from "./grafici.js";
@@ -11,7 +11,7 @@ const VISTE = { org: "Dati dell'organizzazione", comp: "Compila gli indicatori",
 const SPRITE = "static/vendor/bootstrap-italia/svg/sprites.svg";
 const ETICHETTA = { "N/V": "Non valutato" };
 const lab = (x) => ETICHETTA[x] ?? x;
-const TESTO_VALUTAZIONE = "Sì: l'indicatore è soddisfatto pienamente. Parziale: lo è in parte (vale metà dei punti). No: non è soddisfatto. Non valutato: non l'hai ancora compilato.";
+const TESTO_VALUTAZIONE = "Sì: l'indicatore è raggiunto (presente). No: non è raggiunto. Non valutato: non l'hai ancora compilato. La norma non prevede valutazioni intermedie.";
 const TESTO_NOTE = "Scrivi i fatti, i documenti o i dati che dimostrano la tua valutazione (ad esempio: «verbale del CdA del 12 marzo»). Il testo compare nel rapporto stampabile.";
 let annoRif = null, areaAttiva = null;
 const SIMBOLO = { su: ["it-arrow-up", "migliorato"], giu: ["it-arrow-down", "peggiorato"], uguale: ["it-arrow-right", "invariato"], nd: [null, "non confrontabile"] };
@@ -78,7 +78,7 @@ function vistaOrg() {
     return el("div", { class: "col-md-4 mb-3" },
       el("div", { class: "d-flex align-items-center" }, el("label", { for: id, class: "form-label mb-0" }, etichetta), pulsante), riquadro,
       el("input", { id, type: tipo, class: "form-control", value: a[chiave],
-        oninput: (e) => { a[chiave] = tipo === "number" ? Number(e.target.value) : e.target.value; salva(); } }));
+        oninput: (e) => { a[chiave] = tipo === "number" ? Number(e.target.value) : e.target.value; if (chiave === "anno") azzeraAnnoPrecedente(); salva(); } }));
   };
   return el("section", {},
     el("h1", { class: "h3" }, "Dati dell'organizzazione"),
@@ -99,12 +99,40 @@ function vistaOrg() {
   );
 }
 
+// Cambiando anno, il valore «anno precedente» dei calcolatori con tendenza (C4) non vale più: si ricava di nuovo dallo storico.
+function azzeraAnnoPrecedente() {
+  for (const [kid, dati] of Object.entries(stato.calc_data)) {
+    for (const i of catalogo.calcolatori[kid]?.inputs ?? []) if (i.storico) delete dati[i.name];
+  }
+}
+
+// ge4 e ge5 (scelta C8): i punti sono proporzionali al tasso raggiunto; `percentuale` è la fonte, `valore` ne deriva.
+const progressivo = (k) => k.punteggio === "proporzionale";
+const percentuale = (q) => `${Math.round(q * 1000) / 10}%`;
+function riepilogoProgressivo(k, v) {
+  const q = quotaRaggiunta(k, v);
+  return q === null ? "Indica il tasso raggiunto o scegli la valutazione per vedere i punti."
+    : `Tasso ${percentuale(q)} → ${(k.punti * q).toFixed(1)} punti su ${k.punti}`;
+}
+function aggiornaProgressivo(k, v, riallineaCampo = true) {   // false se la modifica viene dal campo stesso (non lo riscrive mentre si digita)
+  const t = document.getElementById(`p-${k.id}`), o = document.getElementById(`punti-${k.id}`);
+  if (t && riallineaCampo) t.value = v.percentuale;
+  if (o) o.textContent = riepilogoProgressivo(k, v);
+}
+
 function calcolatore(k, v) {
   const cfg = catalogo.calcolatori[k.id];
   if (!cfg) return null;
   const dati = () => stato.calc_data[k.id] ?? {};   // la voce si crea solo quando l'utente scrive
-  const predefinito = (i) => (i.benchmark ? benchmarkAteco(catalogo, stato.azienda.ateco, i.benchmark) : null);
+  const predefinito = (i) => (i.benchmark ? benchmarkAteco(catalogo, stato.azienda.ateco, i.benchmark)
+    : i.storico ? valorePrecedenteDaStorico(catalogo, k.id, stato.storico, stato.azienda.anno) : null);
   const suggerimento = (i) => {
+    if (i.storico) {      // valore dell'anno precedente per la tendenza (C4): dallo storico, se c'è
+      const anno = stato.azienda.anno - 1;
+      return el("div", { class: "small text-muted mb-1" }, predefinito(i) !== null
+        ? `Valore del ${anno} ricavato dallo storico: modificalo se serve.`
+        : `Nessun dato del ${anno} nello storico: inseriscilo tu. Se è il primo anno di rendicontazione, scegli la valutazione a mano.`);
+    }
     if (!i.benchmark) return null;
     const at = trovaAteco(catalogo, stato.azienda.ateco);
     const testo = !at ? "Scegli il settore ATECO nei dati dell'organizzazione per precompilare la media di settore (Prospetto B.1), oppure inseriscila tu."
@@ -132,7 +160,9 @@ function calcolatore(k, v) {
     v.valore = r.valutazione; v.percentuale = r.valore.toFixed(1); salva();
     document.getElementById(`v-${k.id}`).value = r.valutazione;
     render_nav();                                   // aggiorna «N di M compilati» e il conteggio
-    esito.textContent = `${cfg.risultato ?? "Valore calcolato"}: ${v.percentuale} → ${r.valutazione}`;
+    if (progressivo(k)) aggiornaProgressivo(k, v);
+    esito.textContent = `${cfg.risultato ?? "Valore calcolato"}: ${v.percentuale} → ${progressivo(k) ? riepilogoProgressivo(k, v) : r.valutazione}`
+      + (r.tendenza ? ` · ${descriviTendenza(cfg, r.tendenza)}${r.soglia === "Sì" && r.valutazione === "No" ? " (soglia raggiunta, ma tendenza non rispettata)" : ""}` : "");
   };
   return el("details", { class: "mt-2" }, el("summary", { class: "small" }, "Calcolatore"),
     el("p", { class: "small fw-bold mt-2 mb-2" }, cfg.label), campi,
@@ -157,11 +187,29 @@ function bloccoIndicatore(k) {
     el("div", { class: "small text-muted" }, `${k.tipo} · ${k.punti} punti` + (k.soglia ? ` · soglia: ${k.soglia}` : "")),
     notaEquivalente(catalogo, k) ? el("div", { class: "small mt-1" }, icona("it-info-circle", "icon icon-sm icon-primary me-1"), notaEquivalente(catalogo, k)) : null,
     el("div", { class: "row mt-2" },
-      el("div", { class: "col-lg-6 mb-3" }, el("div", { class: "small fw-bold" }, "Che cosa significa"), el("p", { class: "mb-0" }, k.descrizione)),
+      el("div", { class: "col-lg-6 mb-3" }, el("div", { class: "small fw-bold" }, "Che cosa significa"), el("p", { class: "mb-1" }, k.descrizione),
+        k.tipo === "quantitativo" && k.misurazione ? el("p", { class: "small mb-1" }, el("strong", {}, "Come si misura: "), k.misurazione) : null,
+        k.nota ? el("p", { class: "small mb-1" }, el("strong", {}, "Nota della norma: "), k.nota) : null,
+        k.fonte && k.fonte !== "Interna" ? el("p", { class: "small mb-1" }, el("strong", {}, "Fonte dei dati: "), k.fonte) : null,
+        k.interpretazione ? el("p", { class: "small mb-0" }, el("strong", {}, "Scelta interpretativa dello strumento: "), k.interpretazione) : null),
       el("div", { class: "col-lg-6" },
         titoloAiuto("Valutazione", `val-${k.id}`, TESTO_VALUTAZIONE, `valutazione di «${k.testo}»`),
-        el("select", { id: `v-${k.id}`, class: "form-select w-auto", onchange: (e) => { v.valore = e.target.value; salva(); render_nav(); } },
+        el("select", { id: `v-${k.id}`, class: "form-select w-auto", onchange: (e) => {
+          v.valore = e.target.value;
+          if (progressivo(k)) { v.percentuale = v.valore === "Sì" ? "100" : v.valore === "No" ? "0" : ""; aggiornaProgressivo(k, v); }
+          salva(); render_nav(); } },
           catalogo.scoring.valutazioni.map((o) => el("option", { value: o, selected: o === v.valore }, lab(o)))),
+        progressivo(k) ? el("div", { class: "mt-2" },
+          el("label", { for: `p-${k.id}`, class: "form-label small mb-1" }, "Tasso raggiunto (%)"),
+          el("input", { id: `p-${k.id}`, type: "number", class: "form-control w-auto", min: "0", step: "any", value: v.percentuale,
+            oninput: (e) => {
+              const t = tassoValido(e.target.value);
+              if (e.target.value.trim() === "") { v.percentuale = ""; v.valore = "N/V"; }
+              else if (t !== null) { v.percentuale = e.target.value.trim(); v.valore = Math.min(Math.max(t, 0), 100) >= 100 ? "Sì" : "No"; }
+              else return;
+              document.getElementById(`v-${k.id}`).value = v.valore; aggiornaProgressivo(k, v, false); salva(); render_nav();
+            } }),
+          el("div", { id: `punti-${k.id}`, class: "small mt-1", role: "status" }, riepilogoProgressivo(k, v))) : null,
         calcolatore(k, v),
         titoloAiuto("Note / evidenze", `note-${k.id}`, TESTO_NOTE, `note di «${k.testo}»`),
         el("textarea", { class: "form-control", rows: "3", "aria-label": `Note: ${k.testo}`,
@@ -208,7 +256,7 @@ function vistaComp() {
         el("div", { class: "d-flex justify-content-between flex-wrap gap-2 mt-4 no-print" }, indietro, avanti))));
 }
 
-const COLORE_VALUTAZIONE = { "Sì": "#0b6e4f", Parziale: "#b36b00", No: "#b30000", "N/V": "#5c6f82" };
+const COLORE_VALUTAZIONE = { "Sì": "#0b6e4f", No: "#b30000", "N/V": "#5c6f82" };
 
 // Radar in SVG: gli assi sono numerati (1, 2, …) come le righe della tabella, che è l'alternativa testuale completa.
 function radar(aree) {
@@ -238,6 +286,7 @@ function vistaDash() {
     el("div", { class: "alert " + (ok ? "alert-success" : "alert-warning"), role: "status" },
       `Punteggio complessivo: ${scoreGlobale.toFixed(1)}% — ` + (ok ? `soglia di certificazione (${soglia}%) raggiunta` : `mancano ${(soglia - scoreGlobale).toFixed(1)} punti alla soglia del ${soglia}%`)),
     el("h2", { class: "h4 mt-4" }, "Punteggio per area"),
+    el("p", { class: "small text-muted" }, `Il punteggio di ogni area è calcolato sugli indicatori previsti dalla norma per la fascia ${fascia}, e conta per il peso dell'area.`),
     el("div", { class: "row" },
       el("div", { class: "col-lg-5 mb-3" }, radar(aree)),
       el("div", { class: "col-lg-7 tab-punteggi" }, tabella(["N.", "Area", "Punteggio", "Compilati", "Contributo"], aree.map((a, i) => [
@@ -273,10 +322,22 @@ function dettagliReport(k, v) {
   const c = v.percentuale ? descriviCalcolo(catalogo, k.id, stato.calc_data[k.id], v.valore) : null;   // percentuale piena = calcolo applicato
   if (c) nodi.push(el("div", { class: "small mt-1" }, el("strong", {}, "Calcolo:"),
     el("ul", { class: "mb-0 ps-3" }, c.dati.map((d) => el("li", {}, `${d.etichetta}: ${d.valore}`))),
-    el("div", {}, `${c.etichetta}: ${c.valore.toFixed(1)} → ${c.valutazione}`, c.sceltaAMano ? ` (valutazione scelta a mano: ${lab(v.valore)})` : "")));
+    c.tendenza ? el("div", {}, `Tendenza: ${c.tendenza}`) : null,
+    el("div", {}, `${c.etichetta}: ${c.valore.toFixed(1)} → ${progressivo(k) ? riepilogoProgressivo(k, v) : c.valutazione}`, c.sceltaAMano ? ` (valutazione scelta a mano: ${lab(v.valore)})` : "")));
   else if (v.percentuale) nodi.push(riga("Valore indicato", v.percentuale));
   if (v.note) nodi.push(riga("Note / evidenze", v.note));
   return nodi;
+}
+
+// Le letture dello strumento dove la norma è ambigua o silente, per le sole fasce a cui si applicano.
+function scelteReport(fascia) {
+  const scelte = (catalogo.scelteInterpretative ?? []).filter((s) => s.fasce.includes(fascia));
+  if (!scelte.length) return null;
+  return el("div", { class: "mb-4", id: "scelte-interpretative" },
+    el("h2", { class: "h5" }, "Scelte interpretative"),
+    el("p", { class: "small" }, "Dove la norma è ambigua o non dice come procedere, il punteggio si basa su queste letture dello strumento, non verificate con UNI:"),
+    el("ul", { class: "small" }, scelte.map((s) => el("li", { class: "mb-2" }, el("strong", {}, `${s.titolo}. `), s.testo,
+      el("span", { class: "d-block text-muted" }, `Riferimento: ${s.riferimento}`)))));
 }
 
 function vistaRep() {
@@ -291,8 +352,10 @@ function vistaRep() {
       el("h2", { class: "h5" }, icona(area.iconaSvg, "icon me-1"), ` ${area.nome} — ${area.score.toFixed(1)}% (${area.completati}/${area.totale} indicatori compilati)`),
       tabella(["Indicatore", "Valutazione"], area.kpi.filter((k) => kpiApplicabile(k, fascia)).map((k) => {
         const v = stato.kpi_values[k.id];
-        return [[el("div", {}, k.testo), ...dettagliReport(k, v)], lab(v.valore)];
+        const q = progressivo(k) ? quotaRaggiunta(k, v) : null;
+        return [[el("div", {}, k.testo), ...dettagliReport(k, v)], q === null ? lab(v.valore) : `${percentuale(q)} dei punti (${(k.punti * q).toFixed(1)} su ${k.punti})`];
       })))),
+    scelteReport(fascia),
     el("p", { class: "small text-muted" }, `Generato il ${new Date().toLocaleDateString("it-IT")}. Autovalutazione: non sostituisce la certificazione rilasciata da un organismo accreditato.`),
     el("button", { class: "btn btn-primary no-print", type: "button", onclick: () => window.print() }, "Stampa / salva PDF"));
 }
@@ -303,7 +366,7 @@ function vistaConf() {
     const anno = stato.azienda.anno;
     if (sto.some((e) => e.azienda.anno === anno)) messaggio = { tipo: "warning", testo: `L'anno ${anno} è già presente nello storico.` };
     else {
-      sto.push(structuredClone({ azienda: stato.azienda, kpi_values: stato.kpi_values }));
+      sto.push(structuredClone({ azienda: stato.azienda, kpi_values: stato.kpi_values, calc_data: stato.calc_data }));
       sto.sort((x, y) => x.azienda.anno - y.azienda.anno); salva();
       messaggio = { tipo: "success", testo: `Anno ${anno} salvato nello storico.` };
     }
@@ -337,7 +400,7 @@ function vistaConf() {
     [...sto].reverse().map((e) => el("div", { class: "d-flex align-items-center gap-2 mb-2" },
       el("span", { class: "me-auto" }, `${e.azienda.anno} — ${e.azienda.nome || "—"} — ${score(e).toFixed(1)}%`),
       el("button", { class: "btn btn-sm btn-outline-primary", type: "button", "data-foco": `carica-${e.azienda.anno}`, onclick: () => {
-        stato.azienda = structuredClone(e.azienda); stato.kpi_values = structuredClone(e.kpi_values); stato.calc_data = {};
+        stato.azienda = structuredClone(e.azienda); stato.kpi_values = structuredClone(e.kpi_values); stato.calc_data = structuredClone(e.calc_data ?? {});
         salva(); messaggio = { tipo: "success", testo: `Anno ${e.azienda.anno} caricato come annualità corrente.` }; render(); } }, "Carica"),
       el("button", { class: "btn btn-sm btn-outline-danger", type: "button", "data-foco": `elimina-${e.azienda.anno}`, onclick: () => {
         if (confirm(`Eliminare ${e.azienda.anno} dallo storico?`)) { stato.storico = stato.storico.filter((x) => x !== e); salva(); render(); document.getElementById("salva-anno")?.focus(); } } }, "Elimina"))));

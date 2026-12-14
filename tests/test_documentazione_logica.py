@@ -38,7 +38,7 @@ def test_esempio_numerico_coerente_con_il_codice():
     from src.logic.scoring import calcola_score_area
 
     area = next(a for a in AREE if a["id"] == "retribuzione")
-    kv = {"r1": {"valore": "Sì"}, "r2": {"valore": "Parziale"}, "r3": {"valore": "No"}}
+    kv = {"r1": {"valore": "Sì"}, "r2": {"valore": "Sì"}, "r3": {"valore": "No"}}
     res = calcola_score_area(area, kv, 3)
-    assert res["ottenuti"] == 55 and res["massimo"] == 100
-    assert res["score"] / 100 * area["peso"] == pytest.approx(11.0)
+    assert res["ottenuti"] == 70 and res["massimo"] == 100
+    assert res["score"] / 100 * area["peso"] == pytest.approx(14.0)

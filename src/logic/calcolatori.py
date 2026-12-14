@@ -30,33 +30,60 @@ def calcola_valore(config, inputs):
 
 
 def valuta(config, valore):
-    """Converte il valore calcolato in valutazione: 'Sì', 'Parziale' o 'No'.
-
-    `soglia_parziale` è facoltativa: se manca, il calcolatore non assegna mai «Parziale».
-    """
+    """Converte il valore calcolato in valutazione: 'Sì' (soglia raggiunta) o 'No', come nella norma (nessun «Parziale»)."""
     v = config["valutazione"]
-    parziale = v.get("soglia_parziale")
     if v["confronto"] == "maggiore_uguale":
-        if valore >= v["soglia_si"] - EPS:
-            return "Sì"
-        return "Parziale" if parziale is not None and valore >= parziale - EPS else "No"
+        return "Sì" if valore >= v["soglia_si"] - EPS else "No"
     if v["confronto"] == "minore":
-        if valore < v["soglia_si"]:
-            return "Sì"
-        return "Parziale" if parziale is not None and valore < parziale else "No"
+        return "Sì" if valore < v["soglia_si"] else "No"
     if v["confronto"] == "minore_uguale":
-        if valore <= v["soglia_si"] + EPS:
-            return "Sì"
-        return "Parziale" if parziale is not None and valore <= parziale + EPS else "No"
+        return "Sì" if valore <= v["soglia_si"] + EPS else "No"
     raise ValueError(f"Tipo di confronto sconosciuto: {v['confronto']}")
+
+
+def valore_tendenza(config, inputs):
+    """Valore dell'anno corrente da confrontare con quello dell'anno precedente (blocco `tendenza` del catalogo).
+
+    `corrente` può essere un input (`tipo: "input"`), il risultato del calcolatore (`tipo: "risultato"`) o una
+    formula (es. la % donne = parte/totale, distinta dallo scarto dalla media). Solleva KeyError/ZeroDivisionError
+    se mancano dati.
+    """
+    c = config["tendenza"]["corrente"]
+    if c["tipo"] == "input":
+        return inputs[c["nome"]]
+    if c["tipo"] == "risultato":
+        return calcola_valore(config, inputs)
+    return calcola_valore({"formula": c}, inputs)
+
+
+def valuta_tendenza(config, inputs):
+    """Verifica la tendenza anno su anno (scelta C4). None se il calcolatore non la prevede.
+
+    Crescita: rispettata se il valore supera quello dell'anno precedente, oppure se ha già raggiunto la parità (`limite`).
+    Decrescita: rispettata se il valore è minore di quello dell'anno precedente, oppure se ha già raggiunto il `limite`.
+    """
+    t = config.get("tendenza")
+    if not t:
+        return None
+    corrente = valore_tendenza(config, inputs)
+    precedente = inputs[t["precedente"]]
+    if t["direzione"] == "crescita":
+        rispettata = corrente > precedente + EPS or corrente >= t["limite"] - EPS
+    elif t["direzione"] == "decrescita":
+        rispettata = corrente < precedente - EPS or corrente <= t["limite"] + EPS
+    else:
+        raise ValueError(f"Direzione sconosciuta: {t['direzione']}")
+    return {"corrente": corrente, "precedente": precedente, "direzione": t["direzione"], "limite": t["limite"], "rispettata": rispettata}
 
 
 def calcola_kpi(kpi_id, inputs):
     """Esegue il calcolatore di un KPI.
 
     Restituisce (valore, valutazione), oppure None se il KPI non ha un
-    calcolatore, se manca almeno un input o se il calcolo non è definito
-    (divisione per zero).
+    calcolatore, se manca almeno un input (compreso il valore dell'anno
+    precedente, dove la norma chiede la tendenza) o se il calcolo non è
+    definito (divisione per zero). «Sì» solo se la soglia è raggiunta e,
+    dove prevista, la tendenza è rispettata.
     """
     config = CALCOLATORI_KPI.get(kpi_id)
     if not config:
@@ -66,6 +93,10 @@ def calcola_kpi(kpi_id, inputs):
         return None
     try:
         valore = calcola_valore(config, inputs)
+        tendenza = valuta_tendenza(config, inputs)
     except ZeroDivisionError:
         return None
-    return valore, valuta(config, valore)
+    valutazione = valuta(config, valore)
+    if tendenza is not None and not tendenza["rispettata"]:
+        valutazione = "No"
+    return valore, valutazione

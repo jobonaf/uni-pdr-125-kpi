@@ -82,10 +82,10 @@ Windows, DevTools per l'emulazione di schermi stretti.
 | ID | Verifica e risultato atteso | WCAG | Esito | Note |
 |---|---|---|---|---|
 | C1 | Ogni campo (nome, settore, anno, valutazione, note, input dei calcolatori) è annunciato con un nome chiaro, **senza testo estraneo** | 4.1.2, 3.3.2 | | |
-| C2 | La valutazione è annunciata con il testo dell'indicatore e i valori «Sì, Parziale, No, Non valutato» | 4.1.2 | | |
+| C2 | La valutazione è annunciata con il testo dell'indicatore e i valori «Sì, No, Non valutato» | 4.1.2 | | |
 | C3 | Ogni icona (i) dice a quale campo si riferisce e se è aperta o chiusa | 4.1.2, 2.4.6 | | |
 | C4 | Le card della fascia sono annunciate come gruppo («Fascia dimensionale»), con la scelta corrente e il numero di elementi | 4.1.2 | | |
-| C5 | Il calcolatore: etichette degli input, esito («Valore calcolato: 10.0 → Parziale») annunciato, messaggio se mancano dati | 3.3.1, 4.1.3 | | |
+| C5 | Il calcolatore: etichette degli input, esito («Valore calcolato: 10.0 → No») annunciato, messaggio se mancano dati | 3.3.1, 4.1.3 | | |
 | C6 | «Apri un file salvato»: si capisce cosa fa, e l'esito (riuscito o errore con spiegazione) viene annunciato | 3.3.1, 3.3.3 | | |
 | C7 | «Cancella tutti i dati» chiede conferma in modo comprensibile e annullabile | 3.3.4 | | |
 | C8 | Ogni pulsante e link ha un nome che ne spiega lo scopo anche fuori contesto («Compila» nell'elenco dice cosa e dove?) | 2.4.4, 2.4.6 | | |

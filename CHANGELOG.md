@@ -7,15 +7,55 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Modificato (C4 risolta: tendenza anno su anno con lo storico)
+
+- **La tendenza ora cambia l'esito.** Per oc2, oc4, oc5, oc6, oc7 (crescita «fino alla parità») e r1 (differenza decrescente) il calcolatore dà «Sì» solo se la soglia **e** la tendenza sono rispettate; la nota di ciascuno non dice più «verifica solo la soglia». Il valore dell'anno precedente è un input **richiesto** del calcolatore e viene **precompilato dallo storico**; senza di esso il calcolatore non dà esito e la valutazione si sceglie a mano (primo anno di rendicontazione)
+- **Storico:** ogni annualità salvata conserva anche i dati dei calcolatori (`calc_data`, chiave opzionale: i file precedenti restano validi) e «Carica» li ripristina. La voce dell'anno − 1 fornisce il valore: `valorePrecedenteDaStorico` (precisione piena, niente arrotondamenti); cambiando anno gli input «anno precedente» si azzerano e si ricavano di nuovo
+- **Letture dello strumento, non verificate con UNI** (tracciate in `docs/conformita-norma.md`, `SCELTE_INTERPRETATIVE` e nel rapporto, ora anche per le fasce 1 e 2 e 3 e 4): si confronta la **percentuale propria** (non lo scarto dalla media di settore, che cambia ogni anno); la crescita è **stretta**, salvo **parità (50%)** già raggiunta; per r1 la differenza deve diminuire, salvo che sia già nulla; la tendenza è verificata solo per questi sei indicatori, anche se nella cella di r1 compare «come per ogni indicatore»
+- Logica: `valore_tendenza`, `valuta_tendenza` (Python) e `valoreTendenza`, `valutaTendenza`, `descriviTendenza`, `valorePrecedenteDaStorico` (JavaScript), con nuove fixture golden (`calcolatori_tendenza_golden.json`, generata da `scripts/export_golden_calcolatori_tendenza.py`); i golden storici sono invariati. L'esito del calcolatore mostra la tendenza e dice quando «la soglia è raggiunta, ma la tendenza non è rispettata»; il rapporto riporta la riga «Tendenza»
+- Tolta la bozza dell'issue C4 (restano C5 e C6)
+
+### Modificato (C8 risolta: punti proporzionali per ge4 e ge5, scelta tracciata)
+
+- **ge4 e ge5 non sono più «Sì» solo al 100%.** Il Prospetto 8 (§5.7, p. 28) dice che si considerano «progressivamente raggiunti» avvicinandosi al 100%, mentre il §5.1 parla di raggiungimento «o meno» e nessuna formula è data. **Scelta interpretativa** del referente del progetto (non verificata con UNI): i punti sono **proporzionali al tasso raggiunto**, limitato a 0–100% (90% = 90% dei punti). Nuovo campo `punteggio: "proporzionale"` sui due indicatori; in `percentuale` sta il tasso, e la valutazione ne deriva («Sì» al 100%, altrimenti «No»); senza tasso valgono «Sì» = 100% e «No» = 0. Per gli altri indicatori `percentuale` non incide sul punteggio. Python (`quota_raggiunta`, `tasso_valido`) e JavaScript restano allineati dalle fixture golden, ora con scenari sui tassi
+- **Tracciamento dell'ambiguità e della scelta:** `docs/conformita-norma.md` (C8 con i due riferimenti e le alternative scartate), `interpretazione` su ge4 e ge5, nota dei calcolatori, nuovo elenco `SCELTE_INTERPRETATIVE` (C2, C7, C8) nel catalogo e nel JSON, e sezione **«Scelte interpretative»** nel rapporto, limitata alle fasce a cui ciascuna si applica
+- Interfaccia: campo «Tasso raggiunto (%)» con i punti calcolati sotto la valutazione di ge4 e ge5 (il calcolatore lo compila); il rapporto mostra «90% dei punti (9.0 su 10)»; il confronto tra anni confronta la quota di punti. Corretto durante i test un caso in cui il campo del tasso non si riallineava cambiando la valutazione
+- Tolta la bozza dell'issue C8 (restano C4, C5 e C6)
+
+### Modificato (C7 risolta: score d'area sugli indicatori applicabili)
+
+- Decisione del referente del progetto: lo score di un'area si calcola sui soli indicatori applicabili alla fascia (punti ottenuti / punti applicabili), come già faceva lo strumento. Con la divisione per i 100 punti dell'area chi raggiunge tutti gli indicatori necessari non arriverebbe al 60% (35,25% in fascia 1, 50,5% in fascia 2). Nessuna modifica al calcolo: documentazione (`docs/conformita-norma.md`, `docs/logica-calcolo.md`), due test che ripetono il calcolo e tolta la bozza dell'issue C7 (restano C4, C5, C6 e C8; la dashboard dichiara su quali indicatori si calcola il punteggio d'area)
+
+### Modificato (C2 risolta: «necessario» vale come obbligo di rendicontare)
+
+- Decisione del referente del progetto: le frasi che chiudono i Prospetti 3–8 («è considerato necessario il raggiungimento…») fissano **che cosa va rendicontato** per ciascuna scala dimensionale; l'**unico criterio di raggiungimento resta il 60%** sullo score complessivo e nessun indicatore blocca da solo la certificazione. È il comportamento già in uso: non cambia il calcolo, solo `docs/conformita-norma.md` (C2 risolta), il commento in `kpi_catalog.py` e le bozze delle issue (tolta la C2, restano C4–C8; epic, script e test aggiornati)
+- Nelle bozze delle issue sostituite due citazioni lunghe della norma con una sintesi
+
+### Modificato (catalogo riscritto sulla norma)
+
+- **Catalogo (`kpi_catalog.py`) riscritto sui Prospetti 3–8 della UNI/PdR 125:2022.** Ogni indicatore riporta numero, punti, tipologia, modalità di misurazione, fonte dei dati ed eventuale nota del prospetto; ogni area, paragrafo, prospetto e nome ufficiale. I testi sono sintesi con parole nostre, senza i dettagli che non stavano nella norma (ad esempio «ultimo anno» in c3 o «almeno un'indagine strutturata» in c6)
+- **Fasce ricavate dai dati della norma:** nel catalogo si scrivono solo `necessarioFasce` e `soloFasce`; `fasceRichieste` e `KPI_DA_RENDICONTARE_PER_FASCIA` ne derivano. **Corretta la fascia 2:** non applica più **c2, g5 e oc5**, che non sono tra gli indicatori necessari; il massimo punti dell'area in fascia 2 è la somma dei necessari (50 in Cultura, Governance e Crescita). Cambiano quindi gli score di chi è in fascia 2 (C1 risolta)
+- Interfaccia: sotto «Che cosa significa» compaiono «Come si misura» (per i quantitativi), la nota del prospetto e la fonte dei dati quando non è interna; nel calcolatore r1 le etichette seguono la norma e la nota ricorda di escludere straordinari, indennità e rimborsi
+- Test: `tests/test_conformita_norma.py` confronta anche numero, fonte, paragrafo, nome ufficiale e massimo punti per fascia (nessuno scostamento noto); tolta la bozza dell'issue C1 (restano C2 e C4–C8)
+
+### Modificato (conformità alla norma: tolto «Parziale»)
+
+- **«Parziale» non esiste più.** La UNI/PdR 125:2022 misura gli indicatori come raggiunti o non raggiunti (presenza / non presenza per i qualitativi, soglia per i quantitativi): le valutazioni ammesse sono ora **Sì, No e Non valutato**. Lo score non conteggia più «metà dei punti» e il parametro `FATTORE_PARZIALE` (`fattoreParziale` nel catalogo JSON) è stato eliminato, in Python e JavaScript
+- **Calcolatori:** tolte le soglie «Parziale» che erano una convenzione dello strumento (oc1 e oc3 da +5 punti, oc5 da 30%, r1 sotto il 15%, ge4 e ge5 da 80%); ora assegnano solo «Sì» o «No». Una `soglia_parziale` eventualmente presente in una configurazione è ignorata. Le note sotto i calcolatori riportano il criterio della norma
+- **File precedenti:** un «Parziale» in un file salvato (e nelle annualità dello storico) torna **«Non valutato»**, con note e percentuale conservate e un avviso (per lo storico con l'anno) che chiede di rivalutare l'indicatore con Sì o No. Corretto anche il controllo dell'anno duplicato nello storico, che veniva saltato per le voci con avvisi
+- Interfaccia: testo di aiuto sulle valutazioni, colori del grafico e confronto tra anni (ordine No < Sì) aggiornati
+- `docs/conformita-norma.md`: C3 risolta; nuova decisione aperta **C8** (ge4 e ge5 «progressivamente raggiunti») con bozza in `issues/conformita-norma/C8.md`; la bozza C3 è stata tolta dalle issue da creare (restano C1, C2 e C4–C8)
+- Test: golden di calcolatori e scoring rigenerati; aggiornati i test Python, JavaScript ed end-to-end e la documentazione (`docs/logica-calcolo.md`, `docs/architettura.md`, README, lista di controllo di accessibilità, dati di prova)
+
 ### Aggiunto (issue per l'allineamento alla norma)
 
-- Bozze delle issue **C1–C7** e dell'epic di tracciamento in `issues/conformita-norma/` (contesto nella norma, comportamento attuale, impatto calcolato dal catalogo, opzioni, proposta e criteri di accettazione) e script `scripts/crea_issue_conformita.sh` per crearle con la GitHub CLI; test di coerenza
+- Bozze delle issue **C1, C2 e C4–C8** (la C3 è risolta) e dell'epic di tracciamento in `issues/conformita-norma/` (contesto nella norma, comportamento attuale, impatto calcolato dal catalogo, opzioni, proposta e criteri di accettazione) e script `scripts/crea_issue_conformita.sh` per crearle con la GitHub CLI; test di coerenza
 
 ### Aggiunto (benchmark ATECO e verifica sulla norma, issue #19)
 
 - **Settore ATECO** nei dati dell'organizzazione (Prospetto 2, 12 settori; campo `azienda.ateco` nel file, compatibile con i file precedenti): precompila la «media di settore» delle donne dirigenti nei calcolatori di **oc4, oc6 e oc7** con il valore di esempio del Prospetto B.1 (anno 2017), modificabile e riportato nel rapporto. oc2 non si precompila (il B.1 ha un'altra misura); i settori «N.A.» (A, O) non hanno valore
-- Note sotto tutti i 13 calcolatori: criterio della norma e, dove c'è, ciò che è una **convenzione dello strumento** (soglie «Parziale» di oc1, oc3, oc5, r1, ge4, ge5) e la condizione di crescita anno su anno che i calcolatori non verificano; g5 avverte dei requisiti normativi diversi
-- `docs/conformita-norma.md`: verifica del catalogo sulla UNI/PdR 125:2022 e decisioni aperte (C1–C7); `tests/test_conformita_norma.py` (dati della norma trascritti in `tests/fixtures/`, scostamenti noti elencati esplicitamente) e `tests/test_ateco.py`
+- Note sotto tutti i 13 calcolatori: criterio della norma e la condizione di crescita anno su anno che i calcolatori non verificano; g5 avverte dei requisiti normativi diversi
+- `docs/conformita-norma.md`: verifica del catalogo sulla UNI/PdR 125:2022 e decisioni aperte (C1–C8); `tests/test_conformita_norma.py` (dati della norma trascritti in `tests/fixtures/`, scostamenti noti elencati esplicitamente) e `tests/test_ateco.py`
 - `trova_ateco()` / `benchmark_ateco()` in Python e `trovaAteco()` / `benchmarkAteco()` in JavaScript
 
 ### Modificato (rapporto stampabile)
@@ -26,12 +66,12 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 ### Aggiunto (calcolatori mancanti, issue #15)
 
 - Calcolatori per **g5, oc2, oc4, oc6, oc7, r2 e r3**: ora tutti i 13 indicatori quantitativi hanno il calcolatore. Le formule e le soglie vengono dalle descrizioni del catalogo (g5: almeno 1/3 del genere meno rappresentato; oc2, oc4, oc6, oc7: almeno +10 punti percentuali rispetto alla media di settore; r2, r3: parità tra uomini e donne)
-- Dove il catalogo dà **una sola soglia** il calcolatore assegna «Sì» o «No» e **non assegna mai «Parziale»**, che resta una scelta manuale (dichiarato sotto il calcolatore); `soglia_parziale` diventa facoltativa
+- Dove il catalogo dà **una sola soglia** il calcolatore assegna «Sì» o «No» (dichiarato sotto il calcolatore)
 - Nuovi tipi di formula (`quota_minoritaria`, `percentuale_meno_riferimento`, `differenza_di_percentuali`) e di confronto (`minore_uguale`), con tolleranza di 1e-9 sulle soglie (3 su 9 = esattamente 1/3), in Python e JavaScript
 - `risultato` e `nota` facoltativi nella configurazione dei calcolatori: etichetta del valore calcolato e avvertenza mostrata nell'interfaccia
 - Test: casi calcolati a mano, 398 casi di riferimento condivisi tra Python e JavaScript (`tests/fixtures/calcolatori_nuovi_golden.json`, `scripts/export_golden_calcolatori_nuovi.py`) e prove end-to-end per ogni indicatore in ogni fascia
 - Corretto: dopo il calcolo con un calcolatore l'elenco delle aree e il conteggio «N di M indicatori compilati» non si aggiornavano (valeva anche per i calcolatori già esistenti)
-- Da verificare sul testo della norma: la regola «Sì/No» senza «Parziale», l'interpretazione di r2 e r3 (parità raggiunta se il tasso delle donne è uguale o superiore) e il confronto su totali invece che «per livello»
+- Da verificare sul testo della norma: l'interpretazione di r2 e r3 (parità raggiunta se il tasso delle donne è uguale o superiore) e il confronto su totali invece che «per livello»
 
 ### Aggiunto
 
