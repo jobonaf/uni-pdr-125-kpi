@@ -7,6 +7,29 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [0.4.0] - 2026-12-15
+
+### Sintesi
+
+Il catalogo è stato **riscritto sui Prospetti 3–8 della UNI/PdR 125:2022** e le decisioni sui punti in cui la norma è ambigua sono state prese e **tracciate**. Cambiano gli score, quindi i risultati di questa versione non sono confrontabili con quelli della 0.3.0 senza rivalutare gli indicatori interessati:
+
+- **Valutazioni:** solo Sì, No e Non valutato; «Parziale» non è nella norma ed è stato tolto (nei file salvati diventa «Non valutato», con un avviso)
+- **Fascia 2:** non si applicano più c2, g5 e oc5, che non sono tra gli indicatori necessari
+- **ge4 e ge5:** punti proporzionali al tasso raggiunto, non più «Sì» solo al 100%
+- **Calcolatori:** la tendenza anno su anno (oc2, oc4–oc7, r1) cambia l'esito e usa il valore dell'anno precedente, precompilato dallo storico; g5 accetta la quota di legge applicabile (soglia: la maggiore tra quella e 1/3), con un esempio normativo da verificare sul testo vigente
+- **Scelte interpretative** (C2, C4, C5, C6, C7, C8) **non verificate con UNI**: sono in `docs/conformita-norma.md`, nel catalogo e in una sezione «Scelte interpretative» del rapporto, per le sole fasce a cui si applicano
+- **Compatibilità dei file:** i file della 0.3.0 si aprono senza modifiche; le annualità dello storico acquistano i dati dei calcolatori (chiave opzionale `calc_data`)
+
+### Modificato (C6 risolta: quota di legge facoltativa nel calcolatore di g5)
+
+- Il calcolatore di g5 ha un campo **facoltativo «quota prevista dalla normativa applicabile (%)»**: la soglia «Sì» è la **maggiore tra 1/3 e la quota indicata** (la quota di legge non abbassa mai l'1/3). Lo strumento non codifica le norme: la quota la indica chi compila. Il campo ha un **esempio reale con riferimento normativo** (società quotate: due quinti, art. 147-ter c. 1-ter e art. 148 c. 1-bis D.Lgs. 58/1998 come modificati da L. 160/2019 art. 1 c. 302-304; consiglio di 15 componenti: 1/3 = 5 persone, due quinti = 6; avvertenza sul D.Lgs. 47/2026, in vigore dal 29 aprile 2026, da verificare). L'esito e il rapporto riportano la soglia applicata. La lettura è tracciata come scelta C6
+- Logica: input `facoltativo` (si può omettere), `valutazione.soglia_da_input`, `soglia_effettiva`/`sogliaEffettiva`, `descriviSoglia`; golden di g5 con e senza quota di legge
+- **Tutte le decisioni C1–C8 sono prese:** tolte le bozze delle issue (`issues/`), lo script `crea_issue_conformita.sh` e il suo test; il quadro resta in `docs/conformita-norma.md`
+
+### Modificato (C5 risolta: «pari» letto come «uguale o superiore»)
+
+- Decisione del referente del progetto, con una lettura dello strumento non verificata con UNI: per r2 e r3 «pari» vale come **«uguale o superiore»** (un tasso più alto per le donne non è uno svantaggio) e il confronto usa i **totali**, non i singoli livelli funzionali. Il calcolo non cambia; la scelta è ora tracciata in `docs/conformita-norma.md`, in `SCELTE_INTERPRETATIVE` (C5, per le fasce 3 e 4, quindi nel rapporto) e nelle note dei calcolatori. Un calcolatore per livello resta possibile in futuro. Tolta la bozza dell'issue C5 (resta la C6)
+
 ### Modificato (C4 risolta: tendenza anno su anno con lo storico)
 
 - **La tendenza ora cambia l'esito.** Per oc2, oc4, oc5, oc6, oc7 (crescita «fino alla parità») e r1 (differenza decrescente) il calcolatore dà «Sì» solo se la soglia **e** la tendenza sono rispettate; la nota di ciascuno non dice più «verifica solo la soglia». Il valore dell'anno precedente è un input **richiesto** del calcolatore e viene **precompilato dallo storico**; senza di esso il calcolatore non dà esito e la valutazione si sceglie a mano (primo anno di rendicontazione)
@@ -266,6 +289,8 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 - `publiccode.yml` per il catalogo Developers Italia
 - Licenza EUPL-1.2
 
-[Non rilasciato]: https://github.com/jobonaf/uni-pdr-125-kpi/compare/v0.2.0...HEAD
+[Non rilasciato]: https://github.com/jobonaf/uni-pdr-125-kpi/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/jobonaf/uni-pdr-125-kpi/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/jobonaf/uni-pdr-125-kpi/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/jobonaf/uni-pdr-125-kpi/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/jobonaf/uni-pdr-125-kpi/releases/tag/v0.1.0

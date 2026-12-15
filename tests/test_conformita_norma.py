@@ -122,7 +122,7 @@ def test_c8_solo_gli_indicatori_progressivi_della_norma_hanno_punti_proporzional
 def test_scelte_interpretative_tracciate_nel_catalogo_e_nella_documentazione():
     from src.data.kpi_catalog import SCELTE_INTERPRETATIVE
     doc = (pathlib.Path(__file__).resolve().parent.parent / "docs" / "conformita-norma.md").read_text(encoding="utf-8")
-    assert [s["id"] for s in SCELTE_INTERPRETATIVE] == ["C2", "C4", "C7", "C8"]
+    assert [s["id"] for s in SCELTE_INTERPRETATIVE] == ["C2", "C4", "C5", "C6", "C7", "C8"]
     for s in SCELTE_INTERPRETATIVE:
         assert s["titolo"] and s["testo"] and s["riferimento"] and set(s["fasce"]) <= {1, 2, 3, 4} and s["fasce"], s["id"]
         assert f"| **{s['id']}** |" in doc, s["id"]

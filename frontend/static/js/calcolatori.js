@@ -29,11 +29,18 @@ export function calcolaValore(config, inputs) {
 }
 
 /** Valutazione come nella norma: «Sì» se la soglia è raggiunta, altrimenti «No» (nessun «Parziale»). */
-export function valuta(config, valore) {
+export function sogliaEffettiva(config, inputs = {}) {
   const v = config.valutazione;
-  if (v.confronto === "maggiore_uguale") return valore >= v.soglia_si - EPS ? "Sì" : "No";
-  if (v.confronto === "minore") return valore < v.soglia_si ? "Sì" : "No";
-  if (v.confronto === "minore_uguale") return valore <= v.soglia_si + EPS ? "Sì" : "No";
+  const indicata = v.soglia_da_input ? inputs[v.soglia_da_input] : undefined;
+  return indicata === undefined || indicata === null || indicata === "" ? v.soglia_si : Math.max(v.soglia_si, indicata);
+}
+
+/** Come `soglia_effettiva`: la soglia «Sì», o la maggiore tra la soglia e l'input facoltativo (g5, scelta C6). */
+export function valuta(config, valore, inputs = {}) {
+  const v = config.valutazione, soglia = sogliaEffettiva(config, inputs);
+  if (v.confronto === "maggiore_uguale") return valore >= soglia - EPS ? "Sì" : "No";
+  if (v.confronto === "minore") return valore < soglia ? "Sì" : "No";
+  if (v.confronto === "minore_uguale") return valore <= soglia + EPS ? "Sì" : "No";
   throw new Error(`Tipo di confronto sconosciuto: ${v.confronto}`);
 }
 
@@ -98,13 +105,21 @@ function mancante(x) {
 export function calcolaKpi(catalogo, kpiId, inputs) {
   const config = catalogo.calcolatori[kpiId];
   if (!config) return null;
-  if (config.inputs.some((i) => mancante(inputs[i.name]))) return null;
+  if (config.inputs.some((i) => !i.facoltativo && mancante(inputs[i.name]))) return null;
   const valore = calcolaValore(config, inputs);
   if (!Number.isFinite(valore)) return null;
-  const soglia = valuta(config, valore);
+  const soglia = valuta(config, valore, inputs);
   const tendenza = valutaTendenza(config, inputs);
   if (tendenza && !Number.isFinite(tendenza.corrente)) return null;
   return { valore, valutazione: soglia === "Sì" && (!tendenza || tendenza.rispettata) ? "Sì" : "No", soglia, tendenza };
+}
+
+/** Testo sulla soglia applicata quando dipende da un requisito di legge indicato (g5); null altrimenti. */
+export function descriviSoglia(config, inputs) {
+  const nome = config.valutazione.soglia_da_input;
+  if (!nome || mancante(inputs[nome])) return null;
+  const n = (x) => `${Math.round(x * 10) / 10}%`;
+  return `soglia applicata ${n(sogliaEffettiva(config, inputs))} (la maggiore tra ${n(config.valutazione.soglia_si)} e la quota di legge indicata, ${n(inputs[nome])})`;
 }
 
 /**
@@ -117,7 +132,8 @@ export function descriviCalcolo(catalogo, kpiId, inputs, valutazione) {
   const r = calcolaKpi(catalogo, kpiId, inputs);
   if (!r) return null;
   return {
-    dati: cfg.inputs.map((i) => ({ etichetta: i.label, valore: inputs[i.name] })),
+    dati: cfg.inputs.filter((i) => !i.facoltativo || !mancante(inputs[i.name])).map((i) => ({ etichetta: i.label, valore: inputs[i.name] })),
+    soglia: descriviSoglia(cfg, inputs),
     etichetta: cfg.risultato ?? "Valore calcolato",
     valore: r.valore,
     valutazione: r.valutazione,
