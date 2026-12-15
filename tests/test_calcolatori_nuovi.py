@@ -85,3 +85,34 @@ def test_golden_nuovi_calcolatori_aggiornati():
     gen = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(gen)
     assert json.loads(json.dumps(gen.costruisci())) == GOLDEN
+
+
+# --- g5: quota di legge facoltativa (scelta C6) ---------------------------------------------------------------------
+
+from src.logic.calcolatori import soglia_effettiva  # noqa: E402
+
+
+def test_g5_senza_quota_di_legge_vale_un_terzo_come_prima():
+    assert calcola_kpi("g5", {"donne_cda": 5, "uomini_cda": 10}) == (pytest.approx(100 / 3), "Sì")          # 5 su 15
+    assert calcola_kpi("g5", {"donne_cda": 5, "uomini_cda": 10, "quota_normativa": ""}) == (pytest.approx(100 / 3), "Sì")
+    assert soglia_effettiva(CALCOLATORI_KPI["g5"], {}) == pytest.approx(100 / 3)
+
+
+def test_g5_esempio_societa_quotate_due_quinti():
+    """Società quotata (art. 147-ter c. 1-ter e art. 148 c. 1-bis TUF, L. 160/2019): consiglio di 15, 1/3 = 5 persone, due quinti = 6."""
+    assert calcola_kpi("g5", {"donne_cda": 5, "uomini_cda": 10, "quota_normativa": 40.0}) == (pytest.approx(100 / 3), "No")
+    assert calcola_kpi("g5", {"donne_cda": 6, "uomini_cda": 9, "quota_normativa": 40.0}) == (pytest.approx(40.0), "Sì")
+    assert soglia_effettiva(CALCOLATORI_KPI["g5"], {"quota_normativa": 40.0}) == 40.0
+
+
+def test_g5_la_quota_di_legge_non_abbassa_mai_la_soglia_di_un_terzo():
+    assert soglia_effettiva(CALCOLATORI_KPI["g5"], {"quota_normativa": 20.0}) == pytest.approx(100 / 3)
+    assert calcola_kpi("g5", {"donne_cda": 2, "uomini_cda": 8, "quota_normativa": 20.0})[1] == "No"        # 20% < 1/3
+    assert calcola_kpi("g5", {"donne_cda": 4, "uomini_cda": 8, "quota_normativa": 20.0})[1] == "Sì"
+
+
+def test_g5_l_esempio_nel_campo_cita_la_norma_e_i_numeri_tornano():
+    campo = next(i for i in CALCOLATORI_KPI["g5"]["inputs"] if i["name"] == "quota_normativa")
+    assert campo["facoltativo"] is True and "147-ter" in campo["aiuto"] and "148" in campo["aiuto"] and "160/2019" in campo["aiuto"]
+    assert "15 componenti" in campo["aiuto"] and "5 persone" in campo["aiuto"] and "6" in campo["aiuto"]
+    assert 15 / 3 == 5 and 15 * 2 / 5 == 6

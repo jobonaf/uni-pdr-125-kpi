@@ -17,6 +17,19 @@
 
 _QUALITATIVO = "Presenza o non presenza (Sì/No)"
 
+# Esempio reale per il campo «quota prevista dalla normativa» di g5 (scelta C6). Fonti verificate: art. 147-ter c. 1-ter e
+# art. 148 c. 1-bis D.Lgs. 58/1998 (TUF) come modificati da L. 160/2019 art. 1 c. 302-304 (due quinti per sei mandati,
+# dal primo rinnovo dopo il 1° gennaio 2020; prima era un terzo, L. 120/2011); D.Lgs. 27 marzo 2026, n. 47 (in vigore dal
+# 29 aprile 2026) ha riformato il TUF anche su questo punto, con «un terzo» per gli organi di tre persone.
+_AIUTO_QUOTA_NORMATIVA = (
+    "Lascia vuoto se non c'è una quota di legge più alta di 1/3. Esempio: per le società quotate in mercati regolamentati il genere "
+    "meno rappresentato deve avere almeno due quinti (40%) dei componenti sia dell'organo di amministrazione sia di quello di controllo, "
+    "per sei mandati consecutivi (art. 147-ter, comma 1-ter, e art. 148, comma 1-bis, del D.Lgs. 58/1998, nel testo della legge "
+    "160/2019, art. 1, commi 302-304; per gli organi di tre persone vale un terzo). Con un consiglio di 15 componenti 1/3 sono 5 persone "
+    "e due quinti sono 6: indica 40. Il D.Lgs. 47/2026, in vigore dal 29 aprile 2026, ha riformato il TUF anche su questo punto: "
+    "verifica sempre il testo vigente per la tua organizzazione."
+)
+
 # Scelta interpretativa C8 (docs/conformita-norma.md): la norma parla di raggiungimento «progressivo» per ge4 e ge5
 # (Prospetto 8, §5.7) ma non dà una formula. Lo strumento assegna punti PROPORZIONALI al tasso raggiunto.
 _INTERPRETAZIONE_PROGRESSIVA = (
@@ -466,6 +479,12 @@ SCELTE_INTERPRETATIVE = [
         "testo": "Per r2 e r3 la norma chiede che la percentuale di donne promosse, o con retribuzione variabile, sia «pari» a quella degli uomini; per r2 aggiunge di considerare i diversi livelli funzionali e non il valore assoluto. Lo strumento assegna «Sì» se la percentuale delle donne è uguale o superiore a quella degli uomini, perché un tasso più alto per le donne non è una disparità a loro svantaggio, e confronta i totali dell'organizzazione, non livello per livello: per r2 la verifica per livello si fa ripetendo il calcolo e scegliendo la valutazione a mano.",
     },
     {
+        "id": "C6", "fasce": [3, 4],
+        "titolo": "Requisito normativo di g5: il maggiore tra la quota di legge indicata e 1/3",
+        "riferimento": "Prospetto 4, indicatore 5 (§5.3)",
+        "testo": "Per g5 la norma confronta il numero di componenti del genere meno rappresentato con i requisiti normativi di riferimento o, comunque, con 1/3 del consiglio di amministrazione. Lo strumento legge 1/3 come soglia minima in ogni caso e, se chi compila indica una quota di legge più alta, usa quella: la soglia è la maggiore delle due. La quota di legge non è codificata nello strumento: la indica chi compila, sulla normativa vigente (esempio nel campo del calcolatore).",
+    },
+    {
         "id": "C7", "fasce": [1, 2],
         "titolo": "Punteggio d'area calcolato sugli indicatori applicabili",
         "riferimento": "§5.1 (ponderazione per il peso dell'area)",
@@ -584,13 +603,15 @@ CALCOLATORI_KPI = {
         "label": "Calcola la quota del genere meno rappresentato nel CdA / organo di controllo",
         "inputs": [
             {"name": "donne_cda", "label": "Numero di donne nel CdA / organo di controllo", "type": "int", "min": 0},
-            {"name": "uomini_cda", "label": "Numero di uomini nel CdA / organo di controllo", "type": "int", "min": 0}
+            {"name": "uomini_cda", "label": "Numero di uomini nel CdA / organo di controllo", "type": "int", "min": 0},
+            {"name": "quota_normativa", "label": "Quota prevista dalla normativa applicabile, se c'è (%) — facoltativo", "type": "float", "min": 0.0, "max": 100.0,
+             "facoltativo": True, "aiuto": _AIUTO_QUOTA_NORMATIVA}
         ],
         "formula": {"tipo": "quota_minoritaria", "a": "donne_cda", "b": "uomini_cda"},
         "soglia": 100 / 3,
-        "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 100 / 3},
+        "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 100 / 3, "soglia_da_input": "quota_normativa"},
         "risultato": "Quota del genere meno rappresentato (%)",
-        "nota": "Si considera il genere meno rappresentato (donne o uomini): «Sì» se ha almeno 1/3 dei componenti, altrimenti «No». Se per l'organizzazione vale un requisito normativo diverso (ad esempio per le società quotate) valuta a mano."
+        "nota": "Si considera il genere meno rappresentato (donne o uomini): «Sì» se ha almeno 1/3 dei componenti, altrimenti «No». Se per l'organizzazione vale una quota di legge più alta, indicala nel campo facoltativo: la soglia diventa la maggiore tra 1/3 e quella quota (scelta C6). Lo strumento non conosce le norme applicabili alla singola organizzazione: la quota la indichi tu, sulla normativa vigente."
     },
     "oc2": {
         "label": "Calcola lo scarto delle donne sull'organico rispetto alla media di settore",

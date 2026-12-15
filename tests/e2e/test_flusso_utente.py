@@ -419,3 +419,25 @@ def test_tendenza_con_il_valore_dell_anno_precedente_precompilato_dallo_storico(
     p.locator(box + " > summary").click()
     assert p.input_value("#c-oc5-totale_responsabili") == "10" and p.input_value("#c-oc5-perc_prec") == "30"
     assert not p.errori
+
+
+def test_g5_quota_di_legge_facoltativa_con_esempio_normativo_e_soglia_nel_rapporto(pagina):
+    """Scelta C6: campo facoltativo, soglia = il maggiore tra 1/3 e la quota indicata; esempio con riferimento normativo."""
+    p = pagina
+    vai(p, "Compilazione"); area(p, "governance")
+    box = "details.mt-2:has(#c-g5-donne_cda)"
+    p.locator(box + " > summary").click()
+    aiuto = p.locator(box).inner_text()
+    assert "147-ter" in aiuto and "148, comma 1-bis" in aiuto and "160/2019" in aiuto and "due quinti" in aiuto and "15 componenti" in aiuto
+    p.fill("#c-g5-donne_cda", "5"); p.fill("#c-g5-uomini_cda", "10"); p.locator(box + " button").click()      # senza quota di legge: 5 su 15 = 1/3
+    assert p.input_value("#v-g5") == "Sì" and "soglia applicata" not in p.locator(box + " [role=status]").inner_text()
+    p.fill("#c-g5-quota_normativa", "40"); p.locator(box + " button").click()                              # società quotata: due quinti
+    assert p.input_value("#v-g5") == "No"
+    assert "soglia applicata 40% (la maggiore tra 33.3% e la quota di legge indicata, 40%)" in p.locator(box + " [role=status]").inner_text()
+    p.fill("#c-g5-donne_cda", "6"); p.fill("#c-g5-uomini_cda", "9"); p.locator(box + " button").click()    # 6 su 15 = 40%
+    assert p.input_value("#v-g5") == "Sì"
+    vai(p, "Report")
+    corpo = p.inner_text("main")
+    assert "Soglia: soglia applicata 40%" in corpo and "Quota prevista dalla normativa applicabile" in corpo
+    assert "Requisito normativo di g5: il maggiore tra la quota di legge indicata e 1/3" in corpo
+    assert not p.errori

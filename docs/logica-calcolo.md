@@ -47,8 +47,9 @@ Regole di punteggio (in `calcola_score_area`):
 | Funzione | Input | Output | Note |
 |---|---|---|---|
 | `calcola_valore(config, inputs)` | configurazione del calcolatore (da `CALCOLATORI_KPI`), dict degli input | `float` | `formula.tipo`: `differenza`, `percentuale`, `gap_percentuale`, `quota_minoritaria`, `percentuale_meno_riferimento`, `differenza_di_percentuali` |
-| `valuta(config, valore)` | configurazione, valore calcolato | `"Sì"` o `"No"` | `valutazione.confronto`: `maggiore_uguale`, `minore` o `minore_uguale`, con `soglia_si`; un'eventuale `soglia_parziale` è ignorata; tolleranza di 1e-9 sui confronti con la soglia (3 su 9 vale esattamente 1/3) |
-| `calcola_kpi(kpi_id, inputs)` | id del KPI, dict degli input | `(valore, valutazione)` oppure `None` | `None` se il KPI non ha un calcolatore, manca un input (`None` o `""`, compreso il valore dell'anno precedente dove la norma chiede la tendenza) o c'è una divisione per zero; «Sì» solo se la soglia è raggiunta e, dove prevista, la tendenza è rispettata |
+| `soglia_effettiva(config, inputs=None)` | configurazione del calcolatore, input | `float` | soglia «Sì»: quella del catalogo o, se `valutazione.soglia_da_input` indica un input facoltativo compilato (g5, scelta C6), la maggiore tra la soglia e quel valore |
+| `valuta(config, valore, inputs=None)` | configurazione, valore calcolato, input (solo dove la soglia ne dipende) | `"Sì"` o `"No"` | `valutazione.confronto`: `maggiore_uguale`, `minore` o `minore_uguale`, con `soglia_si`; un'eventuale `soglia_parziale` è ignorata; tolleranza di 1e-9 sui confronti con la soglia (3 su 9 vale esattamente 1/3) |
+| `calcola_kpi(kpi_id, inputs)` | id del KPI, dict degli input | `(valore, valutazione)` oppure `None` | `None` se il KPI non ha un calcolatore, manca un input obbligatorio (`None` o `""`, compreso il valore dell'anno precedente dove la norma chiede la tendenza; gli input `facoltativo` si possono omettere) o c'è una divisione per zero; «Sì» solo se la soglia è raggiunta e, dove prevista, la tendenza è rispettata |
 | `valore_tendenza(config, inputs)` | configurazione del calcolatore, input | `float` | valore dell'anno corrente da confrontare con quello precedente: un input, il risultato o una formula (es. la % donne, non lo scarto dalla media) |
 | `valuta_tendenza(config, inputs)` | configurazione del calcolatore, input | `dict` (`corrente`, `precedente`, `direzione`, `limite`, `rispettata`) oppure `None` | `None` se il calcolatore non prevede la tendenza; crescita rispettata se il valore supera quello precedente o ha già raggiunto la parità, decrescita se è minore o già a `limite` |
 
@@ -148,7 +149,9 @@ Le funzioni JavaScript ricevono il catalogo (`kpi-catalog.json`) come primo argo
 | `scoring.calcola_kpi_non_compilati(kpi_values, fascia)` | `calcolaKpiNonCompilati(catalogo, kpiValues, fascia)` | `valore_attuale` → `valoreAttuale` (`null` se assente) |
 | `scoring.init_kpi_values()` | `initKpiValues(catalogo)` | — |
 | `calcolatori.calcola_valore(config, inputs)` | `calcolaValore(config, inputs)` | — |
-| `calcolatori.valuta(config, valore)` | `valuta(config, valore)` | — |
+| `calcolatori.soglia_effettiva(config, inputs)` | `sogliaEffettiva(config, inputs)` | stesso risultato (golden: `calcolatori_nuovi_golden.json`, con g5 con e senza quota di legge) |
+| — (solo JavaScript) | `descriviSoglia(config, inputs)` | testo «soglia applicata 40% (la maggiore tra 33.3% e la quota di legge indicata, 40%)» per l'esito e il rapporto; `null` se la soglia non dipende da un input indicato |
+| `calcolatori.valuta(config, valore, inputs)` | `valuta(config, valore, inputs)` | — |
 | `calcolatori.valore_tendenza(config, inputs)`, `calcolatori.valuta_tendenza(config, inputs)` | `valoreTendenza(config, inputs)`, `valutaTendenza(config, inputs)` | stesso risultato; `None` → `null` (golden: `tests/fixtures/calcolatori_tendenza_golden.json`) |
 | — (versione Streamlit: nessuna tendenza) | `descriviTendenza(config, tendenza)`, `valorePrecedenteDaStorico(catalogo, kpiId, storico, anno)` | solo JavaScript: testo della verifica («45% contro 38% dell'anno precedente → crescita rispettata») e valore dell'anno − 1 ricavato dai dati del calcolatore conservati nello storico (precisione piena; `null` se manca) |
 | `calcolatori.calcola_kpi(kpi_id, inputs)` | `calcolaKpi(catalogo, kpiId, inputs)` | restituisce `{valore, valutazione, soglia, tendenza}` invece di una tupla; `null` anche con `NaN` o risultato non finito |

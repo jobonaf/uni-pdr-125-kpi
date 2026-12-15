@@ -1,6 +1,6 @@
 // frontend/static/js/app.js — interfaccia (DOM). La logica è in scoring.js e stato.js.
 import { calcolaScoreArea, calcolaScoreGlobale, calcolaKpiNonCompilati, kpiApplicabile, certificabile, quotaRaggiunta, tassoValido } from "./scoring.js";
-import { calcolaKpi, descriviCalcolo, descriviTendenza, valorePrecedenteDaStorico } from "./calcolatori.js";
+import { calcolaKpi, descriviCalcolo, descriviSoglia, descriviTendenza, valorePrecedenteDaStorico } from "./calcolatori.js";
 import { confrontaAnni } from "./confronto.js";
 import { benchmarkAteco, notaEquivalente, trovaAteco } from "./catalogo.js";
 import { distribuzioneValutazioni, puntiRadar } from "./grafici.js";
@@ -143,6 +143,7 @@ function calcolatore(k, v) {
   const esito = el("div", { class: "small mt-2", role: "status" });
   const campi = cfg.inputs.map((i) => el("div", { class: "mb-2" },
     el("label", { for: `c-${k.id}-${i.name}`, class: "form-label small" }, i.label), suggerimento(i),
+    i.aiuto ? el("div", { class: "small text-muted mb-1" }, i.aiuto) : null,
     el("input", { id: `c-${k.id}-${i.name}`, type: "number", class: "form-control w-auto", value: dati()[i.name] ?? predefinito(i) ?? "",
       step: i.type === "int" ? "1" : "any", min: i.min, max: i.max,
       oninput: (e) => {
@@ -162,6 +163,7 @@ function calcolatore(k, v) {
     render_nav();                                   // aggiorna «N di M compilati» e il conteggio
     if (progressivo(k)) aggiornaProgressivo(k, v);
     esito.textContent = `${cfg.risultato ?? "Valore calcolato"}: ${v.percentuale} → ${progressivo(k) ? riepilogoProgressivo(k, v) : r.valutazione}`
+      + (descriviSoglia(cfg, dati()) ? ` · ${descriviSoglia(cfg, dati())}` : "")
       + (r.tendenza ? ` · ${descriviTendenza(cfg, r.tendenza)}${r.soglia === "Sì" && r.valutazione === "No" ? " (soglia raggiunta, ma tendenza non rispettata)" : ""}` : "");
   };
   return el("details", { class: "mt-2" }, el("summary", { class: "small" }, "Calcolatore"),
@@ -323,6 +325,7 @@ function dettagliReport(k, v) {
   if (c) nodi.push(el("div", { class: "small mt-1" }, el("strong", {}, "Calcolo:"),
     el("ul", { class: "mb-0 ps-3" }, c.dati.map((d) => el("li", {}, `${d.etichetta}: ${d.valore}`))),
     c.tendenza ? el("div", {}, `Tendenza: ${c.tendenza}`) : null,
+    c.soglia ? el("div", {}, `Soglia: ${c.soglia}`) : null,
     el("div", {}, `${c.etichetta}: ${c.valore.toFixed(1)} → ${progressivo(k) ? riepilogoProgressivo(k, v) : c.valutazione}`, c.sceltaAMano ? ` (valutazione scelta a mano: ${lab(v.valore)})` : "")));
   else if (v.percentuale) nodi.push(riga("Valore indicato", v.percentuale));
   if (v.note) nodi.push(riga("Note / evidenze", v.note));

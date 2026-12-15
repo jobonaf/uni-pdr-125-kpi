@@ -29,15 +29,26 @@ def calcola_valore(config, inputs):
     raise ValueError(f"Tipo di formula sconosciuto: {tipo}")
 
 
-def valuta(config, valore):
-    """Converte il valore calcolato in valutazione: 'Sì' (soglia raggiunta) o 'No', come nella norma (nessun «Parziale»)."""
+def soglia_effettiva(config, inputs=None):
+    """Soglia «Sì» da applicare: quella del catalogo o, dove la norma rinvia a un requisito di legge (g5, scelta C6) e
+    l'input facoltativo indicato da `soglia_da_input` è compilato, la maggiore tra la soglia e quel valore."""
     v = config["valutazione"]
+    nome = v.get("soglia_da_input")
+    indicata = (inputs or {}).get(nome) if nome else None
+    return v["soglia_si"] if indicata in (None, "") else max(v["soglia_si"], indicata)
+
+
+def valuta(config, valore, inputs=None):
+    """Converte il valore calcolato in valutazione: 'Sì' (soglia raggiunta) o 'No', come nella norma (nessun «Parziale»).
+    `inputs` serve solo dove la soglia dipende da un input facoltativo (g5)."""
+    v = config["valutazione"]
+    soglia = soglia_effettiva(config, inputs)
     if v["confronto"] == "maggiore_uguale":
-        return "Sì" if valore >= v["soglia_si"] - EPS else "No"
+        return "Sì" if valore >= soglia - EPS else "No"
     if v["confronto"] == "minore":
-        return "Sì" if valore < v["soglia_si"] else "No"
+        return "Sì" if valore < soglia else "No"
     if v["confronto"] == "minore_uguale":
-        return "Sì" if valore <= v["soglia_si"] + EPS else "No"
+        return "Sì" if valore <= soglia + EPS else "No"
     raise ValueError(f"Tipo di confronto sconosciuto: {v['confronto']}")
 
 
@@ -88,7 +99,7 @@ def calcola_kpi(kpi_id, inputs):
     config = CALCOLATORI_KPI.get(kpi_id)
     if not config:
         return None
-    nomi = [i["name"] for i in config["inputs"]]
+    nomi = [i["name"] for i in config["inputs"] if not i.get("facoltativo")]
     if any(inputs.get(n) in (None, "") for n in nomi):
         return None
     try:
@@ -96,7 +107,7 @@ def calcola_kpi(kpi_id, inputs):
         tendenza = valuta_tendenza(config, inputs)
     except ZeroDivisionError:
         return None
-    valutazione = valuta(config, valore)
+    valutazione = valuta(config, valore, inputs)
     if tendenza is not None and not tendenza["rispettata"]:
         valutazione = "No"
     return valore, valutazione

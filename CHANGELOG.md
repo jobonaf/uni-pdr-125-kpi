@@ -7,6 +7,12 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Modificato (C6 risolta: quota di legge facoltativa nel calcolatore di g5)
+
+- Il calcolatore di g5 ha un campo **facoltativo «quota prevista dalla normativa applicabile (%)»**: la soglia «Sì» è la **maggiore tra 1/3 e la quota indicata** (la quota di legge non abbassa mai l'1/3). Lo strumento non codifica le norme: la quota la indica chi compila. Il campo ha un **esempio reale con riferimento normativo** (società quotate: due quinti, art. 147-ter c. 1-ter e art. 148 c. 1-bis D.Lgs. 58/1998 come modificati da L. 160/2019 art. 1 c. 302-304; consiglio di 15 componenti: 1/3 = 5 persone, due quinti = 6; avvertenza sul D.Lgs. 47/2026, in vigore dal 29 aprile 2026, da verificare). L'esito e il rapporto riportano la soglia applicata. La lettura è tracciata come scelta C6
+- Logica: input `facoltativo` (si può omettere), `valutazione.soglia_da_input`, `soglia_effettiva`/`sogliaEffettiva`, `descriviSoglia`; golden di g5 con e senza quota di legge
+- **Tutte le decisioni C1–C8 sono prese:** tolte le bozze delle issue (`issues/`), lo script `crea_issue_conformita.sh` e il suo test; il quadro resta in `docs/conformita-norma.md`
+
 ### Modificato (C5 risolta: «pari» letto come «uguale o superiore»)
 
 - Decisione del referente del progetto, con una lettura dello strumento non verificata con UNI: per r2 e r3 «pari» vale come **«uguale o superiore»** (un tasso più alto per le donne non è uno svantaggio) e il confronto usa i **totali**, non i singoli livelli funzionali. Il calcolo non cambia; la scelta è ora tracciata in `docs/conformita-norma.md`, in `SCELTE_INTERPRETATIVE` (C5, per le fasce 3 e 4, quindi nel rapporto) e nelle note dei calcolatori. Un calcolatore per livello resta possibile in futuro. Tolta la bozza dell'issue C5 (resta la C6)

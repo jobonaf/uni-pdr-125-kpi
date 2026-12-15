@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { calcolaKpi, valuta } from "../static/js/calcolatori.js";
+import { calcolaKpi, valuta, sogliaEffettiva, descriviSoglia, descriviCalcolo } from "../static/js/calcolatori.js";
 import { catalogo, caricaJson } from "./helpers.js";
 
 const golden = caricaJson("tests", "fixtures", "calcolatori_nuovi_golden.json");   // generato dal Python
@@ -43,4 +43,20 @@ test("tutti i 13 indicatori quantitativi del catalogo hanno un calcolatore", () 
   const quantitativi = catalogo.aree.flatMap((a) => a.kpi).filter((k) => k.tipo === "quantitativo").map((k) => k.id);
   assert.equal(quantitativi.length, 13);
   for (const id of quantitativi) assert.ok(catalogo.calcolatori[id], id);
+});
+
+test("g5: quota di legge facoltativa (scelta C6), come in Python", () => {
+  const senza = calcolaKpi(catalogo, "g5", { donne_cda: 5, uomini_cda: 10 });
+  assert.equal(senza.valutazione, "Sì");                                            // 5 su 15 = 1/3
+  assert.equal(calcolaKpi(catalogo, "g5", { donne_cda: 5, uomini_cda: 10, quota_normativa: "" }).valutazione, "Sì");
+  assert.equal(calcolaKpi(catalogo, "g5", { donne_cda: 5, uomini_cda: 10, quota_normativa: 40 }).valutazione, "No");   // società quotata: due quinti
+  assert.equal(calcolaKpi(catalogo, "g5", { donne_cda: 6, uomini_cda: 9, quota_normativa: 40 }).valutazione, "Sì");
+  assert.equal(calcolaKpi(catalogo, "g5", { donne_cda: 2, uomini_cda: 8, quota_normativa: 20 }).valutazione, "No");    // 20 < 1/3: non abbassa la soglia
+  assert.ok(Math.abs(sogliaEffettiva(catalogo.calcolatori.g5, { quota_normativa: 20 }) - 100 / 3) < 1e-9);
+  assert.equal(sogliaEffettiva(catalogo.calcolatori.g5, { quota_normativa: 40 }), 40);
+  assert.equal(descriviSoglia(catalogo.calcolatori.g5, { donne_cda: 6 }), null);
+  assert.match(descriviSoglia(catalogo.calcolatori.g5, { quota_normativa: 40 }), /soglia applicata 40% \(la maggiore tra 33\.3% e la quota di legge indicata, 40%\)/);
+  const c = descriviCalcolo(catalogo, "g5", { donne_cda: 6, uomini_cda: 9, quota_normativa: 40 }, "Sì");
+  assert.equal(c.dati.length, 3); assert.match(c.soglia, /soglia applicata 40%/);
+  assert.equal(descriviCalcolo(catalogo, "g5", { donne_cda: 6, uomini_cda: 9 }, "Sì").dati.length, 2);     // il campo facoltativo vuoto non compare
 });
