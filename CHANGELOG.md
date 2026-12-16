@@ -21,6 +21,13 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 - Parole inglesi evitabili sostituite: «benchmark» → «media di settore», «policy» → «politiche», «benefit» → «benefici», «bias» → «pregiudizi», «turnover» → «ricambio del personale», «panel» → «dibattiti», «smart working» → «lavoro agile», «KPI» → «indicatori»
 - Nuovo test (`tests/test_testi_per_chi_compila.py`) che impedisce di reintrodurre codici interni e anglicismi nei testi del catalogo e dell'interfaccia
 
+### Modificato (compilazione più semplice)
+
+- Scheda di compilazione: tolti il peso percentuale dell'area, i punti di ogni indicatore, la distinzione qualitativo/quantitativo e il titoletto «Che cosa significa»; resta la soglia, se l'indicatore ne ha una. Per i due indicatori sul congedo di paternità il tasso raggiunto è espresso come quota del valore dell'indicatore, senza punti. Il peso delle aree resta nel pannello del punteggio, dove serve a capire il risultato
+- «Dati dell'organizzazione»: tolto il campo libero «Settore» (resta il settore ATECO, che precompila le medie di settore); il rapporto mostra il settore ATECO scelto. Il campo `settore` resta nel file di salvataggio, così i file esistenti si aprono come prima
+- Equità Remunerativa ha l'icona della carta di pagamento al posto della spunta, che si confondeva con quella di «area completata»
+- Soglie scritte per esteso («punti percentuali», «consiglio di amministrazione»)
+
 ### Modificato (documentazione allineata allo stato attuale)
 
 - `README.md`: titolo «Strumento di autovalutazione UNI/PdR 125:2022» (come il sito), terminologia dell'interfaccia («indicatori», «punteggio», «rapporto stampabile») al posto di KPI/score/dashboard, struttura del repository con `informativa-privacy.html` e `LICENSE`, link all'informativa e alla licenza, versione e data in fondo corrette (erano 0.2.0 e 2026-04-20)

@@ -32,7 +32,8 @@ def test_n2_main_senza_aria_live(pagina):
 def test_n3_nome_accessibile_dei_campi_senza_testo_estraneo(pagina):
     p = pagina
     assert p.get_by_role("textbox", name="Nome", exact=True).count() == 1
-    assert p.get_by_role("textbox", name="Settore", exact=True).count() == 1
+    assert p.get_by_role("combobox", name="Settore ATECO", exact=True).count() == 1
+    assert p.get_by_role("textbox", name="Settore", exact=True).count() == 0           # il settore libero non c'è più
     assert p.get_by_role("spinbutton", name="Anno", exact=True).count() == 1
     assert p.get_by_role("heading", name="Fascia dimensionale", exact=True).count() == 1
 

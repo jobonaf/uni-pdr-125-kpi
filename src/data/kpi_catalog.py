@@ -150,7 +150,7 @@ AREE = [
                 "descrizione": "Nell'organo amministrativo e di controllo sono presenti esponenti del genere meno rappresentato.",
                 "misurazione": "Numero assoluto di componenti del genere meno rappresentato rispetto ai requisiti normativi di riferimento o comunque pari a 1/3 della composizione complessiva del consiglio di amministrazione",
                 "fonte": "Normativa vigente o regolamentazione interna",
-                "soglia": "quota prevista dalla normativa o comunque ≥ 1/3 del CdA",
+                "soglia": "quota prevista dalla normativa o comunque ≥ 1/3 del consiglio di amministrazione",
                 "necessarioFasce": []
             },
         ]
@@ -235,7 +235,7 @@ AREE = [
                 "descrizione": "Percentuale di donne sul totale dell'organico, considerando anche le altre forme di collaborazione. Vale solo per le organizzazioni di fascia 1 e 2.",
                 "misurazione": "Raggiunto con un aumento di almeno 10 punti percentuali rispetto al valore del biennio precedente, fino al raggiungimento della parità",
                 "fonte": "Interna",
-                "soglia": "+10 pp sul biennio precedente, fino alla parità",
+                "soglia": "+10 punti percentuali sul biennio precedente, fino alla parità",
                 "equivalente": "oc2", "soloFasce": [1, 2], "necessarioFasce": [1, 2]
             },
             {
@@ -245,7 +245,7 @@ AREE = [
                 "misurazione": "Raggiunto con una differenza di almeno +10 punti percentuali rispetto al valore medio del settore di appartenenza e comunque in crescita anno su anno, fino al raggiungimento della parità",
                 "fonte": "Istat, Rilevazione sulle Forze di lavoro",
                 "nota": "Per la percentuale di riferimento si usa il codice ATECO più disaggregato.",
-                "soglia": "+10 pp sulla media di settore, in crescita fino alla parità",
+                "soglia": "+10 punti percentuali sulla media di settore, in crescita fino alla parità",
                 "equivalente": "oc1", "soloFasce": [3, 4], "necessarioFasce": []
             },
             {
@@ -255,7 +255,7 @@ AREE = [
                 "misurazione": "Raggiunto con un aumento di almeno 10 punti percentuali rispetto al valore del biennio precedente, fino al raggiungimento della parità",
                 "fonte": "Interna",
                 "nota": "Nelle imprese familiari si considerano anche le donne con ruoli dirigenziali espressione della proprietà.",
-                "soglia": "+10 pp sul biennio precedente, fino alla parità",
+                "soglia": "+10 punti percentuali sul biennio precedente, fino alla parità",
                 "equivalente": "oc4", "soloFasce": [2], "necessarioFasce": [2]
             },
             {
@@ -265,7 +265,7 @@ AREE = [
                 "misurazione": "Raggiunto con una differenza di almeno +10 punti percentuali rispetto al valore medio del settore di appartenenza e comunque in crescita anno su anno, fino al raggiungimento della parità",
                 "fonte": "Istat, Rilevazione sulle Forze di lavoro",
                 "nota": "Nelle imprese familiari si considerano solo le donne non espressione della proprietà.",
-                "soglia": "+10 pp sulla media di settore, in crescita fino alla parità",
+                "soglia": "+10 punti percentuali sulla media di settore, in crescita fino alla parità",
                 "equivalente": "oc3", "soloFasce": [3, 4], "necessarioFasce": []
             },
             {
@@ -283,7 +283,7 @@ AREE = [
                 "descrizione": "Percentuale di donne presenti nella prima linea di riporto al Vertice.",
                 "misurazione": "Raggiunto con una differenza di almeno +10 punti percentuali rispetto al valore medio della % di donne con qualifica di dirigente nel settore di appartenenza e comunque in crescita anno su anno, fino al raggiungimento della parità",
                 "fonte": "Interna",
-                "soglia": "+10 pp sulla % di donne dirigenti del settore, in crescita fino alla parità",
+                "soglia": "+10 punti percentuali sulla % di donne dirigenti del settore, in crescita fino alla parità",
                 "necessarioFasce": []
             },
             {
@@ -293,7 +293,7 @@ AREE = [
                 "misurazione": "Raggiunto con una differenza di almeno +10 punti percentuali rispetto al valore medio della % di donne con qualifica di dirigente nel settore di appartenenza e comunque in crescita anno su anno, fino al raggiungimento della parità",
                 "fonte": "Interna",
                 "nota": "Nel calcolo si considerano le donne con delega di spesa o nella prima linea di riporto al vertice, come per i responsabili di unità organizzative nell'indicatore 5, rispetto al numero totale delle persone di questi gruppi.",
-                "soglia": "+10 pp sulla % di donne dirigenti del settore, in crescita fino alla parità",
+                "soglia": "+10 punti percentuali sulla % di donne dirigenti del settore, in crescita fino alla parità",
                 "necessarioFasce": []
             },
         ]
@@ -307,7 +307,7 @@ AREE = [
         "peso": 20,
         "colore": "#c4622d",
         "icona": "⚖️",
-        "iconaSvg": "it-check-circle",
+        "iconaSvg": "it-card",
         "descrizione": "Verifica la maturità rispetto al differenziale retributivo considerando la retribuzione complessiva, che comprende anche compensi non monetari come il welfare aziendale e il benessere delle persone.",
         "kpi": [
             {
@@ -379,7 +379,7 @@ AREE = [
                 "descrizione": "Rapporto tra gli uomini che hanno effettivamente fruito dei congedi di paternità obbligatori e il totale dei beneficiari potenziali, nei primi dodici anni di vita del bambino.",
                 "misurazione": "Considerato progressivamente raggiunto quanto più ci si avvicina al 100%",
                 "fonte": "INPS e dati interni",
-                "soglia": "punti proporzionali al tasso raggiunto (100% = tutti i punti)",
+                "soglia": "valutazione proporzionale al tasso raggiunto (100% = valore pieno)",
                 "punteggio": "proporzionale", "interpretazione": _INTERPRETAZIONE_PROGRESSIVA,
                 "necessarioFasce": []
             },
@@ -389,7 +389,7 @@ AREE = [
                 "descrizione": "Rapporto tra il numero medio di giorni di congedo di paternità obbligatorio fruiti e il totale dei giorni potenziali previsti dalla legge.",
                 "misurazione": "Considerato progressivamente raggiunto quanto più ci si avvicina al 100%",
                 "fonte": "INPS e dati interni",
-                "soglia": "punti proporzionali al tasso raggiunto (100% = tutti i punti)",
+                "soglia": "valutazione proporzionale al tasso raggiunto (100% = valore pieno)",
                 "punteggio": "proporzionale", "interpretazione": _INTERPRETAZIONE_PROGRESSIVA,
                 "necessarioFasce": []
             },

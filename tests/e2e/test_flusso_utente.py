@@ -1,4 +1,5 @@
 # tests/e2e/test_flusso_utente.py — interazione completa, persistenza, import/export (issue #25, #27).
+import re
 import json
 
 from .conftest import NOMI_AREE, area, tab, vai
@@ -152,7 +153,7 @@ def test_descrizione_estesa_sempre_visibile_accanto_alle_note(pagina):
     p = pagina
     vai(p, "Compilazione")
     blocco = p.locator(".kpi").first
-    assert "Che cosa significa" in blocco.inner_text()
+    assert "Che cosa significa" not in blocco.inner_text()                      # niente titolino: la descrizione parla da sé
     desc = blocco.locator("p").first
     assert desc.is_visible() and len(desc.inner_text()) > 30                   # non è nascosta in un riquadro da aprire
     assert blocco.locator("textarea").is_visible()
@@ -361,20 +362,20 @@ def test_ge4_ge5_punti_proporzionali_al_tasso_e_scelta_tracciata(pagina):
     assert "Scelta interpretativa dello strumento" in p.inner_text("main")
     p.fill("#p-ge4", "90")
     assert p.input_value("#v-ge4") == "No"                        # non al 100%
-    assert p.inner_text("#punti-ge4") == "Tasso 90% → 9.0 punti su 10"
-    p.select_option("#v-ge4", "Sì"); assert p.input_value("#p-ge4") == "100" and "10.0 punti su 10" in p.inner_text("#punti-ge4")
+    assert p.inner_text("#punti-ge4") == "Tasso 90% → l'indicatore conta per il 90% del suo valore"
+    p.select_option("#v-ge4", "Sì"); assert p.input_value("#p-ge4") == "100" and "conta per il 100% del suo valore" in p.inner_text("#punti-ge4")
     p.select_option("#v-ge4", "N/V"); assert p.input_value("#p-ge4") == ""
     p.fill("#p-ge4", "90")
     box = "details.mt-2:has(#c-ge5-giorni_fruiti)"
     p.locator(box + " > summary").click()
     p.fill("#c-ge5-giorni_fruiti", "4"); p.fill("#c-ge5-giorni_legge", "10"); p.locator(box + " button").click()
-    assert p.input_value("#v-ge5") == "No" and p.input_value("#p-ge5") == "40.0" and "4.0 punti su 10" in p.inner_text("#punti-ge5")
+    assert p.input_value("#v-ge5") == "No" and p.input_value("#p-ge5") == "40.0" and "conta per il 40% del suo valore" in p.inner_text("#punti-ge5")
     for kid in ("ge1", "ge2", "ge3"): p.select_option(f"#v-{kid}", "Sì")
     vai(p, "Dashboard")
     assert "Punteggio complessivo: 18.6%" in p.inner_text("main")   # 20 × (80 + 9 + 4) / 100 = 18,6
     vai(p, "Report")
     corpo = p.inner_text("main")
-    assert "90% dei punti (9.0 su 10)" in corpo and "40% dei punti (4.0 su 10)" in corpo
+    assert "90% del valore dell'indicatore" in corpo and "40% del valore dell'indicatore" in corpo
     assert "Scelte interpretative" in corpo and "Punti proporzionali al tasso per i due indicatori sul congedo di paternità" in corpo
     assert "Riferimento: Prospetto 8, indicatori 4 e 5" in corpo and "non verificate con UNI" in corpo
     assert "obbligo di rendicontare" not in corpo               # C2 e C7 valgono solo per le fasce 1 e 2
@@ -441,3 +442,23 @@ def test_g5_quota_di_legge_facoltativa_con_esempio_normativo_e_soglia_nel_rappor
     assert "Soglia: soglia applicata 40%" in corpo and "Quota prevista dalla normativa applicabile" in corpo
     assert "Organi di amministrazione e controllo: il maggiore tra la quota di legge indicata e 1/3" in corpo
     assert not p.errori
+
+
+def test_compilazione_senza_pesi_punti_e_tipologia(pagina):
+    """La scheda di compilazione non mostra il peso dell'area, i punti dell'indicatore né qualitativo/quantitativo."""
+    p = pagina
+    vai(p, "Compilazione")
+    for _ in range(2):                                                 # prima e seconda area
+        corpo = p.inner_text("main")
+        assert not re.search(r"\bpeso\b|\d+ punti\b|qualitativ|quantitativ|Che cosa significa", corpo), corpo[:400]
+        p.get_by_role("button", name=re.compile("Area successiva")).click()
+    vai(p, "Dashboard")
+    assert "Contributo" in p.inner_text("main")                        # il peso conta nel punteggio e resta nel pannello
+
+
+def test_dati_organizzazione_senza_settore_libero_e_rapporto_con_ateco(pagina):
+    p = pagina
+    assert p.locator("#settore").count() == 0
+    p.select_option("#ateco", "J")
+    vai(p, "Report")
+    assert "settore: " in p.inner_text("main") and "(ATECO J)" in p.inner_text("main")

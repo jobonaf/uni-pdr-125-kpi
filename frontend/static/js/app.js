@@ -75,14 +75,14 @@ function vistaOrg() {
   const [bFascia, boxFascia] = aiuto("fascia", "Scegli la fascia in base al numero di addetti indicato in ogni scheda: determina quali indicatori ti vengono richiesti.", "fascia dimensionale");
   const campo = (id, etichetta, tipo, chiave, aiutoTesto) => {
     const [pulsante, riquadro] = aiuto(id, aiutoTesto, etichetta);
-    return el("div", { class: "col-md-4 mb-3" },
+    return el("div", { class: "col-md-6 mb-3" },
       el("div", { class: "d-flex align-items-center" }, el("label", { for: id, class: "form-label mb-0" }, etichetta), pulsante), riquadro,
       el("input", { id, type: tipo, class: "form-control", value: a[chiave],
         oninput: (e) => { a[chiave] = tipo === "number" ? Number(e.target.value) : e.target.value; if (chiave === "anno") azzeraAnnoPrecedente(); salva(); } }));
   };
   return el("section", {},
     el("h1", { class: "h3" }, "Dati dell'organizzazione"),
-    el("div", { class: "row" }, campo("nome", "Nome", "text", "nome", "Nome dell'organizzazione che compila l'autovalutazione. Compare nel rapporto stampabile."), campo("settore", "Settore", "text", "settore", "Settore di attività dell'organizzazione, in testo libero. Compare nel rapporto stampabile."), campo("anno", "Anno", "number", "anno", "Anno a cui si riferiscono i dati che inserisci. Serve per salvarlo nello storico e per il confronto tra anni.")),
+    el("div", { class: "row" }, campo("nome", "Nome", "text", "nome", "Nome dell'organizzazione che compila l'autovalutazione. Compare nel rapporto stampabile."), campo("anno", "Anno", "number", "anno", "Anno a cui si riferiscono i dati che inserisci. Serve per salvarlo nello storico e per il confronto tra anni.")),
     el("div", { class: "row" }, el("div", { class: "col-md-12 mb-3" },
       el("div", { class: "d-flex align-items-center" }, el("label", { for: "ateco", class: "form-label mb-0" }, "Settore ATECO"), bAteco), boxAteco,
       el("select", { id: "ateco", class: "form-select", onchange: (e) => { a.ateco = e.target.value; salva(); } },
@@ -111,8 +111,8 @@ const progressivo = (k) => k.punteggio === "proporzionale";
 const percentuale = (q) => `${Math.round(q * 1000) / 10}%`;
 function riepilogoProgressivo(k, v) {
   const q = quotaRaggiunta(k, v);
-  return q === null ? "Indica il tasso raggiunto o scegli la valutazione per vedere i punti."
-    : `Tasso ${percentuale(q)} → ${(k.punti * q).toFixed(1)} punti su ${k.punti}`;
+  return q === null ? "Indica il tasso raggiunto o scegli la valutazione."
+    : `Tasso ${percentuale(q)} → l'indicatore conta per il ${percentuale(q)} del suo valore`;
 }
 function aggiornaProgressivo(k, v, riallineaCampo = true) {   // false se la modifica viene dal campo stesso (non lo riscrive mentre si digita)
   const t = document.getElementById(`p-${k.id}`), o = document.getElementById(`punti-${k.id}`);
@@ -186,10 +186,10 @@ function bloccoIndicatore(k) {
   const v = stato.kpi_values[k.id];
   return el("div", { class: "kpi" },
     el("label", { for: `v-${k.id}`, class: "fw-bold d-block" }, k.testo),
-    el("div", { class: "small text-muted" }, `${k.tipo} · ${k.punti} punti` + (k.soglia ? ` · soglia: ${k.soglia}` : "")),
+    k.soglia ? el("div", { class: "small text-muted" }, `Soglia: ${k.soglia}`) : null,
     notaEquivalente(catalogo, k) ? el("div", { class: "small mt-1" }, icona("it-info-circle", "icon icon-sm icon-primary me-1"), notaEquivalente(catalogo, k)) : null,
     el("div", { class: "row mt-2" },
-      el("div", { class: "col-lg-6 mb-3" }, el("div", { class: "small fw-bold" }, "Che cosa significa"), el("p", { class: "mb-1" }, k.descrizione),
+      el("div", { class: "col-lg-6 mb-3" }, el("p", { class: "mb-1" }, k.descrizione),
         k.tipo === "quantitativo" && k.misurazione ? el("p", { class: "small mb-1" }, el("strong", {}, "Come si misura: "), k.misurazione) : null,
         k.nota ? el("p", { class: "small mb-1" }, el("strong", {}, "Nota della norma: "), k.nota) : null,
         k.fonte && k.fonte !== "Interna" ? el("p", { class: "small mb-1" }, el("strong", {}, "Fonte dei dati: "), k.fonte) : null,
@@ -252,7 +252,7 @@ function vistaComp() {
       el("nav", { "aria-label": "Aree di compilazione", class: "no-print" }, renderNav()),
       el("div", {},
         el("p", { class: "text-muted mb-1", id: "conteggio", "aria-live": "polite" }, conteggio()),
-        el("h2", { id: "titolo-area", tabindex: "-1", class: "h4" }, icona(area.iconaSvg, "icon me-2"), `${area.nome} (peso ${area.peso}%)`),
+        el("h2", { id: "titolo-area", tabindex: "-1", class: "h4" }, icona(area.iconaSvg, "icon me-2"), area.nome),
         el("p", { class: "text-muted" }, area.descrizione),
         area.kpi.filter((k) => kpiApplicabile(k, fascia)).map(bloccoIndicatore),
         el("div", { class: "d-flex justify-content-between flex-wrap gap-2 mt-4 no-print" }, indietro, avanti))));
@@ -344,19 +344,19 @@ function scelteReport(fascia) {
 }
 
 function vistaRep() {
-  const a = stato.azienda, fascia = a.fascia, cl = catalogo.cluster.find((c) => c.id === fascia);
+  const a = stato.azienda, fascia = a.fascia, cl = catalogo.cluster.find((c) => c.id === fascia), ateco = trovaAteco(catalogo, a.ateco);
   const { scoreGlobale, areeDetails } = calcolaScoreGlobale(catalogo, stato.kpi_values, fascia);
   const soglia = catalogo.scoring.sogliaCertificazione;
   return el("section", {},
     el("h1", { class: "h3" }, "Rapporto di autovalutazione UNI/PdR 125:2022"),
-    el("p", {}, `${a.nome || "—"} · ${a.settore || "—"}${a.ateco ? ` (ATECO ${a.ateco})` : ""} · anno ${a.anno} · fascia ${fascia} (${cl.nome}, ${cl.range})`),
+    el("p", {}, `${a.nome || "—"}${ateco ? ` · settore: ${ateco.etichetta} (ATECO ${a.ateco})` : ""} · anno ${a.anno} · fascia ${fascia} (${cl.nome}, ${cl.range})`),
     el("p", { class: "fw-bold" }, `Punteggio complessivo: ${scoreGlobale.toFixed(1)}% — soglia del ${soglia}% ${certificabile(catalogo, scoreGlobale) ? "raggiunta" : "non raggiunta"}`),
     areeDetails.filter((x) => x.totale > 0).map((area) => el("div", { class: "mb-4" },
       el("h2", { class: "h5" }, icona(area.iconaSvg, "icon me-1"), ` ${area.nome} — ${area.score.toFixed(1)}% (${area.completati}/${area.totale} indicatori compilati)`),
       tabella(["Indicatore", "Valutazione"], area.kpi.filter((k) => kpiApplicabile(k, fascia)).map((k) => {
         const v = stato.kpi_values[k.id];
         const q = progressivo(k) ? quotaRaggiunta(k, v) : null;
-        return [[el("div", {}, k.testo), ...dettagliReport(k, v)], q === null ? lab(v.valore) : `${percentuale(q)} dei punti (${(k.punti * q).toFixed(1)} su ${k.punti})`];
+        return [[el("div", {}, k.testo), ...dettagliReport(k, v)], q === null ? lab(v.valore) : `${percentuale(q)} del valore dell'indicatore`];
       })))),
     scelteReport(fascia),
     el("p", { class: "small text-muted" }, `Generato il ${new Date().toLocaleDateString("it-IT")}. Autovalutazione: non sostituisce la certificazione rilasciata da un organismo accreditato.`),
