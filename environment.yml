@@ -10,5 +10,6 @@ channels:
 dependencies:
   - python=3.12
   - pytest
+  - pyyaml               # test di coerenza di publiccode.yml
   - playwright-python    # su conda-forge «playwright» è il pacchetto Node
   - nodejs>=20

@@ -28,6 +28,7 @@ src/                        # catalogo e implementazione di riferimento (solo li
 
 frontend/                   # sito statico pubblicato su GitHub Pages
 ├── index.html
+├── informativa-privacy.html   # informativa sulla privacy (statica, linkata dal footer)
 └── static/js/              # app.js (interfaccia); scoring, calcolatori, stato, confronto, grafici, catalogo (logica pura)
 ```
 
