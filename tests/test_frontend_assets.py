@@ -23,9 +23,17 @@ def test_index_html_referenzia_file_esistenti():
         assert (FRONTEND / p).exists(), f"risorsa mancante: {p}"
 
 
+def test_informativa_privacy_referenzia_file_esistenti():
+    html = (FRONTEND / "informativa-privacy.html").read_text(encoding="utf-8")
+    percorsi = re.findall(r'(?:href|src)="(static/[^"]+)"', html)
+    assert percorsi
+    for p in percorsi:
+        assert (FRONTEND / p).exists(), f"risorsa mancante: {p}"
+
+
 def test_percorsi_relativi_per_il_deploy_in_sottocartella():
     """Su GitHub Pages il sito vive in /uni-pdr-125-kpi/: niente percorsi assoluti."""
-    for f in [FRONTEND / "index.html", *(FRONTEND / "static" / "js").glob("*.js"), FRONTEND / "static" / "css" / "app.css"]:
+    for f in [FRONTEND / "index.html", FRONTEND / "informativa-privacy.html", *(FRONTEND / "static" / "js").glob("*.js"), FRONTEND / "static" / "css" / "app.css"]:
         testo = f.read_text(encoding="utf-8")
         assert not re.search(r"""(?:href|src)=["']/(?!/)|fetch\(["']/|url\(["']?/(?!/)""", testo), f"percorso assoluto in {f.name}"
 
@@ -49,7 +57,7 @@ def test_ogni_area_ha_icona_svg_valida():
 def test_nessuna_emoji_nel_frontend():
     """Le emoji sono incoerenti tra sistemi e rumorose per i lettori di schermo: si usano icone SVG."""
     emoji = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F]")
-    for f in [FRONTEND / "index.html", FRONTEND / "static" / "js" / "app.js"]:
+    for f in [FRONTEND / "index.html", FRONTEND / "informativa-privacy.html", FRONTEND / "static" / "js" / "app.js"]:
         trovate = emoji.findall(f.read_text(encoding="utf-8"))
         assert not trovate, f"emoji in {f.name}: {trovate}"
 

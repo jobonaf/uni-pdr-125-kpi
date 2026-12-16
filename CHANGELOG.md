@@ -7,6 +7,13 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto (coerenza con le Linee guida di design per i siti e i servizi digitali della PA, sezione 4)
+
+- **Informativa sulla privacy** (`frontend/informativa-privacy.html`), linkata dal footer di ogni pagina (4.2): dati solo nel browser, nessun cookie né analisi, hosting su GitHub Pages, segnalazioni su GitHub
+- **File `LICENSE`** con il testo della EUPL-1.2 e **link alla licenza** nel footer (4.7)
+- **Versione e data di aggiornamento** nel footer (4.3); un test ne impedisce lo scostamento da `publiccode.yml` (`softwareVersion`, `releaseDate`)
+- La CI pubblica anche la pagina dell'informativa; test su footer, licenza, versione e accessibilità (axe-core) della nuova pagina
+
 ## [0.4.0] - 2026-12-15
 
 ### Sintesi

@@ -39,7 +39,8 @@ jobs:
       - name: Prepara il sito (solo i file serviti)
         run: |
           mkdir _site
-          cp -r frontend/index.html frontend/static _site/
+          cp -r frontend/index.html frontend/informativa-privacy.html frontend/static _site/
+          test -f _site/informativa-privacy.html
           test -f _site/static/data/kpi-catalog.json
           test -f _site/static/vendor/bootstrap-italia/css/bootstrap-italia.min.css
       - name: Carica l'artefatto per Pages
