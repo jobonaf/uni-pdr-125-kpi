@@ -12,6 +12,7 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 - **Informativa sulla privacy** (`frontend/informativa-privacy.html`), linkata dal footer di ogni pagina (4.2): dati solo nel browser, nessun cookie né analisi, hosting su GitHub Pages, segnalazioni su GitHub
 - **File `LICENSE`** con il testo della EUPL-1.2 e **link alla licenza** nel footer (4.7)
 - **Versione e data di aggiornamento** nel footer (4.3); un test ne impedisce lo scostamento da `publiccode.yml` (`softwareVersion`, `releaseDate`)
+- **Contatto email** `jobonaf@proton.me` nel footer di ogni pagina (anche per le segnalazioni di accessibilità), nell'informativa sulla privacy, in `publiccode.yml` e in `CONTRIBUTING.md` (4.4)
 - La CI pubblica anche la pagina dell'informativa; test su footer, licenza, versione e accessibilità (axe-core) della nuova pagina
 
 ### Modificato (documentazione allineata allo stato attuale)

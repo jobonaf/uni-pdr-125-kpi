@@ -32,6 +32,7 @@ def test_footer_di_ogni_pagina_ha_privacy_licenza_e_versione():
         assert 'href="informativa-privacy.html"' in footer, f"{pagina.name}: manca il link all'informativa sulla privacy"
         assert "Informativa sulla privacy" in footer
         assert "EUPL-1.2" in footer and "eupl" in footer.lower(), f"{pagina.name}: manca il link alla licenza"
+        assert 'href="mailto:jobonaf@proton.me"' in footer, f"{pagina.name}: manca il contatto email nel footer"
         assert f"Versione {versione} · aggiornato al {data}" in footer, (
             f"{pagina.name}: versione/data del footer diverse da publiccode.yml "
             f"(attese «Versione {versione} · aggiornato al {data}»). Aggiornare i footer a ogni rilascio.")
@@ -45,6 +46,12 @@ def test_informativa_privacy_e_una_pagina_completa():
     for tema in ["localStorage", "cookie", "GitHub Pages", "Cancella tutti i dati"]:
         assert tema in html, f"l'informativa non cita: {tema}"
     assert f"versione {_publiccode('softwareVersion')}" in html
+
+
+def test_contatto_email_coerente_in_tutto_il_repository():
+    assert "jobonaf@proton.me" in (FRONTEND / "informativa-privacy.html").read_text(encoding="utf-8")
+    assert re.search(r"email: jobonaf@proton\.me", (ROOT / "publiccode.yml").read_text(encoding="utf-8"))
+    assert "jobonaf@proton.me" in (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
 
 
 def test_informativa_non_carica_risorse_esterne():

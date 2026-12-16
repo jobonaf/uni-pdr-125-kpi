@@ -141,7 +141,7 @@ Proposte per nuove funzionalità sono benvenute! Per segnalare:
 
 - **Dubbi sulla contribuzione?** → Apri una Issue per discutere
 - **Discussioni generali** → Usa GitHub Discussions
-- **Contatti diretti** → giovanni.bonafe@arpa.fvg.it
+- **Contatti diretti** → jobonaf@proton.me
 
 ## Riconoscimenti
 

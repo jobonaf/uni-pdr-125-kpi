@@ -58,7 +58,7 @@ maintenance:
   type: internal
   contacts:
     - name: Giovanni Bonafè
-      email: midable@gmail.com
+      email: jobonaf@proton.me
 localisation:
   localisationReady: false
   availableLanguages:
