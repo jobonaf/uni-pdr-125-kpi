@@ -1,14 +1,12 @@
 publiccodeYmlVersion: "0"
-name: Strumento KPI UNI/PdR 125:2022
+name: Strumento di autovalutazione UNI/PdR 125:2022
 applicationSuite: null
 url: https://github.com/jobonaf/uni-pdr-125-kpi
-landingURL: https://github.com/jobonaf
+landingURL: https://jobonaf.github.io/uni-pdr-125-kpi/
 softwareVersion: 0.4.0
 releaseDate: 2026-12-15
 platforms:
   - web
-  - linux
-  - windows
 categories:
   - hr
   - compliance-management
@@ -23,36 +21,33 @@ intendedAudience:
     - welfare
 description:
   it:
-    localisedName: Strumento KPI UNI/PdR 125:2022 — Parità di Genere
-    shortDescription: Strumento web per il monitoraggio e la reportistica dei KPI
-      per UNI/PdR 125:2022 sulla parità di genere nelle organizzazioni pubbliche
-      e private.
+    localisedName: Strumento di autovalutazione UNI/PdR 125:2022 — Parità di genere
+    shortDescription: Strumento web di autovalutazione sugli indicatori della
+      UNI/PdR 125:2022 sulla parità di genere nelle organizzazioni pubbliche e private.
     longDescription: >
       L'applicazione supporta le organizzazioni pubbliche e private nel percorso
       di certificazione della parità di genere ai sensi della UNI/PdR 125:2022.
-      È installabile ed eseguibile su ambienti Linux e Windows, oltre che
-      fruibile via web.
-      Deploy pubblico disponibile su:
-      https://jobonaf.github.io/uni-pdr-125-kpi/
-      L'applicazione non archivia dati, non trasmette informazioni a server
-      remoti e non tratta dati personali.
+      È un sito statico che funziona nel browser, senza server né installazione.
+      Pubblicazione: https://jobonaf.github.io/uni-pdr-125-kpi/
+      I dati inseriti restano nel browser dell'utente e non sono trasmessi a
+      server remoti.
       Funzionalità principali:
-      - Compilazione guidata dei KPI nelle 6 aree della norma
-      - Calcolo automatico dello score (soglia 60%)
-      - Dashboard interattiva (radar, bar chart)
-      - Confronto storico multi-annualità
-      - Report esportabile (PDF)
-      - Import/export JSON
+      - Compilazione guidata degli indicatori (KPI) nelle 6 aree della norma
+      - Calcolo automatico del punteggio (soglia 60%)
+      - Grafici del punteggio (radar e barre)
+      - Confronto tra anni
+      - Rapporto stampabile, salvabile in PDF dal browser
+      - Salvataggio e ripresa dei dati in un file JSON
     documentation: https://github.com/jobonaf/uni-pdr-125-kpi/blob/main/README.md
     apiDocumentation: null
     features:
-      - Compilazione guidata KPI per fascia dimensionale
-      - Verifica automatica KPI obbligatori
-      - Calcolo score certificazione (≥60%)
-      - Dashboard interattiva
-      - Confronto storico
-      - Report PDF
-      - Import/Export JSON
+      - Compilazione guidata degli indicatori per fascia dimensionale
+      - Verifica automatica degli indicatori da rendicontare
+      - Calcolo del punteggio per la certificazione (≥60%)
+      - Grafici del punteggio
+      - Confronto tra anni
+      - Rapporto stampabile (PDF dal browser)
+      - Salvataggio e ripresa dei dati in JSON
     screenshots:
       - https://raw.githubusercontent.com/jobonaf/uni-pdr-125-kpi/main/docs/screenshots/dashboard.png
       - https://raw.githubusercontent.com/jobonaf/uni-pdr-125-kpi/main/docs/screenshots/compilazione.png

@@ -1,4 +1,4 @@
-# Strumento KPI UNI/PdR 125:2022
+# Strumento di autovalutazione UNI/PdR 125:2022
 
 > **L'app Streamlit è stata rimossa nella versione 0.3.0.** Si usa il frontend statico (Bootstrap Italia, nessun server):
 > <https://jobonaf.github.io/uni-pdr-125-kpi/>. L'ultima versione con Streamlit è nel tag `streamlit-ultima-versione`
@@ -6,7 +6,7 @@
 
 ## Descrizione
 
-Applicazione per la compilazione, il monitoraggio e la reportistica dei KPI previsti dalla **Prassi di Riferimento UNI/PdR 125:2022** sulla **parità di genere nelle organizzazioni** pubbliche e private.
+Applicazione web per la compilazione, il monitoraggio e il rapporto degli indicatori (KPI) previsti dalla **Prassi di Riferimento UNI/PdR 125:2022** sulla **parità di genere nelle organizzazioni** pubbliche e private.
 
 Lo strumento è sviluppato in conformità alle Linee Guida AGID sull'acquisizione e il riuso di software per le PA (art. 69 D.Lgs. 82/2005 — Codice dell'Amministrazione Digitale).
 
@@ -21,13 +21,13 @@ Il punteggio calcolato da questa applicazione non sostituisce in alcun modo il g
 
 ## Funzionalità principali
 
-- **Compilazione guidata dei KPI** per fascia dimensionale (1–4)
-- **Verifica automatica** dei KPI da rendicontare ("necessari") per fascia
-- **Calcolo dello score globale ponderato** (soglia certificazione: 60%)
-- **Dashboard** con radar chart e bar chart per area
-- **Confronto storico** tra annualità
-- **Export/import dati** in JSON
-- **Report stampabile / esportabile** in PDF via browser
+- **Compilazione guidata degli indicatori** per fascia dimensionale (1–4), area per area
+- **Verifica automatica** degli indicatori da rendicontare («necessari») per fascia
+- **Calcolo del punteggio complessivo ponderato** (soglia per la certificazione: 60%)
+- **Pannello del punteggio** con grafico radar e barre per area
+- **Confronto tra anni** delle annualità salvate
+- **Salvataggio e ripresa dei dati** in un file JSON
+- **Rapporto stampabile**, salvabile in PDF con la stampa del browser
 
 ## Riferimenti normativi
 
@@ -48,6 +48,7 @@ Il punteggio calcolato da questa applicazione non sostituisce in alcun modo il g
 ```
 ├── frontend/                    # sito statico pubblicato su GitHub Pages
 │   ├── index.html
+│   ├── informativa-privacy.html
 │   ├── static/
 │   │   ├── js/                  # app.js (interfaccia) e moduli di logica pura (scoring, calcolatori, stato, …)
 │   │   ├── css/                 # stili e font
@@ -62,12 +63,12 @@ Il punteggio calcolato da questa applicazione non sostituisce in alcun modo il g
 ├── docs/                        # documentazione tecnica
 ├── .github/workflows/ci.yml     # test e pubblicazione su GitHub Pages
 ├── environment.yml · requirements.txt · requirements-dev.txt
-└── AUTHORS.md · CHANGELOG.md · CONTRIBUTING.md · README.md · publiccode.yml
+└── AUTHORS.md · CHANGELOG.md · CONTRIBUTING.md · LICENSE · README.md · publiccode.yml
 ```
 
 ## Uso
 
-**Online:** <https://jobonaf.github.io/uni-pdr-125-kpi/>. I dati restano nel browser dell'utente e non vengono trasmessi.
+**Online:** <https://jobonaf.github.io/uni-pdr-125-kpi/>. I dati restano nel browser dell'utente e non vengono trasmessi ([informativa sulla privacy](https://jobonaf.github.io/uni-pdr-125-kpi/informativa-privacy.html)).
 
 **In locale** (nessuna installazione: basta un server web statico):
 
@@ -125,7 +126,7 @@ Per segnalare problemi di accessibilità: <https://github.com/jobonaf/uni-pdr-12
 ## Licenza
 
 **European Union Public Licence v1.2 (EUPL-1.2)**
-<https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12>
+Testo completo nel file [`LICENSE`](LICENSE); testo ufficiale: <https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12>
 
 Questo software è rilasciato sotto licenza EUPL-1.2 e può essere liberamente utilizzato, studiato, modificato e ridistribuito a condizione che le opere derivate siano distribuite con la stessa licenza e che venga mantenuta l'attribuzione all'autore.
 
@@ -146,6 +147,6 @@ Per segnalare bug, suggerimenti o domande:
 
 ---
 
-**Versione:** 0.2.0
-**Ultimo aggiornamento:** 2026-04-20
+**Versione:** 0.4.0
+**Ultimo aggiornamento:** 2026-12-15
 **Status:** In sviluppo
