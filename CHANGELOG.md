@@ -19,6 +19,7 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 - `README.md`: titolo «Strumento di autovalutazione UNI/PdR 125:2022» (come il sito), terminologia dell'interfaccia («indicatori», «punteggio», «rapporto stampabile») al posto di KPI/score/dashboard, struttura del repository con `informativa-privacy.html` e `LICENSE`, link all'informativa e alla licenza, versione e data in fondo corrette (erano 0.2.0 e 2026-04-20)
 - `publiccode.yml`: solo piattaforma `web` (tolti `linux` e `windows`) e niente «installabile ed eseguibile su Linux e Windows» (sito statico, senza installazione); nome e descrizioni in italiano come l'interfaccia; `landingURL` punta al sito pubblicato
 - Screenshot in `docs/screenshots/` rigenerati: mostravano ancora la valutazione «Parziale», tolta nella 0.4.0; nuovo `scripts/genera_screenshot.py` per rifarli
+- Nuova dipendenza di sviluppo: `pyyaml` (in `requirements-dev.txt` e `environment.yml`), usata per leggere `publiccode.yml` nei test
 - Nuovi test (`tests/test_documentazione_coerente.py`): versione e data del README uguali a `publiccode.yml`, solo web, limiti di lunghezza, nome uguale al titolo del sito, terminologia italiana
 
 ## [0.4.0] - 2026-12-15
