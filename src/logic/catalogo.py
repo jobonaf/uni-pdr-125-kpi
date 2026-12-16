@@ -26,16 +26,16 @@ def nota_equivalente(kpi):
     """Nota esplicativa per i KPI che fanno parte di una coppia mutuamente esclusiva.
 
     Esempio (oc1): "Applicabile alle organizzazioni di fascia 1–2 — per fascia 3–4 vedi
-    l'indicatore equivalente con benchmark di settore". Restituisce None se il KPI non ha
+    l'indicatore equivalente (confronto con la media di settore)". Restituisce None se il KPI non ha
     un indicatore equivalente.
     """
     altro = trova_kpi(kpi["equivalente"]) if kpi.get("equivalente") else None
     if altro is None:
         return None
-    confronto = "benchmark di settore" if min(altro["fasceRichieste"]) >= 3 else "confronto sul biennio precedente"
+    confronto = "confronto con la media di settore" if min(altro["fasceRichieste"]) >= 3 else "confronto con il biennio precedente"
     return (
         f"Applicabile alle organizzazioni di fascia {formatta_fasce(kpi['fasceRichieste'])} — "
-        f"per fascia {formatta_fasce(altro['fasceRichieste'])} vedi l'indicatore equivalente con {confronto}"
+        f"per fascia {formatta_fasce(altro['fasceRichieste'])} vedi l'indicatore equivalente ({confronto})"
     )
 
 

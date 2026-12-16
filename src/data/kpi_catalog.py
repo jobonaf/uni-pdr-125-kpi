@@ -17,7 +17,7 @@
 
 _QUALITATIVO = "Presenza o non presenza (Sì/No)"
 
-# Esempio reale per il campo «quota prevista dalla normativa» di g5 (scelta C6). Fonti verificate: art. 147-ter c. 1-ter e
+# Esempio reale per il campo «quota prevista dalla normativa» di g5. Fonti verificate: art. 147-ter c. 1-ter e
 # art. 148 c. 1-bis D.Lgs. 58/1998 (TUF) come modificati da L. 160/2019 art. 1 c. 302-304 (due quinti per sei mandati,
 # dal primo rinnovo dopo il 1° gennaio 2020; prima era un terzo, L. 120/2011); D.Lgs. 27 marzo 2026, n. 47 (in vigore dal
 # 29 aprile 2026) ha riformato il TUF anche su questo punto, con «un terzo» per gli organi di tre persone.
@@ -34,7 +34,7 @@ _AIUTO_QUOTA_NORMATIVA = (
 # (Prospetto 8, §5.7) ma non dà una formula. Lo strumento assegna punti PROPORZIONALI al tasso raggiunto.
 _INTERPRETAZIONE_PROGRESSIVA = (
     "La norma dice che l'indicatore si considera raggiunto «progressivamente» avvicinandosi al 100% (Prospetto 8, §5.7), "
-    "ma non indica come tradurlo in punti. Scelta interpretativa dello strumento (C8): i punti sono proporzionali al tasso "
+    "ma non indica come tradurlo in punti. Scelta interpretativa dello strumento: i punti sono proporzionali al tasso "
     "raggiunto, fino a un massimo del 100%; non è una regola verificata con UNI."
 )
 
@@ -75,15 +75,15 @@ AREE = [
             },
             {
                 "id": "c4", "numero": 4, "punti": 10, "tipo": "qualitativo",
-                "testo": "Rappresentanza equilibrata dei generi tra chi interviene a panel ed eventi",
+                "testo": "Rappresentanza equilibrata dei generi tra chi interviene a dibattiti ed eventi",
                 "descrizione": "Esistono politiche che garantiscono una rappresentanza equa dei generi tra le persone che intervengono a tavole rotonde, eventi, convegni o altre occasioni, anche di carattere scientifico.",
                 "misurazione": _QUALITATIVO, "fonte": "Interna",
                 "necessarioFasce": []
             },
             {
                 "id": "c5", "numero": 5, "punti": 10, "tipo": "qualitativo",
-                "testo": "Formazione su differenza di genere, stereotipi e bias inconsci (ultimo biennio)",
-                "descrizione": "Nell'ultimo biennio sono stati realizzati interventi formativi, a tutti i livelli e compresi i vertici, sulla differenza di genere e il suo valore, sugli stereotipi e sugli unconscious bias.",
+                "testo": "Formazione su differenza di genere, stereotipi e pregiudizi inconsci (ultimo biennio)",
+                "descrizione": "Nell'ultimo biennio sono stati realizzati interventi formativi, a tutti i livelli e compresi i vertici, sulla differenza di genere e il suo valore, sugli stereotipi e sui pregiudizi inconsci.",
                 "misurazione": _QUALITATIVO, "fonte": "Interna",
                 "necessarioFasce": [2]
             },
@@ -176,15 +176,15 @@ AREE = [
             },
             {
                 "id": "h2", "numero": 2, "punti": 15, "tipo": "qualitativo",
-                "testo": "Analisi del turnover per genere",
-                "descrizione": "Esistono meccanismi per analizzare il turnover in base al genere.",
+                "testo": "Analisi del ricambio del personale per genere",
+                "descrizione": "Esistono meccanismi per analizzare il ricambio del personale (entrate e uscite) in base al genere.",
                 "misurazione": _QUALITATIVO, "fonte": "Interna",
                 "necessarioFasce": []
             },
             {
                 "id": "h3", "numero": 3, "punti": 15, "tipo": "qualitativo",
                 "testo": "Partecipazione equa a formazione e percorsi di valorizzazione",
-                "descrizione": "Esistono politiche che garantiscono una partecipazione equa e paritaria, con la presenza di entrambi i sessi, a percorsi di formazione e valorizzazione, compresi i corsi sulla leadership.",
+                "descrizione": "Esistono politiche che garantiscono una partecipazione equa e paritaria, con la presenza di entrambi i sessi, a percorsi di formazione e valorizzazione, compresi i corsi per chi ricopre ruoli di guida.",
                 "misurazione": _QUALITATIVO, "fonte": "Interna",
                 "necessarioFasce": []
             },
@@ -240,8 +240,8 @@ AREE = [
             },
             {
                 "id": "oc2", "numero": 2, "punti": 25, "tipo": "quantitativo",
-                "testo": "% donne sull'organico rispetto al benchmark di settore (fasce 3-4)",
-                "descrizione": "Percentuale di donne sul totale dell'organico, considerando anche le altre forme di collaborazione, rispetto al benchmark del settore di riferimento. Vale solo per le organizzazioni di fascia 3 e 4.",
+                "testo": "% donne sull'organico rispetto alla media di settore (fasce 3-4)",
+                "descrizione": "Percentuale di donne sul totale dell'organico, considerando anche le altre forme di collaborazione, rispetto alla media del settore di riferimento. Vale solo per le organizzazioni di fascia 3 e 4.",
                 "misurazione": "Raggiunto con una differenza di almeno +10 punti percentuali rispetto al valore medio del settore di appartenenza e comunque in crescita anno su anno, fino al raggiungimento della parità",
                 "fonte": "Istat, Rilevazione sulle Forze di lavoro",
                 "nota": "Per la percentuale di riferimento si usa il codice ATECO più disaggregato.",
@@ -260,7 +260,7 @@ AREE = [
             },
             {
                 "id": "oc4", "numero": 4, "punti": 25, "tipo": "quantitativo",
-                "testo": "% donne dirigenti rispetto al benchmark di settore (fasce 3-4)",
+                "testo": "% donne dirigenti rispetto alla media di settore (fasce 3-4)",
                 "descrizione": "Percentuale di donne con qualifica di dirigente nell'organizzazione. Vale solo per le organizzazioni di fascia 3 e 4.",
                 "misurazione": "Raggiunto con una differenza di almeno +10 punti percentuali rispetto al valore medio del settore di appartenenza e comunque in crescita anno su anno, fino al raggiungimento della parità",
                 "fonte": "Istat, Rilevazione sulle Forze di lavoro",
@@ -308,7 +308,7 @@ AREE = [
         "colore": "#c4622d",
         "icona": "⚖️",
         "iconaSvg": "it-check-circle",
-        "descrizione": "Verifica la maturità rispetto al differenziale retributivo in logica di total reward, che comprende anche compensi non monetari come i sistemi di welfare e well-being.",
+        "descrizione": "Verifica la maturità rispetto al differenziale retributivo considerando la retribuzione complessiva, che comprende anche compensi non monetari come il welfare aziendale e il benessere delle persone.",
         "kpi": [
             {
                 "id": "r1", "numero": 1, "punti": 40, "tipo": "quantitativo",
@@ -355,21 +355,21 @@ AREE = [
             {
                 "id": "ge1", "numero": 1, "punti": 20, "tipo": "qualitativo",
                 "testo": "Servizi dedicati al rientro dopo maternità o paternità",
-                "descrizione": "Esistono servizi dedicati al rientro dopo la maternità o la paternità, ad esempio procedure e attività di back to work, coaching, part-time temporaneo e reversibile su richiesta, smart working, un piano di welfare dedicato o un asilo nido aziendale.",
+                "descrizione": "Esistono servizi dedicati al rientro dopo la maternità o la paternità, ad esempio procedure e attività per il rientro al lavoro, accompagnamento individuale (coaching), tempo parziale temporaneo e reversibile su richiesta, lavoro agile, un piano di welfare dedicato o un asilo nido aziendale.",
                 "misurazione": _QUALITATIVO, "fonte": "Interna",
                 "necessarioFasce": []
             },
             {
                 "id": "ge2", "numero": 2, "punti": 35, "tipo": "qualitativo",
-                "testo": "Policy oltre il CCNL per maternità, paternità e conciliazione vita-lavoro",
-                "descrizione": "Esistono policy, oltre quelle del CCNL di riferimento, dedicate alla tutela della maternità e della paternità e servizi per conciliare i tempi di vita personale e di lavoro, ad esempio congedo di paternità oltre il CCNL, back to work, coaching, part-time reversibile, smart working, welfare dedicato, asilo nido aziendale, programmi volontari di engagement durante il congedo di maternità.",
+                "testo": "Politiche oltre il CCNL per maternità, paternità e conciliazione vita-lavoro",
+                "descrizione": "Esistono politiche, oltre quelle del CCNL di riferimento, dedicate alla tutela della maternità e della paternità e servizi per conciliare i tempi di vita personale e di lavoro, ad esempio congedo di paternità oltre il CCNL, rientro al lavoro, accompagnamento individuale (coaching), tempo parziale reversibile, lavoro agile, welfare dedicato, asilo nido aziendale, programmi volontari per restare in contatto durante il congedo di maternità.",
                 "misurazione": _QUALITATIVO, "fonte": "Interna",
                 "necessarioFasce": [1, 2]
             },
             {
                 "id": "ge3", "numero": 3, "punti": 25, "tipo": "qualitativo",
-                "testo": "Policy per mantenere i benefit e valorizzare la genitorialità",
-                "descrizione": "Esistono policy per mantenere benefit e iniziative che valorizzino la genitorialità come occasione per acquisire nuove competenze, a vantaggio della persona e dell'organizzazione, e che tutelino il rapporto tra persona e azienda prima, durante e dopo la maternità o la paternità.",
+                "testo": "Politiche per mantenere i benefici e valorizzare la genitorialità",
+                "descrizione": "Esistono politiche per mantenere benefici e iniziative che valorizzino la genitorialità come occasione per acquisire nuove competenze, a vantaggio della persona e dell'organizzazione, e che tutelino il rapporto tra persona e azienda prima, durante e dopo la maternità o la paternità.",
                 "misurazione": _QUALITATIVO, "fonte": "Interna",
                 "necessarioFasce": [1, 2]
             },
@@ -469,20 +469,20 @@ SCELTE_INTERPRETATIVE = [
     {
         "id": "C4", "fasce": [1, 2, 3, 4],
         "titolo": "Tendenza anno su anno verificata con i dati dell'anno precedente",
-        "riferimento": "Prospetto 6 (oc2, oc4-oc7) e Prospetto 7 (r1)",
-        "testo": "La norma chiede per oc2 e oc4-oc7 una crescita anno su anno fino alla parità e per r1 una differenza retributiva decrescente (nella cella di r1 compare «come per ogni indicatore»). Lo strumento verifica la tendenza solo per questi sei indicatori, confrontando la percentuale propria, non lo scarto dalla media di settore, con il valore dell'anno precedente (da storico o inserito): serve una crescita stretta, salvo parità (50%) già raggiunta; per r1 una differenza minore, salvo differenza già nulla. Con la tendenza non rispettata l'indicatore è «No» anche a soglia raggiunta; senza anno precedente la valutazione si sceglie a mano.",
+        "riferimento": "Prospetto 6 (opportunità di crescita) e Prospetto 7 (equità remunerativa)",
+        "testo": "La norma chiede, per le percentuali di donne sull'organico, tra i dirigenti, tra i responsabili, nella prima linea di riporto e con delega su budget, una crescita anno su anno fino alla parità e, per la differenza retributiva, una differenza decrescente (nella cella della differenza retributiva compare «come per ogni indicatore»). Lo strumento verifica la tendenza solo per questi sei indicatori, confrontando la percentuale propria, non lo scarto dalla media di settore, con il valore dell'anno precedente (da storico o inserito): serve una crescita stretta, salvo parità (50%) già raggiunta; per la differenza retributiva una differenza minore, salvo differenza già nulla. Con la tendenza non rispettata l'indicatore è «No» anche a soglia raggiunta; senza anno precedente la valutazione si sceglie a mano.",
     },
     {
         "id": "C5", "fasce": [3, 4],
-        "titolo": "«Pari» letto come «uguale o superiore», sui totali (r2 e r3)",
+        "titolo": "«Pari» letto come «uguale o superiore», sui totali (promozioni e remunerazione variabile)",
         "riferimento": "Prospetto 7, indicatori 2 e 3 (§5.6)",
-        "testo": "Per r2 e r3 la norma chiede che la percentuale di donne promosse, o con retribuzione variabile, sia «pari» a quella degli uomini; per r2 aggiunge di considerare i diversi livelli funzionali e non il valore assoluto. Lo strumento assegna «Sì» se la percentuale delle donne è uguale o superiore a quella degli uomini, perché un tasso più alto per le donne non è una disparità a loro svantaggio, e confronta i totali dell'organizzazione, non livello per livello: per r2 la verifica per livello si fa ripetendo il calcolo e scegliendo la valutazione a mano.",
+        "testo": "Per le promozioni e per la remunerazione variabile la norma chiede che la percentuale di donne promosse, o con retribuzione variabile, sia «pari» a quella degli uomini; per le promozioni aggiunge di considerare i diversi livelli funzionali e non il valore assoluto. Lo strumento assegna «Sì» se la percentuale delle donne è uguale o superiore a quella degli uomini, perché un tasso più alto per le donne non è una disparità a loro svantaggio, e confronta i totali dell'organizzazione, non livello per livello: per le promozioni la verifica per livello si fa ripetendo il calcolo e scegliendo la valutazione a mano.",
     },
     {
         "id": "C6", "fasce": [3, 4],
-        "titolo": "Requisito normativo di g5: il maggiore tra la quota di legge indicata e 1/3",
+        "titolo": "Organi di amministrazione e controllo: il maggiore tra la quota di legge indicata e 1/3",
         "riferimento": "Prospetto 4, indicatore 5 (§5.3)",
-        "testo": "Per g5 la norma confronta il numero di componenti del genere meno rappresentato con i requisiti normativi di riferimento o, comunque, con 1/3 del consiglio di amministrazione. Lo strumento legge 1/3 come soglia minima in ogni caso e, se chi compila indica una quota di legge più alta, usa quella: la soglia è la maggiore delle due. La quota di legge non è codificata nello strumento: la indica chi compila, sulla normativa vigente (esempio nel campo del calcolatore).",
+        "testo": "Per la presenza del genere meno rappresentato negli organi di amministrazione e controllo la norma confronta il numero di componenti del genere meno rappresentato con i requisiti normativi di riferimento o, comunque, con 1/3 del consiglio di amministrazione. Lo strumento legge 1/3 come soglia minima in ogni caso e, se chi compila indica una quota di legge più alta, usa quella: la soglia è la maggiore delle due. La quota di legge non è codificata nello strumento: la indica chi compila, sulla normativa vigente (esempio nel campo del calcolatore).",
     },
     {
         "id": "C7", "fasce": [1, 2],
@@ -492,9 +492,9 @@ SCELTE_INTERPRETATIVE = [
     },
     {
         "id": "C8", "fasce": [3, 4],
-        "titolo": "Punti proporzionali al tasso per ge4 e ge5",
+        "titolo": "Punti proporzionali al tasso per i due indicatori sul congedo di paternità",
         "riferimento": "Prospetto 8, indicatori 4 e 5 (§5.7, p. 28); §5.1 (p. 18)",
-        "testo": "Per ge4 e ge5 la norma parla di raggiungimento progressivo avvicinandosi al 100%, mentre altrove di raggiungimento «o meno» (§5.1), e non dà una formula. Lo strumento assegna punti proporzionali al tasso raggiunto, fino a un massimo del 100%.",
+        "testo": "Per gli uomini che fruiscono del congedo di paternità obbligatorio e per i giorni fruiti la norma parla di raggiungimento progressivo avvicinandosi al 100%, mentre altrove di raggiungimento «o meno» (§5.1), e non dà una formula. Lo strumento assegna punti proporzionali al tasso raggiunto, fino a un massimo del 100%.",
     },
 ]
 
@@ -558,7 +558,7 @@ CALCOLATORI_KPI = {
             "etichetta": "% donne responsabili", "direzione": "crescita", "limite": 50.0,
             "corrente": {"tipo": "risultato"}, "precedente": "perc_prec"
         },
-        "nota": "Criterio della norma: quota di donne tra i responsabili almeno pari al 40% e comunque in crescita anno su anno fino alla parità. Il calcolatore confronta la quota con quella dell'anno precedente, precompilata dallo storico se c'è (scelta C4): crescita stretta, salvo parità (50%) già raggiunta. «Sì» solo se quota e tendenza sono rispettate, altrimenti «No». Se non c'è un anno precedente, scegli la valutazione a mano."
+        "nota": "Criterio della norma: quota di donne tra i responsabili almeno pari al 40% e comunque in crescita anno su anno fino alla parità. Il calcolatore confronta la quota con quella dell'anno precedente, precompilata dallo storico se c'è: crescita stretta, salvo parità (50%) già raggiunta. «Sì» solo se quota e tendenza sono rispettate, altrimenti «No». Se non c'è un anno precedente, scegli la valutazione a mano."
     },
     "r1": {
         "label": "Calcola gap retributivo per stesso livello/mansione",
@@ -574,7 +574,7 @@ CALCOLATORI_KPI = {
             "etichetta": "differenza retributiva", "direzione": "decrescita", "limite": 0.0,
             "corrente": {"tipo": "risultato"}, "precedente": "gap_prec"
         },
-        "nota": "Criterio della norma: differenza retributiva inferiore al 10% a parità di mansione/ruolo e decrescente negli anni successivi. Il calcolatore confronta la differenza con quella dell'anno precedente, precompilata dallo storico se c'è (scelta C4): diminuzione stretta, salvo differenza già nulla. «Sì» solo se soglia e tendenza sono rispettate, altrimenti «No». Se non c'è un anno precedente, scegli la valutazione a mano. Dal computo vanno escluse le somme legate a prestazioni maggiori o diverse (straordinari, indennità, rimborsi vari)."
+        "nota": "Criterio della norma: differenza retributiva inferiore al 10% a parità di mansione/ruolo e decrescente negli anni successivi. Il calcolatore confronta la differenza con quella dell'anno precedente, precompilata dallo storico se c'è: diminuzione stretta, salvo differenza già nulla. «Sì» solo se soglia e tendenza sono rispettate, altrimenti «No». Se non c'è un anno precedente, scegli la valutazione a mano. Dal computo vanno escluse le somme legate a prestazioni maggiori o diverse (straordinari, indennità, rimborsi vari)."
     },
     "ge4": {
         "label": "Calcola tasso di fruizione congedi di paternità obbligatori",
@@ -585,7 +585,7 @@ CALCOLATORI_KPI = {
         "formula": {"tipo": "percentuale", "parte": "padri_fruitori", "totale": "padri_potenziali"},
         "soglia": 100,
         "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 100},
-        "nota": "La norma considera l'indicatore «progressivamente raggiunto» avvicinandosi al 100% (Prospetto 8, §5.7) ma non dice come tradurlo in punti: per scelta interpretativa dello strumento (C8) i punti sono proporzionali al tasso, fino al 100%. Il calcolatore imposta «Sì» al 100% e «No» altrimenti, ma il punteggio usa il tasso."
+        "nota": "La norma considera l'indicatore «progressivamente raggiunto» avvicinandosi al 100% (Prospetto 8, §5.7) ma non dice come tradurlo in punti: per scelta interpretativa dello strumento i punti sono proporzionali al tasso, fino al 100%. Il calcolatore imposta «Sì» al 100% e «No» altrimenti, ma il punteggio usa il tasso."
     },
     "ge5": {
         "label": "Calcola tasso di fruizione giorni di congedo di paternità",
@@ -596,7 +596,7 @@ CALCOLATORI_KPI = {
         "formula": {"tipo": "percentuale", "parte": "giorni_fruiti", "totale": "giorni_legge"},
         "soglia": 100,
         "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 100},
-        "nota": "La norma considera l'indicatore «progressivamente raggiunto» avvicinandosi al 100% (Prospetto 8, §5.7) ma non dice come tradurlo in punti: per scelta interpretativa dello strumento (C8) i punti sono proporzionali al tasso, fino al 100%. Il calcolatore imposta «Sì» al 100% e «No» altrimenti, ma il punteggio usa il tasso."
+        "nota": "La norma considera l'indicatore «progressivamente raggiunto» avvicinandosi al 100% (Prospetto 8, §5.7) ma non dice come tradurlo in punti: per scelta interpretativa dello strumento i punti sono proporzionali al tasso, fino al 100%. Il calcolatore imposta «Sì» al 100% e «No» altrimenti, ma il punteggio usa il tasso."
     },
     # --- Indicatori con una sola soglia nel catalogo: il calcolatore assegna Sì o No ---
     "g5": {
@@ -611,7 +611,7 @@ CALCOLATORI_KPI = {
         "soglia": 100 / 3,
         "valutazione": {"confronto": "maggiore_uguale", "soglia_si": 100 / 3, "soglia_da_input": "quota_normativa"},
         "risultato": "Quota del genere meno rappresentato (%)",
-        "nota": "Si considera il genere meno rappresentato (donne o uomini): «Sì» se ha almeno 1/3 dei componenti, altrimenti «No». Se per l'organizzazione vale una quota di legge più alta, indicala nel campo facoltativo: la soglia diventa la maggiore tra 1/3 e quella quota (scelta C6). Lo strumento non conosce le norme applicabili alla singola organizzazione: la quota la indichi tu, sulla normativa vigente."
+        "nota": "Si considera il genere meno rappresentato (donne o uomini): «Sì» se ha almeno 1/3 dei componenti, altrimenti «No». Se per l'organizzazione vale una quota di legge più alta, indicala nel campo facoltativo: la soglia diventa la maggiore tra 1/3 e quella quota. Lo strumento non conosce le norme applicabili alla singola organizzazione: la quota la indichi tu, sulla normativa vigente."
     },
     "oc2": {
         "label": "Calcola lo scarto delle donne sull'organico rispetto alla media di settore",
@@ -628,7 +628,7 @@ CALCOLATORI_KPI = {
             "etichetta": "% donne sull'organico", "direzione": "crescita", "limite": 50.0,
             "corrente": {"tipo": "input", "nome": "perc_donne"}, "precedente": "perc_donne_prec"
         },
-        "nota": "«Sì» se lo scarto è di almeno +10 punti percentuali, altrimenti «No». La media di settore va inserita da chi compila. Il Prospetto B.1 non riporta la % di donne sull'organico (ma quella con contratto a tempo indeterminato): usa il dato Istat, Rilevazione sulle Forze di lavoro, per il codice ATECO più disaggregato. La norma richiede anche la crescita anno su anno fino alla parità: il calcolatore la verifica sulla % donne dell'organico (non sullo scarto dalla media), confrontandola con l'anno precedente, precompilato dallo storico se c'è (scelta C4). Crescita stretta, salvo parità (50%) già raggiunta. «Sì» solo se soglia e tendenza sono rispettate. Se non c'è un anno precedente, scegli la valutazione a mano."
+        "nota": "«Sì» se lo scarto è di almeno +10 punti percentuali, altrimenti «No». La media di settore va inserita da chi compila. Il Prospetto B.1 non riporta la % di donne sull'organico (ma quella con contratto a tempo indeterminato): usa il dato Istat, Rilevazione sulle Forze di lavoro, per il codice ATECO più disaggregato. La norma richiede anche la crescita anno su anno fino alla parità: il calcolatore la verifica sulla % donne dell'organico (non sullo scarto dalla media), confrontandola con l'anno precedente, precompilato dallo storico se c'è. Crescita stretta, salvo parità (50%) già raggiunta. «Sì» solo se soglia e tendenza sono rispettate. Se non c'è un anno precedente, scegli la valutazione a mano."
     },
     "oc4": {
         "label": "Calcola lo scarto delle donne dirigenti rispetto alla media di settore",
@@ -645,7 +645,7 @@ CALCOLATORI_KPI = {
             "etichetta": "% donne dirigenti", "direzione": "crescita", "limite": 50.0,
             "corrente": {"tipo": "input", "nome": "perc_dirigenti_donne"}, "precedente": "perc_dirigenti_donne_prec"
         },
-        "nota": "«Sì» se lo scarto è di almeno +10 punti percentuali, altrimenti «No». La media di settore si precompila dal Prospetto B.1 se scegli il settore ATECO, e si può modificare. La norma richiede anche la crescita anno su anno fino alla parità: il calcolatore la verifica sulla % di donne dirigenti (non sullo scarto dalla media), confrontandola con l'anno precedente, precompilato dallo storico se c'è (scelta C4). Crescita stretta, salvo parità (50%) già raggiunta. «Sì» solo se soglia e tendenza sono rispettate. Se non c'è un anno precedente, scegli la valutazione a mano."
+        "nota": "«Sì» se lo scarto è di almeno +10 punti percentuali, altrimenti «No». La media di settore si precompila dal Prospetto B.1 se scegli il settore ATECO, e si può modificare. La norma richiede anche la crescita anno su anno fino alla parità: il calcolatore la verifica sulla % di donne dirigenti (non sullo scarto dalla media), confrontandola con l'anno precedente, precompilato dallo storico se c'è. Crescita stretta, salvo parità (50%) già raggiunta. «Sì» solo se soglia e tendenza sono rispettate. Se non c'è un anno precedente, scegli la valutazione a mano."
     },
     "oc6": {
         "label": "Calcola lo scarto delle donne nella prima linea di riporto al Vertice",
@@ -663,7 +663,7 @@ CALCOLATORI_KPI = {
             "etichetta": "% donne in prima linea", "direzione": "crescita", "limite": 50.0,
             "corrente": {"tipo": "percentuale", "parte": "donne_prima_linea", "totale": "totale_prima_linea"}, "precedente": "perc_prima_linea_prec"
         },
-        "nota": "«Sì» se la % di donne in prima linea supera di almeno 10 punti percentuali la % media di dirigenti donne del settore, altrimenti «No». La norma richiede anche la crescita anno su anno fino alla parità: il calcolatore la verifica sulla % di donne in prima linea (non sullo scarto dalla media), confrontandola con l'anno precedente, precompilato dallo storico se c'è (scelta C4). Crescita stretta, salvo parità (50%) già raggiunta. «Sì» solo se soglia e tendenza sono rispettate. Se non c'è un anno precedente, scegli la valutazione a mano."
+        "nota": "«Sì» se la % di donne in prima linea supera di almeno 10 punti percentuali la % media di dirigenti donne del settore, altrimenti «No». La norma richiede anche la crescita anno su anno fino alla parità: il calcolatore la verifica sulla % di donne in prima linea (non sullo scarto dalla media), confrontandola con l'anno precedente, precompilato dallo storico se c'è. Crescita stretta, salvo parità (50%) già raggiunta. «Sì» solo se soglia e tendenza sono rispettate. Se non c'è un anno precedente, scegli la valutazione a mano."
     },
     "oc7": {
         "label": "Calcola lo scarto delle donne con delega su budget",
@@ -681,7 +681,7 @@ CALCOLATORI_KPI = {
             "etichetta": "% donne con delega", "direzione": "crescita", "limite": 50.0,
             "corrente": {"tipo": "percentuale", "parte": "donne_con_delega", "totale": "totale_con_delega"}, "precedente": "perc_con_delega_prec"
         },
-        "nota": "«Sì» se la % di donne con delega su budget supera di almeno 10 punti percentuali la % media di dirigenti donne del settore, altrimenti «No». La norma richiede anche la crescita anno su anno fino alla parità: il calcolatore la verifica sulla % di donne con delega (non sullo scarto dalla media), confrontandola con l'anno precedente, precompilato dallo storico se c'è (scelta C4). Crescita stretta, salvo parità (50%) già raggiunta. «Sì» solo se soglia e tendenza sono rispettate. Se non c'è un anno precedente, scegli la valutazione a mano."
+        "nota": "«Sì» se la % di donne con delega su budget supera di almeno 10 punti percentuali la % media di dirigenti donne del settore, altrimenti «No». La norma richiede anche la crescita anno su anno fino alla parità: il calcolatore la verifica sulla % di donne con delega (non sullo scarto dalla media), confrontandola con l'anno precedente, precompilato dallo storico se c'è. Crescita stretta, salvo parità (50%) già raggiunta. «Sì» solo se soglia e tendenza sono rispettate. Se non c'è un anno precedente, scegli la valutazione a mano."
     },
     "r2": {
         "label": "Calcola la differenza tra i tassi di promozione degli uomini e delle donne",
@@ -695,7 +695,7 @@ CALCOLATORI_KPI = {
         "soglia": 0,
         "valutazione": {"confronto": "minore_uguale", "soglia_si": 0},
         "risultato": "Tasso uomini meno tasso donne (punti percentuali; positivo = donne svantaggiate)",
-        "nota": "«Sì» se il tasso di promozione delle donne è uguale o superiore a quello degli uomini, altrimenti «No». Il calcolo usa i totali e legge «pari» come «uguale o superiore» (scelta C5); il testo dell'indicatore parla di parità «per livello»: per verificarla livello per livello ripeti il calcolo per ciascun livello e scegli la valutazione a mano."
+        "nota": "«Sì» se il tasso di promozione delle donne è uguale o superiore a quello degli uomini, altrimenti «No». Il calcolo usa i totali e legge «pari» come «uguale o superiore»; il testo dell'indicatore parla di parità «per livello»: per verificarla livello per livello ripeti il calcolo per ciascun livello e scegli la valutazione a mano."
     },
     "r3": {
         "label": "Calcola la differenza nell'accesso alla remunerazione variabile",
@@ -709,6 +709,6 @@ CALCOLATORI_KPI = {
         "soglia": 0,
         "valutazione": {"confronto": "minore_uguale", "soglia_si": 0},
         "risultato": "% uomini meno % donne con remunerazione variabile (punti percentuali; positivo = donne svantaggiate)",
-        "nota": "«Sì» se la % di donne con remunerazione variabile è uguale o superiore a quella degli uomini (la norma dice «pari»: scelta C5), altrimenti «No»."
+        "nota": "«Sì» se la % di donne con remunerazione variabile è uguale o superiore a quella degli uomini (la norma dice «pari»), altrimenti «No»."
     },
 }

@@ -208,7 +208,7 @@ def test_nota_sugli_indicatori_equivalenti(pagina):
     """Issue #14: oc1/oc2 e oc3/oc4 spiegano a quale fascia si applicano e dove trovare l'altro indicatore."""
     p = pagina
     p.click("text=Fascia 1"); vai(p, "Compilazione"); area(p, "crescita")
-    assert "Applicabile alle organizzazioni di fascia 1–2" in p.inner_text("main") and "benchmark di settore" in p.inner_text("main")
+    assert "Applicabile alle organizzazioni di fascia 1–2" in p.inner_text("main") and "media di settore" in p.inner_text("main")
     vai(p, "Organizzazione"); p.click("text=Fascia 3"); vai(p, "Compilazione"); area(p, "crescita")
     assert "Applicabile alle organizzazioni di fascia 3–4" in p.inner_text("main") and "biennio precedente" in p.inner_text("main")
 
@@ -375,7 +375,7 @@ def test_ge4_ge5_punti_proporzionali_al_tasso_e_scelta_tracciata(pagina):
     vai(p, "Report")
     corpo = p.inner_text("main")
     assert "90% dei punti (9.0 su 10)" in corpo and "40% dei punti (4.0 su 10)" in corpo
-    assert "Scelte interpretative" in corpo and "Punti proporzionali al tasso per ge4 e ge5" in corpo
+    assert "Scelte interpretative" in corpo and "Punti proporzionali al tasso per i due indicatori sul congedo di paternità" in corpo
     assert "Riferimento: Prospetto 8, indicatori 4 e 5" in corpo and "non verificate con UNI" in corpo
     assert "obbligo di rendicontare" not in corpo               # C2 e C7 valgono solo per le fasce 1 e 2
     assert not p.errori

@@ -15,6 +15,12 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 - **Contatto email** `jobonaf@proton.me` nel footer di ogni pagina (anche per le segnalazioni di accessibilità), nell'informativa sulla privacy, in `publiccode.yml` e in `CONTRIBUTING.md` (4.4)
 - La CI pubblica anche la pagina dell'informativa; test su footer, licenza, versione e accessibilità (axe-core) della nuova pagina
 
+### Modificato (testi più chiari per chi compila)
+
+- Tolti dai testi mostrati i codici interni (`oc1`, `ge4`, «scelta C8»…): le scelte interpretative e le note dei calcolatori parlano degli indicatori per nome
+- Parole inglesi evitabili sostituite: «benchmark» → «media di settore», «policy» → «politiche», «benefit» → «benefici», «bias» → «pregiudizi», «turnover» → «ricambio del personale», «panel» → «dibattiti», «smart working» → «lavoro agile», «KPI» → «indicatori»
+- Nuovo test (`tests/test_testi_per_chi_compila.py`) che impedisce di reintrodurre codici interni e anglicismi nei testi del catalogo e dell'interfaccia
+
 ### Modificato (documentazione allineata allo stato attuale)
 
 - `README.md`: titolo «Strumento di autovalutazione UNI/PdR 125:2022» (come il sito), terminologia dell'interfaccia («indicatori», «punteggio», «rapporto stampabile») al posto di KPI/score/dashboard, struttura del repository con `informativa-privacy.html` e `LICENSE`, link all'informativa e alla licenza, versione e data in fondo corrette (erano 0.2.0 e 2026-04-20)

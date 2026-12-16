@@ -71,7 +71,7 @@ function vistaOrg() {
     const ids = catalogo.cluster.map((c) => c.id), nuovo = ids[(ids.indexOf(id) + passo + ids.length) % ids.length];
     scegli(nuovo); document.querySelector(`[data-foco="fascia-${nuovo}"]`)?.focus();
   };
-  const [bAteco, boxAteco] = aiuto("ateco", "Classificazione ATECO del Prospetto 2 della UNI/PdR 125:2022. Serve a precompilare, nei calcolatori di oc4, oc6 e oc7, la media di settore delle donne dirigenti (valori di esempio del Prospetto B.1, anno 2017).", "settore ATECO");
+  const [bAteco, boxAteco] = aiuto("ateco", "Classificazione ATECO del Prospetto 2 della UNI/PdR 125:2022. Serve a precompilare, nei calcolatori sulle donne dirigenti, in prima linea e con delega su budget, la media di settore delle donne dirigenti (valori di esempio del Prospetto B.1, anno 2017).", "settore ATECO");
   const [bFascia, boxFascia] = aiuto("fascia", "Scegli la fascia in base al numero di addetti indicato in ogni scheda: determina quali indicatori ti vengono richiesti.", "fascia dimensionale");
   const campo = (id, etichetta, tipo, chiave, aiutoTesto) => {
     const [pulsante, riquadro] = aiuto(id, aiutoTesto, etichetta);
@@ -247,7 +247,7 @@ function vistaComp() {
     ? el("button", { class: "btn btn-primary", type: "button", onclick: () => apriArea(aree[i + 1].id) }, `Area successiva: ${aree[i + 1].nome}`, icona("it-chevron-right", "icon icon-sm icon-white ms-1"))
     : el("button", { class: "btn btn-primary", type: "button", onclick: () => { vista = "dash"; render({ titolo: true }); } }, "Vedi il punteggio");
   return el("section", {}, el("h1", { class: "h3" }, `Compila gli indicatori — fascia ${fascia}`),
-    el("p", { class: "text-muted" }, "Per ogni indicatore (KPI) scegli la valutazione e, se vuoi, annota le evidenze. Il punteggio si aggiorna da solo."),
+    el("p", { class: "text-muted" }, "Per ogni indicatore scegli la valutazione e, se vuoi, annota le evidenze. Il punteggio si aggiorna da solo."),
     el("div", { class: "comp" },
       el("nav", { "aria-label": "Aree di compilazione", class: "no-print" }, renderNav()),
       el("div", {},

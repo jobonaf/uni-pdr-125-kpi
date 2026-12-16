@@ -116,7 +116,7 @@ def test_c8_solo_gli_indicatori_progressivi_della_norma_hanno_punti_proporzional
         for k in a["kpi"]:
             assert bool(k.get("interpretazione")) == (k["id"] in progressivi), k["id"]
             if k["id"] in progressivi:
-                assert k["tipo"] == "quantitativo" and "C8" in k["interpretazione"]
+                assert k["tipo"] == "quantitativo" and "Scelta interpretativa dello strumento" in k["interpretazione"]
 
 
 def test_scelte_interpretative_tracciate_nel_catalogo_e_nella_documentazione():

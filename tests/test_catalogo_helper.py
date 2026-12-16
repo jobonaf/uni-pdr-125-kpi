@@ -15,9 +15,9 @@ def test_trova_kpi():
 
 
 @pytest.mark.parametrize("kpi_id,contiene", [
-    ("oc1", ["fascia 1–2", "per fascia 3–4", "benchmark di settore"]),
+    ("oc1", ["fascia 1–2", "per fascia 3–4", "media di settore"]),
     ("oc2", ["fascia 3–4", "per fascia 1–2", "biennio precedente"]),
-    ("oc3", ["fascia 2", "per fascia 3–4", "benchmark di settore"]),
+    ("oc3", ["fascia 2", "per fascia 3–4", "media di settore"]),
     ("oc4", ["fascia 3–4", "per fascia 2", "biennio precedente"]),
 ])
 def test_nota_equivalente(kpi_id, contiene):

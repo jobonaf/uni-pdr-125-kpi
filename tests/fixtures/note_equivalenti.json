@@ -1,9 +1,9 @@
 {
  "note": {
-  "oc1": "Applicabile alle organizzazioni di fascia 1–2 — per fascia 3–4 vedi l'indicatore equivalente con benchmark di settore",
-  "oc2": "Applicabile alle organizzazioni di fascia 3–4 — per fascia 1–2 vedi l'indicatore equivalente con confronto sul biennio precedente",
-  "oc3": "Applicabile alle organizzazioni di fascia 2 — per fascia 3–4 vedi l'indicatore equivalente con benchmark di settore",
-  "oc4": "Applicabile alle organizzazioni di fascia 3–4 — per fascia 2 vedi l'indicatore equivalente con confronto sul biennio precedente"
+  "oc1": "Applicabile alle organizzazioni di fascia 1–2 — per fascia 3–4 vedi l'indicatore equivalente (confronto con la media di settore)",
+  "oc2": "Applicabile alle organizzazioni di fascia 3–4 — per fascia 1–2 vedi l'indicatore equivalente (confronto con il biennio precedente)",
+  "oc3": "Applicabile alle organizzazioni di fascia 2 — per fascia 3–4 vedi l'indicatore equivalente (confronto con la media di settore)",
+  "oc4": "Applicabile alle organizzazioni di fascia 3–4 — per fascia 2 vedi l'indicatore equivalente (confronto con il biennio precedente)"
  },
  "fasce": [
   [
