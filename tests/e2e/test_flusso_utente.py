@@ -439,5 +439,5 @@ def test_g5_quota_di_legge_facoltativa_con_esempio_normativo_e_soglia_nel_rappor
     vai(p, "Report")
     corpo = p.inner_text("main")
     assert "Soglia: soglia applicata 40%" in corpo and "Quota prevista dalla normativa applicabile" in corpo
-    assert "Requisito normativo di g5: il maggiore tra la quota di legge indicata e 1/3" in corpo
+    assert "Organi di amministrazione e controllo: il maggiore tra la quota di legge indicata e 1/3" in corpo
     assert not p.errori
