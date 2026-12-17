@@ -3,6 +3,7 @@ name: Strumento di autovalutazione UNI/PdR 125:2022
 applicationSuite: null
 url: https://github.com/jobonaf/uni-pdr-125-kpi
 landingURL: https://jobonaf.github.io/uni-pdr-125-kpi/
+logo: docs/logo/logo.png
 softwareVersion: 0.4.0
 releaseDate: 2026-12-15
 platforms:

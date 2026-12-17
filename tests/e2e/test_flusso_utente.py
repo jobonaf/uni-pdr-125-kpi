@@ -468,6 +468,10 @@ def test_dati_organizzazione_senza_settore_libero_e_rapporto_con_ateco(pagina):
 def test_presentazione_alla_prima_visita(pagina_iniziale):
     p = pagina_iniziale
     assert p.inner_text("h1") == "Autovalutazione sulla parità di genere"
+    logo = p.locator("main img.logo")
+    assert logo.count() == 1 and len(logo.get_attribute("alt")) > 10
+    assert p.evaluate("document.querySelector('main img.logo').naturalWidth") > 0          # si carica davvero
+    assert p.evaluate("getComputedStyle(document.body).backgroundColor") in ("rgb(255, 255, 255)", "rgba(0, 0, 0, 0)")  # contesto bianco
     corpo = p.inner_text("main")
     assert "soglia del 60%" in corpo and "Come funziona" in corpo and "non sostituisce" in corpo and "informativa sulla privacy" in corpo
     assert all(nome in corpo for nome in NOMI_AREE.values())                      # le sei aree, dal catalogo

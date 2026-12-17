@@ -59,9 +59,9 @@ Il punteggio calcolato da questa applicazione non sostituisce in alcun modo il g
 ├── src/                         # catalogo e implementazione di riferimento in Python
 │   ├── data/kpi_catalog.py      # AREE, CLUSTER, calcolatori, parametri di scoring
 │   └── logic/                   # scoring, calcolatori, utilità del catalogo
-├── scripts/                     # esportazione del catalogo JSON, fixture di test e screenshot
+├── scripts/                     # esportazione del catalogo JSON, fixture di test, screenshot e logo
 ├── tests/                       # test Python (logica, catalogo, documentazione) ed end-to-end (tests/e2e)
-├── docs/                        # documentazione tecnica
+├── docs/                        # documentazione tecnica (docs/logo: logo a 1024 px per publiccode.yml)
 ├── .github/workflows/ci.yml     # test e pubblicazione su GitHub Pages
 ├── environment.yml · requirements.txt · requirements-dev.txt
 └── AUTHORS.md · CHANGELOG.md · CONTRIBUTING.md · LICENSE · README.md · publiccode.yml

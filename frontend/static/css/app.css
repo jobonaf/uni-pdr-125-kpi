@@ -76,3 +76,6 @@ body { font-size: 1rem; line-height: 1.6; }
 
 /* Le voci dei dettagli nel rapporto hanno lo stesso corpo delle altre righe «small» */
 .small li { font-size: inherit; }
+
+/* Logo: pensato per sfondi chiari (il blu notte del segno «=» si perde sul blu dell'intestazione), quindi solo nel contenuto. */
+.logo { display: block; max-width: 100%; height: auto; }

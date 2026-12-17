@@ -23,6 +23,7 @@ Allineamento alle Linee guida di design per i siti internet e i servizi digitali
 - Il nome che il browser propone per il PDF del rapporto è lo stesso (senza estensione): il titolo della pagina cambia solo durante la stampa
 - Nuovo modulo `frontend/static/js/nomefile.js` con test
 - La CI pubblica anche la pagina dell'informativa; test su footer, licenza, versione e accessibilità (axe-core) della nuova pagina
+- **Logo** dello strumento (PNG trasparente, senza rettangolo bianco) nella presentazione e nell'informativa sulla privacy, e come `logo` in `publiccode.yml` per il catalogo di Developers Italia (PNG trasparente di 1024 px, come richiede lo standard). Sta solo su sfondi chiari: sul blu dell'intestazione il blu notte del segno «=» e il verde acqua si perderebbero. `scripts/prepara_logo.py` rifà i file dall'originale
 
 ### Modificato
 

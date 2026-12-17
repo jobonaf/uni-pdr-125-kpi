@@ -70,6 +70,7 @@ function vistaIntro() {
   const soglia = catalogo.scoring.sogliaCertificazione;
   const inizia = () => { vista = "org"; messaggio = null; render({ titolo: true }); };
   return el("section", {},
+    el("img", { class: "logo mb-3", src: "static/img/logo.png", alt: "Logo dello strumento: i simboli femminile e maschile uniti dal segno di uguale", width: 260, height: 147 }),
     el("h1", { class: "h3" }, "Autovalutazione sulla parità di genere"),
     el("p", { class: "lead" }, "Scopri a che punto è la tua organizzazione rispetto agli indicatori della prassi di riferimento UNI/PdR 125:2022 sulla parità di genere."),
     el("p", {}, `Rispondi agli indicatori, area per area, e ottieni subito un punteggio da confrontare con la soglia del ${soglia}% prevista per la certificazione. Non serve registrarsi e non si invia nulla a nessuno.`),
