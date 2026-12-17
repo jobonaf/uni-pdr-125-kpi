@@ -44,7 +44,16 @@ git checkout -b docs/descrizione-doc
 
 ### 3. Sviluppo
 
+Ambiente e comandi sono nel [README](README.md#sviluppo). Il catalogo degli indicatori si modifica solo in `src/data/kpi_catalog.py`; dopo ogni modifica si rigenera il JSON del frontend con `python scripts/export_catalog.py` (un test controlla che sia aggiornato).
+
 ### 4. Testing
+
+```bash
+python -m pytest -q tests          # Python: logica, catalogo, documentazione e test end-to-end
+cd frontend && node --test         # JavaScript
+```
+
+I test end-to-end (`tests/e2e/`) richiedono Chromium (`python -m playwright install chromium`); in CI sono obbligatori. Un test impedisce di reintrodurre nei testi mostrati i codici interni (`oc1`, «scelta C8»…) e le parole inglesi evitabili: usa il termine italiano.
 
 ### 5. Commit
 
@@ -84,11 +93,26 @@ git push origin TUO_BRANCH
 
 ### Naming conventions
 
+Python: `snake_case` (PEP 8). JavaScript: `camelCase`. Nomi di test, commenti e testi dell'interfaccia in italiano.
+
 ### Struttura del progetto
+
+La mappa delle cartelle è nel [README](README.md#struttura-del-repository), il modello dei dati in [`docs/architettura.md`](docs/architettura.md) e la logica di calcolo in [`docs/logica-calcolo.md`](docs/logica-calcolo.md): ogni funzione pubblica della logica deve comparire in quest'ultimo documento (lo verifica un test).
 
 ### Commenti
 
-Documenta il codice in italiano:
+Documenta il codice in italiano.
+
+## Rilascio
+
+A ogni rilascio la versione e la data devono coincidere in più punti; i test (`test_linee_guida_design.py`, `test_documentazione_coerente.py`) falliscono se qualcosa resta indietro:
+
+1. `publiccode.yml`: `softwareVersion` e `releaseDate`
+2. footer di `frontend/index.html` e di `frontend/informativa-privacy.html` («Versione X · aggiornato al …»), e la riga «Questa informativa si riferisce alla versione X» nell'informativa
+3. fondo del `README.md` (versione e data)
+4. `CHANGELOG.md`: la sezione «Non rilasciato» diventa la nuova versione, con data
+5. screenshot (`python scripts/genera_screenshot.py`) se l'interfaccia è cambiata
+6. con la lista di controllo manuale di [`docs/verifica-accessibilita.md`](docs/verifica-accessibilita.md), la verifica con i lettori di schermo se sono cambiate le schede o i testi
 
 ## Licenza
 
