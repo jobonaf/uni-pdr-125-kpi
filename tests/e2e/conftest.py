@@ -73,14 +73,14 @@ def contesto(browser):
 
 @pytest.fixture
 def pagina(pagina_iniziale):
-    """Come arriva chi usa lo strumento già dalla scheda dei dati: la presentazione si vede solo alla prima visita."""
+    """Come lavora chi è già oltre la presentazione: si parte dalla scheda dei dati."""
     vai(pagina_iniziale, "Organizzazione")
     return pagina_iniziale
 
 
 @pytest.fixture
 def pagina_iniziale(contesto, url):
-    """Prima visita, senza dati salvati: si apre la presentazione."""
+    """Apertura del sito: la pagina iniziale è sempre la presentazione."""
     p = contesto.new_page()
     p.errori = []
     p.on("pageerror", lambda e: p.errori.append(str(e)))

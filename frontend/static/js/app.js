@@ -18,7 +18,7 @@ const TESTO_VALUTAZIONE = "Sì: l'indicatore è raggiunto (presente). No: non è
 const TESTO_NOTE = "Scrivi i fatti, i documenti o i dati che dimostrano la tua valutazione (ad esempio: «verbale del CdA del 12 marzo»). Il testo compare nel rapporto stampabile.";
 let annoRif = null, areaAttiva = null;
 const SIMBOLO = { su: ["it-arrow-up", "migliorato"], giu: ["it-arrow-down", "peggiorato"], uguale: ["it-arrow-right", "invariato"], nd: [null, "non confrontabile"] };
-let catalogo, stato, vista = "intro", messaggio = null;
+let catalogo, stato, vista = "intro", messaggio = null, haDatiSalvati = false;
 
 const el = (tag, attrs = {}, ...figli) => {
   const e = document.createElement(tag);
@@ -50,7 +50,7 @@ const titoloAiuto = (titolo, id, testo, nome = titolo) => { const [b, box] = aiu
 
 const linkPrassi = () => el("a", { href: URL_PRASSI, target: "_blank", rel: "noopener" }, "testo della UNI/PdR 125:2022 (PDF, si apre in una nuova scheda)");
 
-function salva() { try { localStorage.setItem(CHIAVE, JSON.stringify(stato)); } catch { /* storage non disponibile */ } }
+function salva() { try { localStorage.setItem(CHIAVE, JSON.stringify(stato)); haDatiSalvati = true; } catch { /* storage non disponibile */ } }
 function ripristina() {
   try {
     const grezzo = localStorage.getItem(CHIAVE);
@@ -69,6 +69,7 @@ function renderTabs() {
 function vistaIntro() {
   const soglia = catalogo.scoring.sogliaCertificazione;
   const inizia = () => { vista = "org"; messaggio = null; render({ titolo: true }); };
+  const etichettaPulsante = haDatiSalvati ? "Continua dai dati dell'organizzazione" : "Inizia dai dati dell'organizzazione";
   return el("section", {},
     el("img", { class: "logo mb-3", src: "static/img/logo.png", alt: "Logo dello strumento: i simboli femminile e maschile uniti dal segno di uguale", width: 260, height: 147 }),
     el("h1", { class: "h3" }, "Autovalutazione sulla parità di genere"),
@@ -83,12 +84,13 @@ function vistaIntro() {
     el("p", {}, "Gli indicatori sono raggruppati in sei aree:"),
     el("ul", { class: "list-unstyled" }, catalogo.aree.map((a) => el("li", { class: "mb-1" }, icona(a.iconaSvg, "icon icon-sm me-2"), a.nome))),
     el("h2", { class: "h4 mt-4" }, "Che cosa è, e che cosa non è"),
-    el("p", {}, "È uno strumento di autovalutazione, utile per preparare la certificazione, che però non sostituisce: la certificazione la rilascia solo un organismo accreditato. Dove la prassi lascia margini di interpretazione lo strumento fa delle scelte, elencate nel rapporto: non sono state verificate con UNI."),
+    el("p", {}, "È uno strumento di autovalutazione: serve a preparare la certificazione, ma non la sostituisce, perché la rilascia solo un organismo accreditato."),
+    el("p", {}, "Dove la prassi lascia margini di interpretazione, lo strumento fa delle scelte: le trovi elencate nel rapporto e non sono state verificate con UNI."),
     el("h2", { class: "h4 mt-4" }, "I tuoi dati"),
     el("p", {}, "Restano nel tuo browser, sul tuo dispositivo. Per i dettagli leggi l'", el("a", { href: "informativa-privacy.html" }, "informativa sulla privacy"), "."),
     el("h2", { class: "h4 mt-4" }, "La prassi di riferimento"),
     el("p", {}, "I riferimenti a prospetti e paragrafi (per esempio «Prospetto 8») sono quelli della prassi, che è gratuita: ", linkPrassi(), "."),
-    el("button", { class: "btn btn-primary mt-2", type: "button", onclick: inizia }, "Inizia dai dati dell'organizzazione"));
+    el("button", { class: "btn btn-primary mt-2", type: "button", onclick: inizia }, etichettaPulsante));
 }
 
 function vistaOrg() {
@@ -415,9 +417,10 @@ function vistaConf() {
   const serie = [...sto.map((e) => ({ anno: `${e.azienda.anno}`, s: score(e) })), { anno: `${stato.azienda.anno} (corrente)`, s: r.scoreCorrente }]
     .sort((x, y) => parseInt(x.anno) - parseInt(y.anno));
   return el("section", {}, testa,
-    el("label", { for: "rif", class: "form-label" }, "Anno di riferimento"),
-    el("select", { id: "rif", class: "form-select w-auto mb-3", onchange: (e) => { annoRif = Number(e.target.value); render(); } },
-      sto.map((e) => el("option", { value: e.azienda.anno, selected: e === rif }, e.azienda.anno))),
+    el("div", { class: "mb-3" },
+      el("label", { for: "rif", class: "form-label d-block" }, "Anno di riferimento"),
+      el("select", { id: "rif", class: "form-select w-auto", onchange: (e) => { annoRif = Number(e.target.value); render(); } },
+        sto.map((e) => el("option", { value: e.azienda.anno, selected: e === rif }, e.azienda.anno)))),
     el("p", { class: "fw-bold" }, `${rif.azienda.anno}: ${r.scoreRiferimento.toFixed(1)}% → anno corrente: ${r.scoreCorrente.toFixed(1)}% (${pp(r.delta)})`),
     el("h2", { class: "h5" }, "Andamento del punteggio complessivo"),
     serie.map((x) => el("div", { class: "mb-2" }, `${x.anno}: ${x.s.toFixed(1)}%`,
@@ -489,7 +492,7 @@ try {
   catalogo = await (await fetch("static/data/kpi-catalog.json")).json();
   const salvato = ripristina();
   stato = salvato ?? statoIniziale(catalogo);
-  vista = salvato ? "org" : "intro";            // chi ha già lavorato riparte dai dati; chi arriva per la prima volta vede la presentazione
+  haDatiSalvati = salvato !== null && salvato !== undefined;       // la pagina iniziale è sempre la presentazione
   render();
 } catch (e) {
   document.getElementById("main").textContent = "Impossibile caricare il catalogo. Se apri il file direttamente, avvia un server locale: python -m http.server -d frontend";

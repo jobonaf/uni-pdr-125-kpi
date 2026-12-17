@@ -76,7 +76,7 @@ Windows, DevTools per l'emulazione di schermi stretti.
 | B5 | I titoli seguono una gerarchia logica (h1 della vista, h2 delle sezioni) e leggendoli in sequenza si capisce il contenuto | 1.3.1, 2.4.6 | | |
 | B6 | L'elenco delle aree dice per ciascuna «N di M compilati» e quale è l'area corrente | 1.3.1 | | |
 | B7 | Gli avvisi (file caricato, errore di lettura, anno salvato, soglia raggiunta) vengono annunciati una volta sola | 4.1.3 | | |
-| B8 | **Presentazione** (prima visita): l'elenco numerato dei passi e l'elenco delle aree sono annunciati come elenchi; il link alla prassi dice che è un PDF e che si apre in una nuova scheda | 1.3.1, 2.4.4, 3.2.5 | | |
+| B8 | **Presentazione** (pagina iniziale): l'elenco numerato dei passi e l'elenco delle aree sono annunciati come elenchi; il link alla prassi dice che è un PDF e che si apre in una nuova scheda | 1.3.1, 2.4.4, 3.2.5 | | |
 
 ### C. Lettore di schermo: moduli e controlli
 

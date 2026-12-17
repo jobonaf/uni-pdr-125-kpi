@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FRONTEND, DATI, USCITA = ROOT / "frontend", ROOT / "docs" / "verifica-accessibilita-esempio.json", ROOT / "docs" / "screenshots"
-# (file, scheda, altezza, con dati di prova) — la larghezza è sempre 1200 px; senza dati si vede la presentazione della prima visita
+# (file, scheda, altezza, con dati di prova) — la larghezza è sempre 1200 px; la presentazione è la pagina iniziale
 VISTE = [("presentazione", None, 1000, False), ("compilazione", "Compila gli indicatori", 860, True), ("dashboard", "Il tuo punteggio", 1120, True)]
 
 
