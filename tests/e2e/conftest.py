@@ -21,9 +21,9 @@ except ImportError:
     pytest.skip("Playwright non installato", allow_module_level=True)
 
 FRONTEND = pathlib.Path(__file__).resolve().parents[2] / "frontend"
-VISTE = ["Organizzazione", "Compilazione", "Dashboard", "Confronto", "Report", "Salva / carica"]
+VISTE = ["Presentazione", "Organizzazione", "Compilazione", "Dashboard", "Confronto", "Report", "Salva / carica"]
 # chiavi stabili usate dai test -> etichette mostrate nell'interfaccia
-ETICHETTE = {"Organizzazione": "Dati dell'organizzazione", "Compilazione": "Compila gli indicatori", "Dashboard": "Il tuo punteggio",
+ETICHETTE = {"Presentazione": "Presentazione", "Organizzazione": "Dati dell'organizzazione", "Compilazione": "Compila gli indicatori", "Dashboard": "Il tuo punteggio",
              "Confronto": "Confronto tra anni", "Report": "Rapporto stampabile", "Salva / carica": "Salva e riprendi"}
 
 
@@ -72,7 +72,15 @@ def contesto(browser):
 
 
 @pytest.fixture
-def pagina(contesto, url):
+def pagina(pagina_iniziale):
+    """Come arriva chi usa lo strumento già dalla scheda dei dati: la presentazione si vede solo alla prima visita."""
+    vai(pagina_iniziale, "Organizzazione")
+    return pagina_iniziale
+
+
+@pytest.fixture
+def pagina_iniziale(contesto, url):
+    """Prima visita, senza dati salvati: si apre la presentazione."""
     p = contesto.new_page()
     p.errori = []
     p.on("pageerror", lambda e: p.errori.append(str(e)))

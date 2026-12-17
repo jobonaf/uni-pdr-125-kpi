@@ -49,6 +49,7 @@ description:
       - Rapporto stampabile (PDF dal browser)
       - Salvataggio e ripresa dei dati in JSON
     screenshots:
+      - https://raw.githubusercontent.com/jobonaf/uni-pdr-125-kpi/main/docs/screenshots/presentazione.png
       - https://raw.githubusercontent.com/jobonaf/uni-pdr-125-kpi/main/docs/screenshots/dashboard.png
       - https://raw.githubusercontent.com/jobonaf/uni-pdr-125-kpi/main/docs/screenshots/compilazione.png
 legal:

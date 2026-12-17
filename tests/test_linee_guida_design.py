@@ -62,3 +62,9 @@ def test_informativa_non_carica_risorse_esterne():
 def test_ci_pubblica_la_pagina_informativa():
     w = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     assert "frontend/informativa-privacy.html" in w and "test -f _site/informativa-privacy.html" in w
+
+
+def test_link_alla_prassi_e_la_presentazione_nel_frontend():
+    app = (FRONTEND / "static" / "js" / "app.js").read_text(encoding="utf-8")
+    assert 'const URL_PRASSI = "https://www.pariopportunita.gov.it/media/2208/prassi-di-riferimento-unipdr-125-2022.pdf"' in app
+    assert 'intro: "Presentazione"' in app and "function vistaIntro()" in app

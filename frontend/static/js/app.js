@@ -7,15 +7,17 @@ import { distribuzioneValutazioni, puntiRadar } from "./grafici.js";
 import { statoIniziale, creaExport, validaImport } from "./stato.js";
 
 const CHIAVE = "uni-pdr-125-kpi:stato";
-const VISTE = { org: "Dati dell'organizzazione", comp: "Compila gli indicatori", dash: "Il tuo punteggio", conf: "Confronto tra anni", rep: "Rapporto stampabile", dati: "Salva e riprendi" };
+const VISTE = { intro: "Presentazione", org: "Dati dell'organizzazione", comp: "Compila gli indicatori", dash: "Il tuo punteggio", conf: "Confronto tra anni", rep: "Rapporto stampabile", dati: "Salva e riprendi" };
 const SPRITE = "static/vendor/bootstrap-italia/svg/sprites.svg";
+// Testo ufficiale della prassi, distribuito gratuitamente da UNI e pubblicato dal Dipartimento per le pari opportunità.
+const URL_PRASSI = "https://www.pariopportunita.gov.it/media/2208/prassi-di-riferimento-unipdr-125-2022.pdf";
 const ETICHETTA = { "N/V": "Non valutato" };
 const lab = (x) => ETICHETTA[x] ?? x;
 const TESTO_VALUTAZIONE = "Sì: l'indicatore è raggiunto (presente). No: non è raggiunto. Non valutato: non l'hai ancora compilato. La norma non prevede valutazioni intermedie.";
 const TESTO_NOTE = "Scrivi i fatti, i documenti o i dati che dimostrano la tua valutazione (ad esempio: «verbale del CdA del 12 marzo»). Il testo compare nel rapporto stampabile.";
 let annoRif = null, areaAttiva = null;
 const SIMBOLO = { su: ["it-arrow-up", "migliorato"], giu: ["it-arrow-down", "peggiorato"], uguale: ["it-arrow-right", "invariato"], nd: [null, "non confrontabile"] };
-let catalogo, stato, vista = "org", messaggio = null;
+let catalogo, stato, vista = "intro", messaggio = null;
 
 const el = (tag, attrs = {}, ...figli) => {
   const e = document.createElement(tag);
@@ -45,6 +47,8 @@ function aiuto(id, testo, nome) {
 }
 const titoloAiuto = (titolo, id, testo, nome = titolo) => { const [b, box] = aiuto(id, testo, nome); return [el("div", { class: "small fw-bold mt-2" }, titolo, b), box]; };
 
+const linkPrassi = () => el("a", { href: URL_PRASSI, target: "_blank", rel: "noopener" }, "testo della UNI/PdR 125:2022 (PDF, si apre in una nuova scheda)");
+
 function salva() { try { localStorage.setItem(CHIAVE, JSON.stringify(stato)); } catch { /* storage non disponibile */ } }
 function ripristina() {
   try {
@@ -59,6 +63,30 @@ function renderTabs() {
   ul.replaceChildren(...Object.entries(VISTE).map(([id, nome]) => el("li", { class: "nav-item" },
     el("button", { class: "nav-link" + (id === vista ? " active" : ""), type: "button",
       "aria-current": id === vista ? "page" : false, "data-foco": `scheda-${id}`, onclick: () => { vista = id; messaggio = null; render({ titolo: true }); } }, nome))));
+}
+
+function vistaIntro() {
+  const soglia = catalogo.scoring.sogliaCertificazione;
+  const inizia = () => { vista = "org"; messaggio = null; render({ titolo: true }); };
+  return el("section", {},
+    el("h1", { class: "h3" }, "Autovalutazione sulla parità di genere"),
+    el("p", { class: "lead" }, "Scopri a che punto è la tua organizzazione rispetto agli indicatori della prassi di riferimento UNI/PdR 125:2022 sulla parità di genere."),
+    el("p", {}, `Rispondi agli indicatori, area per area, e ottieni subito un punteggio da confrontare con la soglia del ${soglia}% prevista per la certificazione. Non serve registrarsi e non si invia nulla a nessuno.`),
+    el("h2", { class: "h4 mt-4" }, "Come funziona"),
+    el("ol", {},
+      el("li", {}, el("strong", {}, "Descrivi l'organizzazione. "), "Nome, anno e dimensione (fascia): la fascia decide quali indicatori ti vengono richiesti."),
+      el("li", {}, el("strong", {}, "Compila gli indicatori. "), "Per ognuno scegli Sì o No e, se vuoi, annota le evidenze. Per gli indicatori con dei numeri c'è un calcolatore."),
+      el("li", {}, el("strong", {}, "Guarda il punteggio. "), "Il risultato complessivo e quello di ogni area, con gli indicatori ancora da compilare."),
+      el("li", {}, el("strong", {}, "Salva, confronta, stampa. "), "Scarica i dati per riprendere il lavoro, confronta più anni e stampa il rapporto.")),
+    el("p", {}, "Gli indicatori sono raggruppati in sei aree:"),
+    el("ul", { class: "list-unstyled" }, catalogo.aree.map((a) => el("li", { class: "mb-1" }, icona(a.iconaSvg, "icon icon-sm me-2"), a.nome))),
+    el("h2", { class: "h4 mt-4" }, "Che cosa è, e che cosa non è"),
+    el("p", {}, "È uno strumento di autovalutazione, utile per preparare la certificazione, che però non sostituisce: la certificazione la rilascia solo un organismo accreditato. Dove la prassi lascia margini di interpretazione lo strumento fa delle scelte, elencate nel rapporto: non sono state verificate con UNI."),
+    el("h2", { class: "h4 mt-4" }, "I tuoi dati"),
+    el("p", {}, "Restano nel tuo browser, sul tuo dispositivo. Per i dettagli leggi l'", el("a", { href: "informativa-privacy.html" }, "informativa sulla privacy"), "."),
+    el("h2", { class: "h4 mt-4" }, "La prassi di riferimento"),
+    el("p", {}, "I riferimenti a prospetti e paragrafi (per esempio «Prospetto 8») sono quelli della prassi, che è gratuita: ", linkPrassi(), "."),
+    el("button", { class: "btn btn-primary mt-2", type: "button", onclick: inizia }, "Inizia dai dati dell'organizzazione"));
 }
 
 function vistaOrg() {
@@ -247,7 +275,7 @@ function vistaComp() {
     ? el("button", { class: "btn btn-primary", type: "button", onclick: () => apriArea(aree[i + 1].id) }, `Area successiva: ${aree[i + 1].nome}`, icona("it-chevron-right", "icon icon-sm icon-white ms-1"))
     : el("button", { class: "btn btn-primary", type: "button", onclick: () => { vista = "dash"; render({ titolo: true }); } }, "Vedi il punteggio");
   return el("section", {}, el("h1", { class: "h3" }, `Compila gli indicatori — fascia ${fascia}`),
-    el("p", { class: "text-muted" }, "Per ogni indicatore scegli la valutazione e, se vuoi, annota le evidenze. Il punteggio si aggiorna da solo."),
+    el("p", { class: "text-muted" }, "Per ogni indicatore scegli la valutazione e, se vuoi, annota le evidenze. Il punteggio si aggiorna da solo. I riferimenti a prospetti e paragrafi sono quelli del ", linkPrassi(), "."),
     el("div", { class: "comp" },
       el("nav", { "aria-label": "Aree di compilazione", class: "no-print" }, renderNav()),
       el("div", {},
@@ -338,7 +366,7 @@ function scelteReport(fascia) {
   if (!scelte.length) return null;
   return el("div", { class: "mb-4", id: "scelte-interpretative" },
     el("h2", { class: "h5" }, "Scelte interpretative"),
-    el("p", { class: "small" }, "Dove la norma è ambigua o non dice come procedere, il punteggio si basa su queste letture dello strumento, non verificate con UNI:"),
+    el("p", { class: "small" }, "Dove la norma è ambigua o non dice come procedere, il punteggio si basa su queste letture dello strumento, non verificate con UNI (riferimenti: ", linkPrassi(), "):"),
     el("ul", { class: "small" }, scelte.map((s) => el("li", { class: "mb-2" }, el("strong", {}, `${s.titolo}. `), s.testo,
       el("span", { class: "d-block text-muted" }, `Riferimento: ${s.riferimento}`)))));
 }
@@ -443,7 +471,7 @@ function render({ titolo = false } = {}) {
   const k = chiaveFoco();
   renderTabs();
   const main = document.getElementById("main");
-  main.replaceChildren({ org: vistaOrg, comp: vistaComp, dash: vistaDash, conf: vistaConf, rep: vistaRep, dati: vistaDati }[vista]());
+  main.replaceChildren({ intro: vistaIntro, org: vistaOrg, comp: vistaComp, dash: vistaDash, conf: vistaConf, rep: vistaRep, dati: vistaDati }[vista]());
   const h1 = main.querySelector("h1");
   if (h1) { h1.tabIndex = -1; h1.id = "titolo-vista"; }
   document.title = `${VISTE[vista]} — Strumento di autovalutazione UNI/PdR 125:2022`;
@@ -452,7 +480,9 @@ function render({ titolo = false } = {}) {
 
 try {
   catalogo = await (await fetch("static/data/kpi-catalog.json")).json();
-  stato = ripristina() ?? statoIniziale(catalogo);
+  const salvato = ripristina();
+  stato = salvato ?? statoIniziale(catalogo);
+  vista = salvato ? "org" : "intro";            // chi ha già lavorato riparte dai dati; chi arriva per la prima volta vede la presentazione
   render();
 } catch (e) {
   document.getElementById("main").textContent = "Impossibile caricare il catalogo. Se apri il file direttamente, avvia un server locale: python -m http.server -d frontend";

@@ -44,7 +44,7 @@ def test_calcolatore(pagina):
 
 
 def test_persistenza_tra_sessioni(contesto, url, browser):
-    p = contesto.new_page(); p.goto(url); p.wait_for_selector("h1")
+    p = contesto.new_page(); p.goto(url); p.wait_for_selector("h1"); vai(p, "Organizzazione")
     p.fill("#nome", "Ente di prova"); p.click("text=Fascia 2"); vai(p, "Compilazione")
     p.select_option("#v-c1", "Sì")
     p.close()
@@ -52,14 +52,15 @@ def test_persistenza_tra_sessioni(contesto, url, browser):
     assert p2.input_value("#nome") == "Ente di prova"
     vai(p2, "Compilazione"); assert p2.input_value("#v-c1") == "Sì"
     altro = browser.new_context(); p3 = altro.new_page(); p3.goto(url); p3.wait_for_selector("h1")
-    assert p3.input_value("#nome") == ""                                    # un altro profilo parte vuoto
+    assert p3.inner_text("h1") == "Autovalutazione sulla parità di genere"      # prima visita: la presentazione
+    vai(p3, "Organizzazione"); assert p3.input_value("#nome") == ""                                    # un altro profilo parte vuoto
     altro.close()
 
 
 def test_stato_salvato_corrotto_non_blocca_la_pagina(contesto, url):
     p = contesto.new_page(); p.goto(url)
     p.evaluate("localStorage.setItem('uni-pdr-125-kpi:stato', '{non json')")
-    p.reload(); p.wait_for_selector("h1")
+    p.reload(); p.wait_for_selector("h1"); vai(p, "Organizzazione")
     assert p.input_value("#nome") == ""
 
 
@@ -462,3 +463,31 @@ def test_dati_organizzazione_senza_settore_libero_e_rapporto_con_ateco(pagina):
     p.select_option("#ateco", "J")
     vai(p, "Report")
     assert "settore: " in p.inner_text("main") and "(ATECO J)" in p.inner_text("main")
+
+
+def test_presentazione_alla_prima_visita(pagina_iniziale):
+    p = pagina_iniziale
+    assert p.inner_text("h1") == "Autovalutazione sulla parità di genere"
+    corpo = p.inner_text("main")
+    assert "soglia del 60%" in corpo and "Come funziona" in corpo and "non sostituisce" in corpo and "informativa sulla privacy" in corpo
+    assert all(nome in corpo for nome in NOMI_AREE.values())                      # le sei aree, dal catalogo
+    prassi = p.get_by_role("link", name="testo della UNI/PdR 125:2022 (PDF, si apre in una nuova scheda)")
+    assert prassi.get_attribute("href") == "https://www.pariopportunita.gov.it/media/2208/prassi-di-riferimento-unipdr-125-2022.pdf"
+    assert prassi.get_attribute("target") == "_blank" and "noopener" in prassi.get_attribute("rel")
+    p.get_by_role("button", name="Inizia dai dati dell'organizzazione").click()
+    p.wait_for_selector("#nome")
+    assert p.evaluate("document.activeElement.id") == "titolo-vista" and p.inner_text("h1") == "Dati dell'organizzazione"
+
+
+def test_chi_ha_gia_lavorato_riparte_dai_dati(pagina, url):
+    p = pagina
+    p.fill("#nome", "Ente di prova")
+    p.reload(); p.wait_for_selector("h1")
+    assert p.inner_text("h1") == "Dati dell'organizzazione" and p.input_value("#nome") == "Ente di prova"
+    vai(p, "Presentazione"); assert p.inner_text("h1") == "Autovalutazione sulla parità di genere"      # resta raggiungibile dalla scheda
+
+
+def test_link_alla_prassi_dove_si_citano_i_prospetti(pagina):
+    p = pagina
+    vai(p, "Compilazione")
+    assert p.get_by_role("link", name="testo della UNI/PdR 125:2022 (PDF").count() == 1

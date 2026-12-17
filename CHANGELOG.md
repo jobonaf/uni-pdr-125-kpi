@@ -28,6 +28,13 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 - Equità Remunerativa ha l'icona della carta di pagamento al posto della spunta, che si confondeva con quella di «area completata»
 - Soglie scritte per esteso («punti percentuali», «consiglio di amministrazione»)
 
+### Aggiunto (pagina di presentazione)
+
+- **Presentazione** come prima scheda: a che cosa serve lo strumento, come funziona in quattro passi, le sei aree, che cosa non è (non sostituisce la certificazione), dove restano i dati. Si apre alla prima visita; chi ha già dati salvati riparte da «Dati dell'organizzazione» e la presentazione resta raggiungibile dalla scheda
+- Link al testo della prassi UNI/PdR 125:2022 (PDF gratuito pubblicato dal Dipartimento per le pari opportunità) nella presentazione, nella scheda di compilazione e nelle scelte interpretative del rapporto, dove compaiono riferimenti a prospetti e paragrafi
+- L'area «Processi HR» si chiama «Gestione del personale» nell'interfaccia (il nome della norma resta nel catalogo)
+- Screenshot rigenerati, con quello della presentazione
+
 ### Modificato (documentazione allineata allo stato attuale)
 
 - `README.md`: titolo «Strumento di autovalutazione UNI/PdR 125:2022» (come il sito), terminologia dell'interfaccia («indicatori», «punteggio», «rapporto stampabile») al posto di KPI/score/dashboard, struttura del repository con `informativa-privacy.html` e `LICENSE`, link all'informativa e alla licenza, versione e data in fondo corrette (erano 0.2.0 e 2026-04-20)

@@ -157,7 +157,7 @@ AREE = [
     },
     {
         "id": "hr",
-        "nome": "Processi HR",
+        "nome": "Gestione del personale",
         "nomeNorma": "Processi HR",
         "paragrafo": "5.4",
         "prospetto": 5,

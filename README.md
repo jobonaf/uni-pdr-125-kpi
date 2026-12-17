@@ -108,7 +108,7 @@ I test end-to-end e di accessibilità (`tests/e2e/`, Chromium + axe-core) richie
 
 ## Come si usa
 
-1. In **Dati dell'organizzazione** inserire nome, settore, anno e settore ATECO (precompila la media di settore di alcuni calcolatori), e scegliere la fascia dimensionale (1–4, in base al numero di addetti)
+1. Alla prima visita si apre la **Presentazione**, con una guida in quattro passi; poi in **Dati dell'organizzazione** inserire nome, anno e settore ATECO (precompila la media di settore di alcuni calcolatori), e scegliere la fascia dimensionale (1–4, in base al numero di addetti)
 2. In **Compila gli indicatori** passare area per area (sono 6) scegliendo per ogni indicatore tra `Sì`, `No` e `Non valutato` (come nella norma, senza valutazioni intermedie); tutti i 13 indicatori quantitativi hanno un calcolatore che assegna «Sì» o «No»
 3. In **Il tuo punteggio** verificare il punteggio complessivo (deve essere ≥ 60% per accedere alla certificazione), il radar, il dettaglio per area e gli indicatori ancora da compilare
 4. In **Confronto tra anni** salvare l'annualità e confrontarla con quelle precedenti

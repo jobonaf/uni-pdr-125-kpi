@@ -75,8 +75,8 @@ def test_n5_titoli_della_pagina_tutti_diversi(pagina):
     assert len(titoli) == len(VISTE)
 
 
-def test_n6_link_salta_al_contenuto(pagina):
-    p = pagina
+def test_n6_link_salta_al_contenuto(pagina_iniziale):
+    p = pagina_iniziale                                                                     # nessun controllo ha ancora il focus
     p.keyboard.press("Tab")
     assert p.evaluate("document.activeElement.textContent.trim()") == "Salta al contenuto"
     box = p.locator("a.salta").bounding_box()
