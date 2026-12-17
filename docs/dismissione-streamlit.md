@@ -8,7 +8,7 @@ Non si attende un confronto di prestazioni: conta la parità di funzioni e la co
 
 | Funzione dell'app Streamlit | Frontend | Note |
 |---|---|---|
-| Dati dell'organizzazione (nome, settore, anno, fascia) | ✅ | con spiegazioni (i) e fascia scelta con spunta |
+| Dati dell'organizzazione (nome, anno, settore ATECO, fascia) | ✅ | con spiegazioni (i) e fascia scelta con spunta; il campo libero «Settore» è stato tolto (resta ATECO) e il file lo conserva per compatibilità |
 | Compilazione per area | ✅ | elenco delle aree con stato, «Area N di M», avanti/indietro |
 | Descrizione estesa dell'indicatore | ✅ | sempre visibile, accanto a valutazione e note |
 | Calcolatori degli indicatori quantitativi | ✅ | stessa logica per i 6 di Streamlit, in più i 7 mancanti (tutti i 13), verificata con fixture condivise |
@@ -23,7 +23,7 @@ Non si attende un confronto di prestazioni: conta la parità di funzioni e la co
 | Avanzamento per area (barra laterale) | ✅ | integrato nell'elenco delle aree |
 
 Funzioni presenti solo nel frontend: funziona senza server e offline, storico persistente, import validato,
-icone di aiuto, test di accessibilità automatici, interfaccia in italiano senza parole inglesi.
+icone di aiuto, presentazione iniziale, nomi di file con data e ora, test di accessibilità automatici, interfaccia in italiano senza parole inglesi.
 
 ## Percorso
 

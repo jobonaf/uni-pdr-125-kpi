@@ -32,6 +32,7 @@ def test_footer_di_ogni_pagina_ha_privacy_licenza_e_versione():
         assert 'href="informativa-privacy.html"' in footer, f"{pagina.name}: manca il link all'informativa sulla privacy"
         assert "Informativa sulla privacy" in footer
         assert "EUPL-1.2" in footer and "eupl" in footer.lower(), f"{pagina.name}: manca il link alla licenza"
+        assert 'href="mailto:jobonaf@proton.me"' in footer, f"{pagina.name}: manca il contatto email nel footer"
         assert f"Versione {versione} · aggiornato al {data}" in footer, (
             f"{pagina.name}: versione/data del footer diverse da publiccode.yml "
             f"(attese «Versione {versione} · aggiornato al {data}»). Aggiornare i footer a ogni rilascio.")
@@ -47,6 +48,12 @@ def test_informativa_privacy_e_una_pagina_completa():
     assert f"versione {_publiccode('softwareVersion')}" in html
 
 
+def test_contatto_email_coerente_in_tutto_il_repository():
+    assert "jobonaf@proton.me" in (FRONTEND / "informativa-privacy.html").read_text(encoding="utf-8")
+    assert re.search(r"email: jobonaf@proton\.me", (ROOT / "publiccode.yml").read_text(encoding="utf-8"))
+    assert "jobonaf@proton.me" in (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
+
+
 def test_informativa_non_carica_risorse_esterne():
     html = (FRONTEND / "informativa-privacy.html").read_text(encoding="utf-8")
     assert not re.search(r'<(?:script|link|img|iframe)[^>]+(?:src|href)="https?://', html)
@@ -55,3 +62,9 @@ def test_informativa_non_carica_risorse_esterne():
 def test_ci_pubblica_la_pagina_informativa():
     w = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     assert "frontend/informativa-privacy.html" in w and "test -f _site/informativa-privacy.html" in w
+
+
+def test_link_alla_prassi_e_la_presentazione_nel_frontend():
+    app = (FRONTEND / "static" / "js" / "app.js").read_text(encoding="utf-8")
+    assert 'const URL_PRASSI = "https://www.pariopportunita.gov.it/media/2208/prassi-di-riferimento-unipdr-125-2022.pdf"' in app
+    assert 'intro: "Presentazione"' in app and "function vistaIntro()" in app

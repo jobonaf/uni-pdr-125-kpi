@@ -3,6 +3,7 @@ name: Strumento di autovalutazione UNI/PdR 125:2022
 applicationSuite: null
 url: https://github.com/jobonaf/uni-pdr-125-kpi
 landingURL: https://jobonaf.github.io/uni-pdr-125-kpi/
+logo: docs/logo/logo.png
 softwareVersion: 0.4.0
 releaseDate: 2026-12-15
 platforms:
@@ -49,6 +50,7 @@ description:
       - Rapporto stampabile (PDF dal browser)
       - Salvataggio e ripresa dei dati in JSON
     screenshots:
+      - https://raw.githubusercontent.com/jobonaf/uni-pdr-125-kpi/main/docs/screenshots/presentazione.png
       - https://raw.githubusercontent.com/jobonaf/uni-pdr-125-kpi/main/docs/screenshots/dashboard.png
       - https://raw.githubusercontent.com/jobonaf/uni-pdr-125-kpi/main/docs/screenshots/compilazione.png
 legal:
@@ -58,7 +60,7 @@ maintenance:
   type: internal
   contacts:
     - name: Giovanni Bonafè
-      email: midable@gmail.com
+      email: jobonaf@proton.me
 localisation:
   localisationReady: false
   availableLanguages:

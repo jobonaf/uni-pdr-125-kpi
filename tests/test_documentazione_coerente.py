@@ -51,3 +51,11 @@ def test_screenshot_e_file_collegati_esistono():
         assert (ROOT / "docs" / "screenshots" / url.rsplit("/", 1)[1]).exists(), url
     assert (ROOT / "scripts" / "genera_screenshot.py").exists()
     assert "(LICENSE)" in README and (ROOT / "LICENSE").exists()
+
+
+def test_contatto_e_checklist_di_rilascio_documentati():
+    contributing = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
+    assert README.count("jobonaf@proton.me") >= 2
+    assert "## Rilascio" in contributing and "softwareVersion" in contributing and "informativa-privacy.html" in contributing
+    assert "(README.md#rilascio" not in README                      # il link del README punta a CONTRIBUTING.md
+    assert "CONTRIBUTING.md#rilascio" in README

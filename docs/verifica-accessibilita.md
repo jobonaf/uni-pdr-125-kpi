@@ -12,7 +12,7 @@ Linee guida AgID sull'accessibilità degli strumenti informatici.
 
 Scansione axe-core su tutte le viste (contrasto, nomi e ruoli ARIA, struttura), testo ≥ 14 px e base 18 px, nessuno scorrimento
 orizzontale a 360, 390, 768 e 1280 px, navigazione da tastiera tra schede, fasce e valutazioni, apertura da tastiera delle icone (i),
-assenza di parole inglesi nei testi. Vedi `tests/e2e/`.
+assenza di parole inglesi e di codici interni nei testi. Vedi `tests/e2e/`.
 
 ## 2. Difetti trovati prima della prima sessione (corretti: da riverificare)
 
@@ -76,12 +76,13 @@ Windows, DevTools per l'emulazione di schermi stretti.
 | B5 | I titoli seguono una gerarchia logica (h1 della vista, h2 delle sezioni) e leggendoli in sequenza si capisce il contenuto | 1.3.1, 2.4.6 | | |
 | B6 | L'elenco delle aree dice per ciascuna «N di M compilati» e quale è l'area corrente | 1.3.1 | | |
 | B7 | Gli avvisi (file caricato, errore di lettura, anno salvato, soglia raggiunta) vengono annunciati una volta sola | 4.1.3 | | |
+| B8 | **Presentazione** (prima visita): l'elenco numerato dei passi e l'elenco delle aree sono annunciati come elenchi; il link alla prassi dice che è un PDF e che si apre in una nuova scheda | 1.3.1, 2.4.4, 3.2.5 | | |
 
 ### C. Lettore di schermo: moduli e controlli
 
 | ID | Verifica e risultato atteso | WCAG | Esito | Note |
 |---|---|---|---|---|
-| C1 | Ogni campo (nome, settore, anno, valutazione, note, input dei calcolatori) è annunciato con un nome chiaro, **senza testo estraneo** | 4.1.2, 3.3.2 | | |
+| C1 | Ogni campo (nome, anno, settore ATECO, valutazione, note, input dei calcolatori) è annunciato con un nome chiaro, **senza testo estraneo** | 4.1.2, 3.3.2 | | |
 | C2 | La valutazione è annunciata con il testo dell'indicatore e i valori «Sì, No, Non valutato» | 4.1.2 | | |
 | C3 | Ogni icona (i) dice a quale campo si riferisce e se è aperta o chiusa | 4.1.2, 2.4.6 | | |
 | C4 | Le card della fascia sono annunciate come gruppo («Fascia dimensionale»), con la scelta corrente e il numero di elementi | 4.1.2 | | |
@@ -130,13 +131,14 @@ Windows, DevTools per l'emulazione di schermi stretti.
 | G1 | «Rapporto stampabile» → stampa in PDF: titoli, tabelle e note restano leggibili; il PDF, aperto con un lettore di schermo, ha titoli e tabelle riconoscibili | 1.3.1 | | |
 | G2 | Nel PDF non compaiono menu né pulsanti, e i colori non sono l'unico modo per capire i dati | 1.4.1 | | |
 | G3 | Il file dei dati scaricato si può salvare e riaprire senza aiuto (nome del file chiaro) | 3.3.2 | | |
+| G4 | Il nome proposto per il file dei dati e per il PDF è leggibile e senza spazi né caratteri speciali (`uni-pdr-125-organizzazione-anno-AAAAMMGGhhmmss`) | 3.3.2 | | |
 
 ### H. Linguaggio e comprensibilità (issue #8)
 
 | ID | Verifica e risultato atteso | WCAG / AgID | Esito | Note |
 |---|---|---|---|---|
 | H1 | Le istruzioni e i messaggi si capiscono alla prima lettura, senza termini tecnici o inglesi | Linee guida AgID (linguaggio) | | |
-| H2 | «KPI», «ATECO», «fascia» e sigle sono spiegate alla prima comparsa | 3.1.4 (AAA) buona pratica | | |
+| H2 | «ATECO», «fascia», «CCNL» e le altre sigle sono spiegate alla prima comparsa | 3.1.4 (AAA) buona pratica | | |
 | H3 | Le descrizioni degli indicatori (testo della norma) sono comprensibili da chi compila; quelle che non lo sono vanno segnalate | 3.1.5 (AAA) buona pratica | | |
 | H4 | I messaggi d'errore dicono cosa è successo e cosa fare | 3.3.1, 3.3.3 | | |
 

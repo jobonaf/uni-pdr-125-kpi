@@ -7,20 +7,44 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
-### Aggiunto (coerenza con le Linee guida di design per i siti e i servizi digitali della PA, sezione 4)
+### Sintesi
 
+Allineamento alle Linee guida di design per i siti internet e i servizi digitali della PA (sezione 4 «Requisiti»), pagina di presentazione, compilazione e testi più semplici, nomi di file prevedibili. **Nessuna modifica ai calcoli né al formato dei file salvati:** i file esistenti si aprono come prima.
+
+### Aggiunto
+
+- **Presentazione** come prima scheda: a che cosa serve lo strumento, come funziona in quattro passi, le sei aree, che cosa non è (non sostituisce la certificazione), dove restano i dati. Si apre alla prima visita; chi ha già dati salvati riparte da «Dati dell'organizzazione» e la presentazione resta raggiungibile dalla scheda
+- Link al testo della prassi UNI/PdR 125:2022 (PDF gratuito pubblicato dal Dipartimento per le pari opportunità) nella presentazione, nella scheda di compilazione e nelle scelte interpretative del rapporto, dove compaiono riferimenti a prospetti e paragrafi
 - **Informativa sulla privacy** (`frontend/informativa-privacy.html`), linkata dal footer di ogni pagina (4.2): dati solo nel browser, nessun cookie né analisi, hosting su GitHub Pages, segnalazioni su GitHub
 - **File `LICENSE`** con il testo della EUPL-1.2 e **link alla licenza** nel footer (4.7)
 - **Versione e data di aggiornamento** nel footer (4.3); un test ne impedisce lo scostamento da `publiccode.yml` (`softwareVersion`, `releaseDate`)
+- **Contatto email** `jobonaf@proton.me` nel footer di ogni pagina (anche per le segnalazioni di accessibilità), nell'informativa sulla privacy, in `publiccode.yml` e in `CONTRIBUTING.md` (4.4)
+- Il file dei dati si chiama ora `uni-pdr-125-<organizzazione>-<anno>-<AAAAMMGGhhmmss>.json`: minuscolo, senza spazi né caratteri speciali (accenti e simboli tolti), con data e ora per non sovrascrivere versioni diverse. Senza nome dell'organizzazione compare `org`
+- Il nome che il browser propone per il PDF del rapporto è lo stesso (senza estensione): il titolo della pagina cambia solo durante la stampa
+- Nuovo modulo `frontend/static/js/nomefile.js` con test
 - La CI pubblica anche la pagina dell'informativa; test su footer, licenza, versione e accessibilità (axe-core) della nuova pagina
+- **Logo** dello strumento (PNG trasparente, senza rettangolo bianco) nella presentazione e nell'informativa sulla privacy, e come `logo` in `publiccode.yml` per il catalogo di Developers Italia (PNG trasparente di 1024 px, come richiede lo standard). Sta solo su sfondi chiari: sul blu dell'intestazione il blu notte del segno «=» e il verde acqua si perderebbero. `scripts/prepara_logo.py` rifà i file dall'originale
 
-### Modificato (documentazione allineata allo stato attuale)
+### Modificato
+
+- Scheda di compilazione: tolti il peso percentuale dell'area, i punti di ogni indicatore, la distinzione qualitativo/quantitativo e il titoletto «Che cosa significa»; resta la soglia, se l'indicatore ne ha una. Per i due indicatori sul congedo di paternità il tasso raggiunto è espresso come quota del valore dell'indicatore, senza punti. Il peso delle aree resta nel pannello del punteggio, dove serve a capire il risultato
+- «Dati dell'organizzazione»: tolto il campo libero «Settore» (resta il settore ATECO, che precompila le medie di settore); il rapporto mostra il settore ATECO scelto. Il campo `settore` resta nel file di salvataggio, così i file esistenti si aprono come prima
+- Equità Remunerativa ha l'icona della carta di pagamento al posto della spunta, che si confondeva con quella di «area completata»
+- Soglie scritte per esteso («punti percentuali», «consiglio di amministrazione»)
+- Tolti dai testi mostrati i codici interni (`oc1`, `ge4`, «scelta C8»…): le scelte interpretative e le note dei calcolatori parlano degli indicatori per nome
+- Parole inglesi evitabili sostituite: «benchmark» → «media di settore», «policy» → «politiche», «benefit» → «benefici», «bias» → «pregiudizi», «turnover» → «ricambio del personale», «panel» → «dibattiti», «smart working» → «lavoro agile», «KPI» → «indicatori»
+- L'area «Processi HR» si chiama «Gestione del personale» nell'interfaccia (il nome della norma resta nel catalogo)
+
+### Documentazione e test
 
 - `README.md`: titolo «Strumento di autovalutazione UNI/PdR 125:2022» (come il sito), terminologia dell'interfaccia («indicatori», «punteggio», «rapporto stampabile») al posto di KPI/score/dashboard, struttura del repository con `informativa-privacy.html` e `LICENSE`, link all'informativa e alla licenza, versione e data in fondo corrette (erano 0.2.0 e 2026-04-20)
 - `publiccode.yml`: solo piattaforma `web` (tolti `linux` e `windows`) e niente «installabile ed eseguibile su Linux e Windows» (sito statico, senza installazione); nome e descrizioni in italiano come l'interfaccia; `landingURL` punta al sito pubblicato
-- Screenshot in `docs/screenshots/` rigenerati: mostravano ancora la valutazione «Parziale», tolta nella 0.4.0; nuovo `scripts/genera_screenshot.py` per rifarli
+- Screenshot in `docs/screenshots/` rigenerati (anche quello della presentazione): mostravano ancora la valutazione «Parziale», tolta nella 0.4.0; nuovo `scripts/genera_screenshot.py` per rifarli
 - Nuova dipendenza di sviluppo: `pyyaml` (in `requirements-dev.txt` e `environment.yml`), usata per leggere `publiccode.yml` nei test
 - Nuovi test (`tests/test_documentazione_coerente.py`): versione e data del README uguali a `publiccode.yml`, solo web, limiti di lunghezza, nome uguale al titolo del sito, terminologia italiana
+- Nuovo test (`tests/test_testi_per_chi_compila.py`) che impedisce di reintrodurre codici interni e anglicismi nei testi del catalogo e dell'interfaccia
+- `CONTRIBUTING.md`: completate le sezioni vuote (sviluppo, test, convenzioni, struttura) e aggiunta la checklist di **rilascio** con tutti i punti in cui versione e data devono coincidere
+- `docs/verifica-accessibilita.md`: nuove righe per la presentazione (B8) e per i nomi dei file (G4); tolti «settore» e «KPI» dove non compaiono più. `docs/architettura.md` e `docs/dismissione-streamlit.md` allineati (formato del file 2.0, campo `settore` conservato per compatibilità, nome del file); README e `CONTRIBUTING.md` indicano il contatto email
 
 ## [0.4.0] - 2026-12-15
 

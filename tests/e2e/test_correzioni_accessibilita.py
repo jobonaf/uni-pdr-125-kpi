@@ -32,7 +32,8 @@ def test_n2_main_senza_aria_live(pagina):
 def test_n3_nome_accessibile_dei_campi_senza_testo_estraneo(pagina):
     p = pagina
     assert p.get_by_role("textbox", name="Nome", exact=True).count() == 1
-    assert p.get_by_role("textbox", name="Settore", exact=True).count() == 1
+    assert p.get_by_role("combobox", name="Settore ATECO", exact=True).count() == 1
+    assert p.get_by_role("textbox", name="Settore", exact=True).count() == 0           # il settore libero non c'è più
     assert p.get_by_role("spinbutton", name="Anno", exact=True).count() == 1
     assert p.get_by_role("heading", name="Fascia dimensionale", exact=True).count() == 1
 
@@ -74,8 +75,8 @@ def test_n5_titoli_della_pagina_tutti_diversi(pagina):
     assert len(titoli) == len(VISTE)
 
 
-def test_n6_link_salta_al_contenuto(pagina):
-    p = pagina
+def test_n6_link_salta_al_contenuto(pagina_iniziale):
+    p = pagina_iniziale                                                                     # nessun controllo ha ancora il focus
     p.keyboard.press("Tab")
     assert p.evaluate("document.activeElement.textContent.trim()") == "Salta al contenuto"
     box = p.locator("a.salta").bounding_box()

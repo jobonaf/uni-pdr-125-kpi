@@ -29,7 +29,7 @@ src/                        # catalogo e implementazione di riferimento (solo li
 frontend/                   # sito statico pubblicato su GitHub Pages
 ├── index.html
 ├── informativa-privacy.html   # informativa sulla privacy (statica, linkata dal footer)
-└── static/js/              # app.js (interfaccia); scoring, calcolatori, stato, confronto, grafici, catalogo (logica pura)
+└── static/js/              # app.js (interfaccia); scoring, calcolatori, stato, confronto, grafici, catalogo, nomefile (logica pura)
 ```
 
 ## Modello dati
@@ -80,13 +80,14 @@ e riportate nel rapporto. Il confronto con la norma è in `tests/test_conformita
 
 ```json
 {
-    "version": "1.0",
+    "version": "2.0",
     "compilazione_parziale": true,
     "kpi_compilati": 12,
     "kpi_totali": 19,
     "azienda": {
         "nome": "Esempio S.r.l.",
-        "settore": "J",
+        "settore": "",
+        "ateco": "J",
         "fascia": 2,
         "anno": 2025
     },
@@ -94,6 +95,9 @@ e riportate nel rapporto. Il confronto con la norma è in `tests/test_conformita
     "esportato": "2025-04-20T10:30:00"
 }
 ```
+
+`ateco` è il codice del settore ATECO scelto. `settore` (testo libero) non è più chiesto dall'interfaccia: resta nel file per compatibilità con i file già salvati.
+Il nome proposto per il file è `uni-pdr-125-<organizzazione>-<anno>-<AAAAMMGGhhmmss>.json` (minuscolo, senza spazi né caratteri speciali; vedi `nomefile.js`).
 
 ## Calcolatori dei KPI quantitativi
 

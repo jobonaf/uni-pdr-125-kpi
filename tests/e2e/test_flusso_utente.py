@@ -1,4 +1,5 @@
 # tests/e2e/test_flusso_utente.py — interazione completa, persistenza, import/export (issue #25, #27).
+import re
 import json
 
 from .conftest import NOMI_AREE, area, tab, vai
@@ -43,7 +44,7 @@ def test_calcolatore(pagina):
 
 
 def test_persistenza_tra_sessioni(contesto, url, browser):
-    p = contesto.new_page(); p.goto(url); p.wait_for_selector("h1")
+    p = contesto.new_page(); p.goto(url); p.wait_for_selector("h1"); vai(p, "Organizzazione")
     p.fill("#nome", "Ente di prova"); p.click("text=Fascia 2"); vai(p, "Compilazione")
     p.select_option("#v-c1", "Sì")
     p.close()
@@ -51,14 +52,15 @@ def test_persistenza_tra_sessioni(contesto, url, browser):
     assert p2.input_value("#nome") == "Ente di prova"
     vai(p2, "Compilazione"); assert p2.input_value("#v-c1") == "Sì"
     altro = browser.new_context(); p3 = altro.new_page(); p3.goto(url); p3.wait_for_selector("h1")
-    assert p3.input_value("#nome") == ""                                    # un altro profilo parte vuoto
+    assert p3.inner_text("h1") == "Autovalutazione sulla parità di genere"      # prima visita: la presentazione
+    vai(p3, "Organizzazione"); assert p3.input_value("#nome") == ""                                    # un altro profilo parte vuoto
     altro.close()
 
 
 def test_stato_salvato_corrotto_non_blocca_la_pagina(contesto, url):
     p = contesto.new_page(); p.goto(url)
     p.evaluate("localStorage.setItem('uni-pdr-125-kpi:stato', '{non json')")
-    p.reload(); p.wait_for_selector("h1")
+    p.reload(); p.wait_for_selector("h1"); vai(p, "Organizzazione")
     assert p.input_value("#nome") == ""
 
 
@@ -152,7 +154,7 @@ def test_descrizione_estesa_sempre_visibile_accanto_alle_note(pagina):
     p = pagina
     vai(p, "Compilazione")
     blocco = p.locator(".kpi").first
-    assert "Che cosa significa" in blocco.inner_text()
+    assert "Che cosa significa" not in blocco.inner_text()                      # niente titolino: la descrizione parla da sé
     desc = blocco.locator("p").first
     assert desc.is_visible() and len(desc.inner_text()) > 30                   # non è nascosta in un riquadro da aprire
     assert blocco.locator("textarea").is_visible()
@@ -208,7 +210,7 @@ def test_nota_sugli_indicatori_equivalenti(pagina):
     """Issue #14: oc1/oc2 e oc3/oc4 spiegano a quale fascia si applicano e dove trovare l'altro indicatore."""
     p = pagina
     p.click("text=Fascia 1"); vai(p, "Compilazione"); area(p, "crescita")
-    assert "Applicabile alle organizzazioni di fascia 1–2" in p.inner_text("main") and "benchmark di settore" in p.inner_text("main")
+    assert "Applicabile alle organizzazioni di fascia 1–2" in p.inner_text("main") and "media di settore" in p.inner_text("main")
     vai(p, "Organizzazione"); p.click("text=Fascia 3"); vai(p, "Compilazione"); area(p, "crescita")
     assert "Applicabile alle organizzazioni di fascia 3–4" in p.inner_text("main") and "biennio precedente" in p.inner_text("main")
 
@@ -361,21 +363,21 @@ def test_ge4_ge5_punti_proporzionali_al_tasso_e_scelta_tracciata(pagina):
     assert "Scelta interpretativa dello strumento" in p.inner_text("main")
     p.fill("#p-ge4", "90")
     assert p.input_value("#v-ge4") == "No"                        # non al 100%
-    assert p.inner_text("#punti-ge4") == "Tasso 90% → 9.0 punti su 10"
-    p.select_option("#v-ge4", "Sì"); assert p.input_value("#p-ge4") == "100" and "10.0 punti su 10" in p.inner_text("#punti-ge4")
+    assert p.inner_text("#punti-ge4") == "Tasso 90% → l'indicatore conta per il 90% del suo valore"
+    p.select_option("#v-ge4", "Sì"); assert p.input_value("#p-ge4") == "100" and "conta per il 100% del suo valore" in p.inner_text("#punti-ge4")
     p.select_option("#v-ge4", "N/V"); assert p.input_value("#p-ge4") == ""
     p.fill("#p-ge4", "90")
     box = "details.mt-2:has(#c-ge5-giorni_fruiti)"
     p.locator(box + " > summary").click()
     p.fill("#c-ge5-giorni_fruiti", "4"); p.fill("#c-ge5-giorni_legge", "10"); p.locator(box + " button").click()
-    assert p.input_value("#v-ge5") == "No" and p.input_value("#p-ge5") == "40.0" and "4.0 punti su 10" in p.inner_text("#punti-ge5")
+    assert p.input_value("#v-ge5") == "No" and p.input_value("#p-ge5") == "40.0" and "conta per il 40% del suo valore" in p.inner_text("#punti-ge5")
     for kid in ("ge1", "ge2", "ge3"): p.select_option(f"#v-{kid}", "Sì")
     vai(p, "Dashboard")
     assert "Punteggio complessivo: 18.6%" in p.inner_text("main")   # 20 × (80 + 9 + 4) / 100 = 18,6
     vai(p, "Report")
     corpo = p.inner_text("main")
-    assert "90% dei punti (9.0 su 10)" in corpo and "40% dei punti (4.0 su 10)" in corpo
-    assert "Scelte interpretative" in corpo and "Punti proporzionali al tasso per ge4 e ge5" in corpo
+    assert "90% del valore dell'indicatore" in corpo and "40% del valore dell'indicatore" in corpo
+    assert "Scelte interpretative" in corpo and "Punti proporzionali al tasso per i due indicatori sul congedo di paternità" in corpo
     assert "Riferimento: Prospetto 8, indicatori 4 e 5" in corpo and "non verificate con UNI" in corpo
     assert "obbligo di rendicontare" not in corpo               # C2 e C7 valgono solo per le fasce 1 e 2
     assert not p.errori
@@ -439,5 +441,77 @@ def test_g5_quota_di_legge_facoltativa_con_esempio_normativo_e_soglia_nel_rappor
     vai(p, "Report")
     corpo = p.inner_text("main")
     assert "Soglia: soglia applicata 40%" in corpo and "Quota prevista dalla normativa applicabile" in corpo
-    assert "Requisito normativo di g5: il maggiore tra la quota di legge indicata e 1/3" in corpo
+    assert "Organi di amministrazione e controllo: il maggiore tra la quota di legge indicata e 1/3" in corpo
     assert not p.errori
+
+
+def test_compilazione_senza_pesi_punti_e_tipologia(pagina):
+    """La scheda di compilazione non mostra il peso dell'area, i punti dell'indicatore né qualitativo/quantitativo."""
+    p = pagina
+    vai(p, "Compilazione")
+    for _ in range(2):                                                 # prima e seconda area
+        corpo = p.inner_text("main")
+        assert not re.search(r"\bpeso\b|\d+ punti\b|qualitativ|quantitativ|Che cosa significa", corpo), corpo[:400]
+        p.get_by_role("button", name=re.compile("Area successiva")).click()
+    vai(p, "Dashboard")
+    assert "Contributo" in p.inner_text("main")                        # il peso conta nel punteggio e resta nel pannello
+
+
+def test_dati_organizzazione_senza_settore_libero_e_rapporto_con_ateco(pagina):
+    p = pagina
+    assert p.locator("#settore").count() == 0
+    p.select_option("#ateco", "J")
+    vai(p, "Report")
+    assert "settore: " in p.inner_text("main") and "(ATECO J)" in p.inner_text("main")
+
+
+def test_presentazione_alla_prima_visita(pagina_iniziale):
+    p = pagina_iniziale
+    assert p.inner_text("h1") == "Autovalutazione sulla parità di genere"
+    logo = p.locator("main img.logo")
+    assert logo.count() == 1 and len(logo.get_attribute("alt")) > 10
+    assert p.evaluate("document.querySelector('main img.logo').naturalWidth") > 0          # si carica davvero
+    assert p.evaluate("getComputedStyle(document.body).backgroundColor") in ("rgb(255, 255, 255)", "rgba(0, 0, 0, 0)")  # contesto bianco
+    corpo = p.inner_text("main")
+    assert "soglia del 60%" in corpo and "Come funziona" in corpo and "non sostituisce" in corpo and "informativa sulla privacy" in corpo
+    assert all(nome in corpo for nome in NOMI_AREE.values())                      # le sei aree, dal catalogo
+    prassi = p.get_by_role("link", name="testo della UNI/PdR 125:2022 (PDF, si apre in una nuova scheda)")
+    assert prassi.get_attribute("href") == "https://www.pariopportunita.gov.it/media/2208/prassi-di-riferimento-unipdr-125-2022.pdf"
+    assert prassi.get_attribute("target") == "_blank" and "noopener" in prassi.get_attribute("rel")
+    p.get_by_role("button", name="Inizia dai dati dell'organizzazione").click()
+    p.wait_for_selector("#nome")
+    assert p.evaluate("document.activeElement.id") == "titolo-vista" and p.inner_text("h1") == "Dati dell'organizzazione"
+
+
+def test_chi_ha_gia_lavorato_riparte_dai_dati(pagina, url):
+    p = pagina
+    p.fill("#nome", "Ente di prova")
+    p.reload(); p.wait_for_selector("h1")
+    assert p.inner_text("h1") == "Dati dell'organizzazione" and p.input_value("#nome") == "Ente di prova"
+    vai(p, "Presentazione"); assert p.inner_text("h1") == "Autovalutazione sulla parità di genere"      # resta raggiungibile dalla scheda
+
+
+def test_link_alla_prassi_dove_si_citano_i_prospetti(pagina):
+    p = pagina
+    vai(p, "Compilazione")
+    assert p.get_by_role("link", name="testo della UNI/PdR 125:2022 (PDF").count() == 1
+
+
+def test_nome_file_esportato_minuscolo_senza_spazi_e_con_marca_temporale(pagina):
+    p = pagina
+    p.fill("#nome", "Città di Udine — Settore 1/2"); p.fill("#anno", "2025")
+    vai(p, "Salva / carica")
+    with p.expect_download() as d:
+        p.click("text=Scarica il file dei dati")
+    assert re.fullmatch(r"uni-pdr-125-citta-di-udine-settore-1-2-2025-\d{14}\.json", d.value.suggested_filename), d.value.suggested_filename
+
+
+def test_nome_proposto_per_il_pdf_e_lo_stesso_e_poi_il_titolo_torna(pagina):
+    p = pagina
+    p.fill("#nome", "ARPA FVG"); p.fill("#anno", "2025")
+    vai(p, "Report")
+    prima = p.title()
+    p.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+    assert re.fullmatch(r"uni-pdr-125-arpa-fvg-2025-\d{14}", p.title()), p.title()
+    p.evaluate("window.dispatchEvent(new Event('afterprint'))")
+    assert p.title() == prima

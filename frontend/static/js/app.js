@@ -5,17 +5,20 @@ import { confrontaAnni } from "./confronto.js";
 import { benchmarkAteco, notaEquivalente, trovaAteco } from "./catalogo.js";
 import { distribuzioneValutazioni, puntiRadar } from "./grafici.js";
 import { statoIniziale, creaExport, validaImport } from "./stato.js";
+import { nomeFile } from "./nomefile.js";
 
 const CHIAVE = "uni-pdr-125-kpi:stato";
-const VISTE = { org: "Dati dell'organizzazione", comp: "Compila gli indicatori", dash: "Il tuo punteggio", conf: "Confronto tra anni", rep: "Rapporto stampabile", dati: "Salva e riprendi" };
+const VISTE = { intro: "Presentazione", org: "Dati dell'organizzazione", comp: "Compila gli indicatori", dash: "Il tuo punteggio", conf: "Confronto tra anni", rep: "Rapporto stampabile", dati: "Salva e riprendi" };
 const SPRITE = "static/vendor/bootstrap-italia/svg/sprites.svg";
+// Testo ufficiale della prassi, distribuito gratuitamente da UNI e pubblicato dal Dipartimento per le pari opportunità.
+const URL_PRASSI = "https://www.pariopportunita.gov.it/media/2208/prassi-di-riferimento-unipdr-125-2022.pdf";
 const ETICHETTA = { "N/V": "Non valutato" };
 const lab = (x) => ETICHETTA[x] ?? x;
 const TESTO_VALUTAZIONE = "Sì: l'indicatore è raggiunto (presente). No: non è raggiunto. Non valutato: non l'hai ancora compilato. La norma non prevede valutazioni intermedie.";
 const TESTO_NOTE = "Scrivi i fatti, i documenti o i dati che dimostrano la tua valutazione (ad esempio: «verbale del CdA del 12 marzo»). Il testo compare nel rapporto stampabile.";
 let annoRif = null, areaAttiva = null;
 const SIMBOLO = { su: ["it-arrow-up", "migliorato"], giu: ["it-arrow-down", "peggiorato"], uguale: ["it-arrow-right", "invariato"], nd: [null, "non confrontabile"] };
-let catalogo, stato, vista = "org", messaggio = null;
+let catalogo, stato, vista = "intro", messaggio = null;
 
 const el = (tag, attrs = {}, ...figli) => {
   const e = document.createElement(tag);
@@ -45,6 +48,8 @@ function aiuto(id, testo, nome) {
 }
 const titoloAiuto = (titolo, id, testo, nome = titolo) => { const [b, box] = aiuto(id, testo, nome); return [el("div", { class: "small fw-bold mt-2" }, titolo, b), box]; };
 
+const linkPrassi = () => el("a", { href: URL_PRASSI, target: "_blank", rel: "noopener" }, "testo della UNI/PdR 125:2022 (PDF, si apre in una nuova scheda)");
+
 function salva() { try { localStorage.setItem(CHIAVE, JSON.stringify(stato)); } catch { /* storage non disponibile */ } }
 function ripristina() {
   try {
@@ -61,6 +66,31 @@ function renderTabs() {
       "aria-current": id === vista ? "page" : false, "data-foco": `scheda-${id}`, onclick: () => { vista = id; messaggio = null; render({ titolo: true }); } }, nome))));
 }
 
+function vistaIntro() {
+  const soglia = catalogo.scoring.sogliaCertificazione;
+  const inizia = () => { vista = "org"; messaggio = null; render({ titolo: true }); };
+  return el("section", {},
+    el("img", { class: "logo mb-3", src: "static/img/logo.png", alt: "Logo dello strumento: i simboli femminile e maschile uniti dal segno di uguale", width: 260, height: 147 }),
+    el("h1", { class: "h3" }, "Autovalutazione sulla parità di genere"),
+    el("p", { class: "lead" }, "Scopri a che punto è la tua organizzazione rispetto agli indicatori della prassi di riferimento UNI/PdR 125:2022 sulla parità di genere."),
+    el("p", {}, `Rispondi agli indicatori, area per area, e ottieni subito un punteggio da confrontare con la soglia del ${soglia}% prevista per la certificazione. Non serve registrarsi e non si invia nulla a nessuno.`),
+    el("h2", { class: "h4 mt-4" }, "Come funziona"),
+    el("ol", {},
+      el("li", {}, el("strong", {}, "Descrivi l'organizzazione. "), "Nome, anno e dimensione (fascia): la fascia decide quali indicatori ti vengono richiesti."),
+      el("li", {}, el("strong", {}, "Compila gli indicatori. "), "Per ognuno scegli Sì o No e, se vuoi, annota le evidenze. Per gli indicatori con dei numeri c'è un calcolatore."),
+      el("li", {}, el("strong", {}, "Guarda il punteggio. "), "Il risultato complessivo e quello di ogni area, con gli indicatori ancora da compilare."),
+      el("li", {}, el("strong", {}, "Salva, confronta, stampa. "), "Scarica i dati per riprendere il lavoro, confronta più anni e stampa il rapporto.")),
+    el("p", {}, "Gli indicatori sono raggruppati in sei aree:"),
+    el("ul", { class: "list-unstyled" }, catalogo.aree.map((a) => el("li", { class: "mb-1" }, icona(a.iconaSvg, "icon icon-sm me-2"), a.nome))),
+    el("h2", { class: "h4 mt-4" }, "Che cosa è, e che cosa non è"),
+    el("p", {}, "È uno strumento di autovalutazione, utile per preparare la certificazione, che però non sostituisce: la certificazione la rilascia solo un organismo accreditato. Dove la prassi lascia margini di interpretazione lo strumento fa delle scelte, elencate nel rapporto: non sono state verificate con UNI."),
+    el("h2", { class: "h4 mt-4" }, "I tuoi dati"),
+    el("p", {}, "Restano nel tuo browser, sul tuo dispositivo. Per i dettagli leggi l'", el("a", { href: "informativa-privacy.html" }, "informativa sulla privacy"), "."),
+    el("h2", { class: "h4 mt-4" }, "La prassi di riferimento"),
+    el("p", {}, "I riferimenti a prospetti e paragrafi (per esempio «Prospetto 8») sono quelli della prassi, che è gratuita: ", linkPrassi(), "."),
+    el("button", { class: "btn btn-primary mt-2", type: "button", onclick: inizia }, "Inizia dai dati dell'organizzazione"));
+}
+
 function vistaOrg() {
   const a = stato.azienda;
   const scegli = (id) => { a.fascia = id; salva(); render(); };
@@ -71,18 +101,18 @@ function vistaOrg() {
     const ids = catalogo.cluster.map((c) => c.id), nuovo = ids[(ids.indexOf(id) + passo + ids.length) % ids.length];
     scegli(nuovo); document.querySelector(`[data-foco="fascia-${nuovo}"]`)?.focus();
   };
-  const [bAteco, boxAteco] = aiuto("ateco", "Classificazione ATECO del Prospetto 2 della UNI/PdR 125:2022. Serve a precompilare, nei calcolatori di oc4, oc6 e oc7, la media di settore delle donne dirigenti (valori di esempio del Prospetto B.1, anno 2017).", "settore ATECO");
+  const [bAteco, boxAteco] = aiuto("ateco", "Classificazione ATECO del Prospetto 2 della UNI/PdR 125:2022. Serve a precompilare, nei calcolatori sulle donne dirigenti, in prima linea e con delega su budget, la media di settore delle donne dirigenti (valori di esempio del Prospetto B.1, anno 2017).", "settore ATECO");
   const [bFascia, boxFascia] = aiuto("fascia", "Scegli la fascia in base al numero di addetti indicato in ogni scheda: determina quali indicatori ti vengono richiesti.", "fascia dimensionale");
   const campo = (id, etichetta, tipo, chiave, aiutoTesto) => {
     const [pulsante, riquadro] = aiuto(id, aiutoTesto, etichetta);
-    return el("div", { class: "col-md-4 mb-3" },
+    return el("div", { class: "col-md-6 mb-3" },
       el("div", { class: "d-flex align-items-center" }, el("label", { for: id, class: "form-label mb-0" }, etichetta), pulsante), riquadro,
       el("input", { id, type: tipo, class: "form-control", value: a[chiave],
         oninput: (e) => { a[chiave] = tipo === "number" ? Number(e.target.value) : e.target.value; if (chiave === "anno") azzeraAnnoPrecedente(); salva(); } }));
   };
   return el("section", {},
     el("h1", { class: "h3" }, "Dati dell'organizzazione"),
-    el("div", { class: "row" }, campo("nome", "Nome", "text", "nome", "Nome dell'organizzazione che compila l'autovalutazione. Compare nel rapporto stampabile."), campo("settore", "Settore", "text", "settore", "Settore di attività dell'organizzazione, in testo libero. Compare nel rapporto stampabile."), campo("anno", "Anno", "number", "anno", "Anno a cui si riferiscono i dati che inserisci. Serve per salvarlo nello storico e per il confronto tra anni.")),
+    el("div", { class: "row" }, campo("nome", "Nome", "text", "nome", "Nome dell'organizzazione che compila l'autovalutazione. Compare nel rapporto stampabile."), campo("anno", "Anno", "number", "anno", "Anno a cui si riferiscono i dati che inserisci. Serve per salvarlo nello storico e per il confronto tra anni.")),
     el("div", { class: "row" }, el("div", { class: "col-md-12 mb-3" },
       el("div", { class: "d-flex align-items-center" }, el("label", { for: "ateco", class: "form-label mb-0" }, "Settore ATECO"), bAteco), boxAteco,
       el("select", { id: "ateco", class: "form-select", onchange: (e) => { a.ateco = e.target.value; salva(); } },
@@ -111,8 +141,8 @@ const progressivo = (k) => k.punteggio === "proporzionale";
 const percentuale = (q) => `${Math.round(q * 1000) / 10}%`;
 function riepilogoProgressivo(k, v) {
   const q = quotaRaggiunta(k, v);
-  return q === null ? "Indica il tasso raggiunto o scegli la valutazione per vedere i punti."
-    : `Tasso ${percentuale(q)} → ${(k.punti * q).toFixed(1)} punti su ${k.punti}`;
+  return q === null ? "Indica il tasso raggiunto o scegli la valutazione."
+    : `Tasso ${percentuale(q)} → l'indicatore conta per il ${percentuale(q)} del suo valore`;
 }
 function aggiornaProgressivo(k, v, riallineaCampo = true) {   // false se la modifica viene dal campo stesso (non lo riscrive mentre si digita)
   const t = document.getElementById(`p-${k.id}`), o = document.getElementById(`punti-${k.id}`);
@@ -186,10 +216,10 @@ function bloccoIndicatore(k) {
   const v = stato.kpi_values[k.id];
   return el("div", { class: "kpi" },
     el("label", { for: `v-${k.id}`, class: "fw-bold d-block" }, k.testo),
-    el("div", { class: "small text-muted" }, `${k.tipo} · ${k.punti} punti` + (k.soglia ? ` · soglia: ${k.soglia}` : "")),
+    k.soglia ? el("div", { class: "small text-muted" }, `Soglia: ${k.soglia}`) : null,
     notaEquivalente(catalogo, k) ? el("div", { class: "small mt-1" }, icona("it-info-circle", "icon icon-sm icon-primary me-1"), notaEquivalente(catalogo, k)) : null,
     el("div", { class: "row mt-2" },
-      el("div", { class: "col-lg-6 mb-3" }, el("div", { class: "small fw-bold" }, "Che cosa significa"), el("p", { class: "mb-1" }, k.descrizione),
+      el("div", { class: "col-lg-6 mb-3" }, el("p", { class: "mb-1" }, k.descrizione),
         k.tipo === "quantitativo" && k.misurazione ? el("p", { class: "small mb-1" }, el("strong", {}, "Come si misura: "), k.misurazione) : null,
         k.nota ? el("p", { class: "small mb-1" }, el("strong", {}, "Nota della norma: "), k.nota) : null,
         k.fonte && k.fonte !== "Interna" ? el("p", { class: "small mb-1" }, el("strong", {}, "Fonte dei dati: "), k.fonte) : null,
@@ -247,12 +277,12 @@ function vistaComp() {
     ? el("button", { class: "btn btn-primary", type: "button", onclick: () => apriArea(aree[i + 1].id) }, `Area successiva: ${aree[i + 1].nome}`, icona("it-chevron-right", "icon icon-sm icon-white ms-1"))
     : el("button", { class: "btn btn-primary", type: "button", onclick: () => { vista = "dash"; render({ titolo: true }); } }, "Vedi il punteggio");
   return el("section", {}, el("h1", { class: "h3" }, `Compila gli indicatori — fascia ${fascia}`),
-    el("p", { class: "text-muted" }, "Per ogni indicatore (KPI) scegli la valutazione e, se vuoi, annota le evidenze. Il punteggio si aggiorna da solo."),
+    el("p", { class: "text-muted" }, "Per ogni indicatore scegli la valutazione e, se vuoi, annota le evidenze. Il punteggio si aggiorna da solo. I riferimenti a prospetti e paragrafi sono quelli del ", linkPrassi(), "."),
     el("div", { class: "comp" },
       el("nav", { "aria-label": "Aree di compilazione", class: "no-print" }, renderNav()),
       el("div", {},
         el("p", { class: "text-muted mb-1", id: "conteggio", "aria-live": "polite" }, conteggio()),
-        el("h2", { id: "titolo-area", tabindex: "-1", class: "h4" }, icona(area.iconaSvg, "icon me-2"), `${area.nome} (peso ${area.peso}%)`),
+        el("h2", { id: "titolo-area", tabindex: "-1", class: "h4" }, icona(area.iconaSvg, "icon me-2"), area.nome),
         el("p", { class: "text-muted" }, area.descrizione),
         area.kpi.filter((k) => kpiApplicabile(k, fascia)).map(bloccoIndicatore),
         el("div", { class: "d-flex justify-content-between flex-wrap gap-2 mt-4 no-print" }, indietro, avanti))));
@@ -338,25 +368,25 @@ function scelteReport(fascia) {
   if (!scelte.length) return null;
   return el("div", { class: "mb-4", id: "scelte-interpretative" },
     el("h2", { class: "h5" }, "Scelte interpretative"),
-    el("p", { class: "small" }, "Dove la norma è ambigua o non dice come procedere, il punteggio si basa su queste letture dello strumento, non verificate con UNI:"),
+    el("p", { class: "small" }, "Dove la norma è ambigua o non dice come procedere, il punteggio si basa su queste letture dello strumento, non verificate con UNI (riferimenti: ", linkPrassi(), "):"),
     el("ul", { class: "small" }, scelte.map((s) => el("li", { class: "mb-2" }, el("strong", {}, `${s.titolo}. `), s.testo,
       el("span", { class: "d-block text-muted" }, `Riferimento: ${s.riferimento}`)))));
 }
 
 function vistaRep() {
-  const a = stato.azienda, fascia = a.fascia, cl = catalogo.cluster.find((c) => c.id === fascia);
+  const a = stato.azienda, fascia = a.fascia, cl = catalogo.cluster.find((c) => c.id === fascia), ateco = trovaAteco(catalogo, a.ateco);
   const { scoreGlobale, areeDetails } = calcolaScoreGlobale(catalogo, stato.kpi_values, fascia);
   const soglia = catalogo.scoring.sogliaCertificazione;
   return el("section", {},
     el("h1", { class: "h3" }, "Rapporto di autovalutazione UNI/PdR 125:2022"),
-    el("p", {}, `${a.nome || "—"} · ${a.settore || "—"}${a.ateco ? ` (ATECO ${a.ateco})` : ""} · anno ${a.anno} · fascia ${fascia} (${cl.nome}, ${cl.range})`),
+    el("p", {}, `${a.nome || "—"}${ateco ? ` · settore: ${ateco.etichetta} (ATECO ${a.ateco})` : ""} · anno ${a.anno} · fascia ${fascia} (${cl.nome}, ${cl.range})`),
     el("p", { class: "fw-bold" }, `Punteggio complessivo: ${scoreGlobale.toFixed(1)}% — soglia del ${soglia}% ${certificabile(catalogo, scoreGlobale) ? "raggiunta" : "non raggiunta"}`),
     areeDetails.filter((x) => x.totale > 0).map((area) => el("div", { class: "mb-4" },
       el("h2", { class: "h5" }, icona(area.iconaSvg, "icon me-1"), ` ${area.nome} — ${area.score.toFixed(1)}% (${area.completati}/${area.totale} indicatori compilati)`),
       tabella(["Indicatore", "Valutazione"], area.kpi.filter((k) => kpiApplicabile(k, fascia)).map((k) => {
         const v = stato.kpi_values[k.id];
         const q = progressivo(k) ? quotaRaggiunta(k, v) : null;
-        return [[el("div", {}, k.testo), ...dettagliReport(k, v)], q === null ? lab(v.valore) : `${percentuale(q)} dei punti (${(k.punti * q).toFixed(1)} su ${k.punti})`];
+        return [[el("div", {}, k.testo), ...dettagliReport(k, v)], q === null ? lab(v.valore) : `${percentuale(q)} del valore dell'indicatore`];
       })))),
     scelteReport(fascia),
     el("p", { class: "small text-muted" }, `Generato il ${new Date().toLocaleDateString("it-IT")}. Autovalutazione: non sostituisce la certificazione rilasciata da un organismo accreditato.`),
@@ -412,7 +442,7 @@ function vistaConf() {
 function vistaDati() {
   const scarica = () => {
     const blob = new Blob([JSON.stringify(creaExport(catalogo, stato), null, 2)], { type: "application/json" });
-    const a = el("a", { href: URL.createObjectURL(blob), download: `uni-pdr-125_${stato.azienda.nome || "org"}_${stato.azienda.anno}.json` });
+    const a = el("a", { href: URL.createObjectURL(blob), download: nomeFile(stato.azienda, new Date(), "json") });
     a.click(); URL.revokeObjectURL(a.href);
   };
   const carica = async (e) => {
@@ -439,11 +469,16 @@ function vistaDati() {
 const chiaveFoco = () => { const a = document.activeElement; return a && a !== document.body ? (a.id || a.dataset?.foco || null) : null; };
 const ripristinaFoco = (k) => { if (k) (document.getElementById(k) ?? document.querySelector(`[data-foco="${CSS.escape(k)}"]`))?.focus(); };
 
+// Il browser propone come nome del PDF il titolo della pagina: durante la stampa diventa lo stesso nome file dell'esportazione.
+let titoloPagina = null;
+window.addEventListener("beforeprint", () => { titoloPagina = document.title; document.title = nomeFile(stato?.azienda); });
+window.addEventListener("afterprint", () => { if (titoloPagina !== null) { document.title = titoloPagina; titoloPagina = null; } });
+
 function render({ titolo = false } = {}) {
   const k = chiaveFoco();
   renderTabs();
   const main = document.getElementById("main");
-  main.replaceChildren({ org: vistaOrg, comp: vistaComp, dash: vistaDash, conf: vistaConf, rep: vistaRep, dati: vistaDati }[vista]());
+  main.replaceChildren({ intro: vistaIntro, org: vistaOrg, comp: vistaComp, dash: vistaDash, conf: vistaConf, rep: vistaRep, dati: vistaDati }[vista]());
   const h1 = main.querySelector("h1");
   if (h1) { h1.tabIndex = -1; h1.id = "titolo-vista"; }
   document.title = `${VISTE[vista]} — Strumento di autovalutazione UNI/PdR 125:2022`;
@@ -452,7 +487,9 @@ function render({ titolo = false } = {}) {
 
 try {
   catalogo = await (await fetch("static/data/kpi-catalog.json")).json();
-  stato = ripristina() ?? statoIniziale(catalogo);
+  const salvato = ripristina();
+  stato = salvato ?? statoIniziale(catalogo);
+  vista = salvato ? "org" : "intro";            // chi ha già lavorato riparte dai dati; chi arriva per la prima volta vede la presentazione
   render();
 } catch (e) {
   document.getElementById("main").textContent = "Impossibile caricare il catalogo. Se apri il file direttamente, avvia un server locale: python -m http.server -d frontend";

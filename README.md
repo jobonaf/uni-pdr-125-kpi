@@ -21,6 +21,7 @@ Il punteggio calcolato da questa applicazione non sostituisce in alcun modo il g
 
 ## Funzionalità principali
 
+- **Presentazione** iniziale: a che cosa serve lo strumento, come funziona e che cosa non è
 - **Compilazione guidata degli indicatori** per fascia dimensionale (1–4), area per area
 - **Verifica automatica** degli indicatori da rendicontare («necessari») per fascia
 - **Calcolo del punteggio complessivo ponderato** (soglia per la certificazione: 60%)
@@ -58,9 +59,9 @@ Il punteggio calcolato da questa applicazione non sostituisce in alcun modo il g
 ├── src/                         # catalogo e implementazione di riferimento in Python
 │   ├── data/kpi_catalog.py      # AREE, CLUSTER, calcolatori, parametri di scoring
 │   └── logic/                   # scoring, calcolatori, utilità del catalogo
-├── scripts/                     # esportazione del catalogo JSON e delle fixture di test
+├── scripts/                     # esportazione del catalogo JSON, fixture di test, screenshot e logo
 ├── tests/                       # test Python (logica, catalogo, documentazione) ed end-to-end (tests/e2e)
-├── docs/                        # documentazione tecnica
+├── docs/                        # documentazione tecnica (docs/logo: logo a 1024 px per publiccode.yml)
 ├── .github/workflows/ci.yml     # test e pubblicazione su GitHub Pages
 ├── environment.yml · requirements.txt · requirements-dev.txt
 └── AUTHORS.md · CHANGELOG.md · CONTRIBUTING.md · LICENSE · README.md · publiccode.yml
@@ -95,6 +96,7 @@ pip install -r requirements-dev.txt
 ```
 
 Dopo ogni modifica a `src/data/kpi_catalog.py` rigenerare il catalogo del frontend: `python scripts/export_catalog.py`.
+Gli screenshot in `docs/screenshots/` si rifanno con `python scripts/genera_screenshot.py` (serve Chromium). Prima di un rilascio si segue la checklist in [CONTRIBUTING.md](CONTRIBUTING.md#rilascio).
 
 ## Test
 
@@ -108,12 +110,12 @@ I test end-to-end e di accessibilità (`tests/e2e/`, Chromium + axe-core) richie
 
 ## Come si usa
 
-1. In **Dati dell'organizzazione** inserire nome, settore, anno e settore ATECO (precompila la media di settore di alcuni calcolatori), e scegliere la fascia dimensionale (1–4, in base al numero di addetti)
+1. Alla prima visita si apre la **Presentazione**, con una guida in quattro passi; poi in **Dati dell'organizzazione** inserire nome, anno e settore ATECO (precompila la media di settore di alcuni calcolatori), e scegliere la fascia dimensionale (1–4, in base al numero di addetti)
 2. In **Compila gli indicatori** passare area per area (sono 6) scegliendo per ogni indicatore tra `Sì`, `No` e `Non valutato` (come nella norma, senza valutazioni intermedie); tutti i 13 indicatori quantitativi hanno un calcolatore che assegna «Sì» o «No»
 3. In **Il tuo punteggio** verificare il punteggio complessivo (deve essere ≥ 60% per accedere alla certificazione), il radar, il dettaglio per area e gli indicatori ancora da compilare
 4. In **Confronto tra anni** salvare l'annualità e confrontarla con quelle precedenti
 5. In **Rapporto stampabile** stampare o salvare in PDF con la funzione di stampa del browser (Ctrl+P / Cmd+P)
-6. In **Salva e riprendi** scaricare il file dei dati per conservarlo e riaprirlo in un'altra sessione
+6. In **Salva e riprendi** scaricare il file dei dati per conservarlo e riaprirlo in un'altra sessione (il nome ha la forma `uni-pdr-125-organizzazione-anno-AAAAMMGGhhmmss.json`, così le versioni non si sovrascrivono)
 
 ## Accessibilità
 
@@ -121,7 +123,7 @@ Lo strumento è sviluppato con attenzione alle **Linee Guida AGID sull'accessibi
 
 L'interfaccia usa il Design System .italia (Bootstrap Italia). A ogni modifica la CI esegue una scansione automatica WCAG 2.1 AA (axe-core) su tutte le viste, oltre a controlli su dimensione del testo, navigazione da tastiera e responsività. Questi controlli coprono solo una parte dei requisiti: la dichiarazione di accessibilità sarà pubblicata dopo una verifica manuale con lettori di schermo, per la quale c'è una lista di controllo in [`docs/verifica-accessibilita.md`](docs/verifica-accessibilita.md).
 
-Per segnalare problemi di accessibilità: <https://github.com/jobonaf/uni-pdr-125-kpi/issues>
+Per segnalare problemi di accessibilità: scrivere a jobonaf@proton.me oppure aprire una segnalazione su <https://github.com/jobonaf/uni-pdr-125-kpi/issues>
 
 ## Licenza
 
@@ -143,6 +145,7 @@ Le contribuzioni sono benvenute! Per maggiori dettagli, si prega di consultare [
 
 Per segnalare bug, suggerimenti o domande:
 
+- **Email**: jobonaf@proton.me
 - **GitHub Issues**: <https://github.com/jobonaf/uni-pdr-125-kpi/issues>
 
 ---

@@ -21,6 +21,7 @@ def test_link_informativa_nel_footer_di_ogni_vista(pagina, vista):
     assert pagina.locator("footer").get_by_role("link", name="Informativa sulla privacy").count() == 1
     assert pagina.locator("footer").get_by_role("link", name="EUPL-1.2").count() == 1
     assert "Versione" in pagina.inner_text("footer")
+    assert pagina.locator("footer a[href='mailto:jobonaf@proton.me']").count() == 1
 
 
 def test_dal_footer_si_apre_l_informativa_e_si_torna_allo_strumento(pagina):

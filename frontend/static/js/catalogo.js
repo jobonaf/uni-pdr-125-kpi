@@ -16,8 +16,8 @@ export function formattaFasce(fasce) {
 export function notaEquivalente(catalogo, kpi) {
   const altro = kpi.equivalente ? trovaKpi(catalogo, kpi.equivalente) : null;
   if (!altro) return null;
-  const confronto = Math.min(...altro.fasceRichieste) >= 3 ? "benchmark di settore" : "confronto sul biennio precedente";
-  return `Applicabile alle organizzazioni di fascia ${formattaFasce(kpi.fasceRichieste)} — per fascia ${formattaFasce(altro.fasceRichieste)} vedi l'indicatore equivalente con ${confronto}`;
+  const confronto = Math.min(...altro.fasceRichieste) >= 3 ? "confronto con la media di settore" : "confronto con il biennio precedente";
+  return `Applicabile alle organizzazioni di fascia ${formattaFasce(kpi.fasceRichieste)} — per fascia ${formattaFasce(altro.fasceRichieste)} vedi l'indicatore equivalente (${confronto})`;
 }
 
 /** Voce ATECO (Prospetto 2) con l'id dato (ad esempio "J" o "B-E"), o null. */
