@@ -5,6 +5,7 @@ import { confrontaAnni } from "./confronto.js";
 import { benchmarkAteco, notaEquivalente, trovaAteco } from "./catalogo.js";
 import { distribuzioneValutazioni, puntiRadar } from "./grafici.js";
 import { statoIniziale, creaExport, validaImport } from "./stato.js";
+import { nomeFile } from "./nomefile.js";
 
 const CHIAVE = "uni-pdr-125-kpi:stato";
 const VISTE = { intro: "Presentazione", org: "Dati dell'organizzazione", comp: "Compila gli indicatori", dash: "Il tuo punteggio", conf: "Confronto tra anni", rep: "Rapporto stampabile", dati: "Salva e riprendi" };
@@ -440,7 +441,7 @@ function vistaConf() {
 function vistaDati() {
   const scarica = () => {
     const blob = new Blob([JSON.stringify(creaExport(catalogo, stato), null, 2)], { type: "application/json" });
-    const a = el("a", { href: URL.createObjectURL(blob), download: `uni-pdr-125_${stato.azienda.nome || "org"}_${stato.azienda.anno}.json` });
+    const a = el("a", { href: URL.createObjectURL(blob), download: nomeFile(stato.azienda, new Date(), "json") });
     a.click(); URL.revokeObjectURL(a.href);
   };
   const carica = async (e) => {
@@ -466,6 +467,11 @@ function vistaDati() {
 // altre azioni nella stessa vista → si ripristina il controllo che aveva il focus (id o data-foco).
 const chiaveFoco = () => { const a = document.activeElement; return a && a !== document.body ? (a.id || a.dataset?.foco || null) : null; };
 const ripristinaFoco = (k) => { if (k) (document.getElementById(k) ?? document.querySelector(`[data-foco="${CSS.escape(k)}"]`))?.focus(); };
+
+// Il browser propone come nome del PDF il titolo della pagina: durante la stampa diventa lo stesso nome file dell'esportazione.
+let titoloPagina = null;
+window.addEventListener("beforeprint", () => { titoloPagina = document.title; document.title = nomeFile(stato?.azienda); });
+window.addEventListener("afterprint", () => { if (titoloPagina !== null) { document.title = titoloPagina; titoloPagina = null; } });
 
 function render({ titolo = false } = {}) {
   const k = chiaveFoco();

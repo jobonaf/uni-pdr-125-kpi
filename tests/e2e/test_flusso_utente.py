@@ -491,3 +491,23 @@ def test_link_alla_prassi_dove_si_citano_i_prospetti(pagina):
     p = pagina
     vai(p, "Compilazione")
     assert p.get_by_role("link", name="testo della UNI/PdR 125:2022 (PDF").count() == 1
+
+
+def test_nome_file_esportato_minuscolo_senza_spazi_e_con_marca_temporale(pagina):
+    p = pagina
+    p.fill("#nome", "Città di Udine — Settore 1/2"); p.fill("#anno", "2025")
+    vai(p, "Salva / carica")
+    with p.expect_download() as d:
+        p.click("text=Scarica il file dei dati")
+    assert re.fullmatch(r"uni-pdr-125-citta-di-udine-settore-1-2-2025-\d{14}\.json", d.value.suggested_filename), d.value.suggested_filename
+
+
+def test_nome_proposto_per_il_pdf_e_lo_stesso_e_poi_il_titolo_torna(pagina):
+    p = pagina
+    p.fill("#nome", "ARPA FVG"); p.fill("#anno", "2025")
+    vai(p, "Report")
+    prima = p.title()
+    p.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+    assert re.fullmatch(r"uni-pdr-125-arpa-fvg-2025-\d{14}", p.title()), p.title()
+    p.evaluate("window.dispatchEvent(new Event('afterprint'))")
+    assert p.title() == prima

@@ -113,7 +113,7 @@ I test end-to-end e di accessibilità (`tests/e2e/`, Chromium + axe-core) richie
 3. In **Il tuo punteggio** verificare il punteggio complessivo (deve essere ≥ 60% per accedere alla certificazione), il radar, il dettaglio per area e gli indicatori ancora da compilare
 4. In **Confronto tra anni** salvare l'annualità e confrontarla con quelle precedenti
 5. In **Rapporto stampabile** stampare o salvare in PDF con la funzione di stampa del browser (Ctrl+P / Cmd+P)
-6. In **Salva e riprendi** scaricare il file dei dati per conservarlo e riaprirlo in un'altra sessione
+6. In **Salva e riprendi** scaricare il file dei dati per conservarlo e riaprirlo in un'altra sessione (il nome ha la forma `uni-pdr-125-organizzazione-anno-AAAAMMGGhhmmss.json`, così le versioni non si sovrascrivono)
 
 ## Accessibilità
 

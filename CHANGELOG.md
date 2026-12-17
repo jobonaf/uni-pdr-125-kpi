@@ -35,6 +35,12 @@ e il progetto adotta il [Versionamento Semantico](https://semver.org/lang/it/).
 - L'area «Processi HR» si chiama «Gestione del personale» nell'interfaccia (il nome della norma resta nel catalogo)
 - Screenshot rigenerati, con quello della presentazione
 
+### Modificato (nomi dei file)
+
+- Il file dei dati si chiama ora `uni-pdr-125-<organizzazione>-<anno>-<AAAAMMGGhhmmss>.json`: minuscolo, senza spazi né caratteri speciali (accenti e simboli tolti), con data e ora per non sovrascrivere versioni diverse. Senza nome dell'organizzazione compare `org`
+- Il nome che il browser propone per il PDF del rapporto è lo stesso (senza estensione): il titolo della pagina cambia solo durante la stampa
+- Nuovo modulo `frontend/static/js/nomefile.js` con test
+
 ### Modificato (documentazione allineata allo stato attuale)
 
 - `README.md`: titolo «Strumento di autovalutazione UNI/PdR 125:2022» (come il sito), terminologia dell'interfaccia («indicatori», «punteggio», «rapporto stampabile») al posto di KPI/score/dashboard, struttura del repository con `informativa-privacy.html` e `LICENSE`, link all'informativa e alla licenza, versione e data in fondo corrette (erano 0.2.0 e 2026-04-20)
