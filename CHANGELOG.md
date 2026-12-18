@@ -13,7 +13,7 @@ Allineamento alle Linee guida di design per i siti internet e i servizi digitali
 
 ### Aggiunto
 
-- **Presentazione** come prima scheda: a che cosa serve lo strumento, come funziona in quattro passi, le sei aree, che cosa non è (non sostituisce la certificazione), dove restano i dati. Si apre alla prima visita; chi ha già dati salvati riparte da «Dati dell'organizzazione» e la presentazione resta raggiungibile dalla scheda
+- **Presentazione** come prima scheda: a che cosa serve lo strumento, come funziona in quattro passi, le sei aree, che cosa non è (non sostituisce la certificazione), dove restano i dati. È sempre la pagina iniziale del sito; se ci sono già dati salvati il pulsante diventa «Continua dai dati dell'organizzazione»
 - Link al testo della prassi UNI/PdR 125:2022 (PDF gratuito pubblicato dal Dipartimento per le pari opportunità) nella presentazione, nella scheda di compilazione e nelle scelte interpretative del rapporto, dove compaiono riferimenti a prospetti e paragrafi
 - **Informativa sulla privacy** (`frontend/informativa-privacy.html`), linkata dal footer di ogni pagina (4.2): dati solo nel browser, nessun cookie né analisi, hosting su GitHub Pages, segnalazioni su GitHub
 - **File `LICENSE`** con il testo della EUPL-1.2 e **link alla licenza** nel footer (4.7)
@@ -27,6 +27,7 @@ Allineamento alle Linee guida di design per i siti internet e i servizi digitali
 
 ### Modificato
 
+- «Confronto tra anni»: l'etichetta «Anno di riferimento» sta ora sopra la tendina, su una riga propria; su schermi stretti o medi finiva accanto al pulsante «Salva l'anno…» e lontana dalla tendina
 - Scheda di compilazione: tolti il peso percentuale dell'area, i punti di ogni indicatore, la distinzione qualitativo/quantitativo e il titoletto «Che cosa significa»; resta la soglia, se l'indicatore ne ha una. Per i due indicatori sul congedo di paternità il tasso raggiunto è espresso come quota del valore dell'indicatore, senza punti. Il peso delle aree resta nel pannello del punteggio, dove serve a capire il risultato
 - «Dati dell'organizzazione»: tolto il campo libero «Settore» (resta il settore ATECO, che precompila le medie di settore); il rapporto mostra il settore ATECO scelto. Il campo `settore` resta nel file di salvataggio, così i file esistenti si aprono come prima
 - Equità Remunerativa ha l'icona della carta di pagamento al posto della spunta, che si confondeva con quella di «area completata»

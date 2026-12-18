@@ -14,9 +14,6 @@ e i bordi sfumati restano morbidi su qualsiasi sfondo, senza alone bianco né ru
 import pathlib
 import sys
 
-import numpy as np
-from PIL import Image
-
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MASTER = ROOT / "docs" / "logo" / "logo.png"
 SITO = ROOT / "frontend" / "static" / "img" / "logo.png"
@@ -25,6 +22,7 @@ MARGINE_SITO = 6             # px attorno al disegno nel file per il sito
 
 
 def tinte_piene(rgb, n=3, iterazioni=30):
+    import numpy as np
     px = rgb.reshape(-1, 3).astype(float)
     px = px[(255 - px).max(axis=1) > 150]                  # solo pixel ben saturi: interno delle forme
     centri = px[np.linspace(0, len(px) - 1, n).astype(int)]
@@ -35,6 +33,7 @@ def tinte_piene(rgb, n=3, iterazioni=30):
 
 
 def togli_sfondo(rgb):
+    import numpy as np
     tinte = tinte_piene(rgb)
     d = 255 - rgb.astype(float)                             # «quanto è lontano dal bianco», per canale
     migliore = None
@@ -54,7 +53,18 @@ def togli_sfondo(rgb):
 
 
 def main():
+    if len(sys.argv) != 2:
+        sys.exit("Uso: python scripts/prepara_logo.py ORIGINALE.jpg\n"
+                 "ORIGINALE è l'immagine di partenza con lo sfondo bianco (non è nel repository): "
+                 "i file in docs/logo e frontend/static/img sono già pronti e si rifanno solo se cambia il logo.")
     originale = pathlib.Path(sys.argv[1])
+    if not originale.is_file():
+        sys.exit(f"File non trovato: {originale}")
+    try:
+        import numpy as np
+        from PIL import Image
+    except ImportError:
+        sys.exit("Servono Pillow e NumPy: conda install pillow numpy   (oppure: pip install pillow numpy)")
     rgba, tinte = togli_sfondo(np.asarray(Image.open(originale).convert("RGB")))
     img = Image.fromarray(rgba, "RGBA")
     MASTER.parent.mkdir(parents=True, exist_ok=True); SITO.parent.mkdir(parents=True, exist_ok=True)

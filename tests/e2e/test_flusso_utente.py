@@ -2,6 +2,8 @@
 import re
 import json
 
+import pytest
+
 from .conftest import NOMI_AREE, area, tab, vai
 
 
@@ -49,7 +51,7 @@ def test_persistenza_tra_sessioni(contesto, url, browser):
     p.select_option("#v-c1", "Sì")
     p.close()
     p2 = contesto.new_page(); p2.goto(url); p2.wait_for_selector("h1")        # "nuova sessione", stesso browser
-    assert p2.input_value("#nome") == "Ente di prova"
+    vai(p2, "Organizzazione"); assert p2.input_value("#nome") == "Ente di prova"
     vai(p2, "Compilazione"); assert p2.input_value("#v-c1") == "Sì"
     altro = browser.new_context(); p3 = altro.new_page(); p3.goto(url); p3.wait_for_selector("h1")
     assert p3.inner_text("h1") == "Autovalutazione sulla parità di genere"      # prima visita: la presentazione
@@ -473,7 +475,7 @@ def test_presentazione_alla_prima_visita(pagina_iniziale):
     assert p.evaluate("document.querySelector('main img.logo').naturalWidth") > 0          # si carica davvero
     assert p.evaluate("getComputedStyle(document.body).backgroundColor") in ("rgb(255, 255, 255)", "rgba(0, 0, 0, 0)")  # contesto bianco
     corpo = p.inner_text("main")
-    assert "soglia del 60%" in corpo and "Come funziona" in corpo and "non sostituisce" in corpo and "informativa sulla privacy" in corpo
+    assert "soglia del 60%" in corpo and "Come funziona" in corpo and "non la sostituisce" in corpo and "informativa sulla privacy" in corpo
     assert all(nome in corpo for nome in NOMI_AREE.values())                      # le sei aree, dal catalogo
     prassi = p.get_by_role("link", name="testo della UNI/PdR 125:2022 (PDF, si apre in una nuova scheda)")
     assert prassi.get_attribute("href") == "https://www.pariopportunita.gov.it/media/2208/prassi-di-riferimento-unipdr-125-2022.pdf"
@@ -483,12 +485,26 @@ def test_presentazione_alla_prima_visita(pagina_iniziale):
     assert p.evaluate("document.activeElement.id") == "titolo-vista" and p.inner_text("h1") == "Dati dell'organizzazione"
 
 
-def test_chi_ha_gia_lavorato_riparte_dai_dati(pagina, url):
+def test_la_pagina_iniziale_e_sempre_la_presentazione(pagina):
     p = pagina
     p.fill("#nome", "Ente di prova")
     p.reload(); p.wait_for_selector("h1")
+    assert p.inner_text("h1") == "Autovalutazione sulla parità di genere"          # anche con dati già salvati
+    p.get_by_role("button", name="Continua dai dati dell'organizzazione").click()
+    p.wait_for_selector("#nome")
     assert p.inner_text("h1") == "Dati dell'organizzazione" and p.input_value("#nome") == "Ente di prova"
-    vai(p, "Presentazione"); assert p.inner_text("h1") == "Autovalutazione sulla parità di genere"      # resta raggiungibile dalla scheda
+
+
+@pytest.mark.parametrize("larghezza", [360, 768, 1280])
+def test_confronto_etichetta_anno_sopra_la_tendina_e_sotto_il_pulsante(browser, url, larghezza):
+    ctx = browser.new_context(viewport={"width": larghezza, "height": 900}); p = ctx.new_page()
+    p.goto(url); p.wait_for_selector("h1"); vai(p, "Confronto")
+    p.click("#salva-anno"); p.wait_for_selector("#rif")
+    pulsante, etichetta, tendina = (p.locator(s).bounding_box() for s in ("#salva-anno", "label[for=rif]", "#rif"))
+    assert etichetta["y"] >= pulsante["y"] + pulsante["height"] - 1                # non accanto al pulsante
+    assert 0 <= tendina["y"] - (etichetta["y"] + etichetta["height"]) < 16         # attaccata alla tendina
+    assert abs(etichetta["x"] - tendina["x"]) < 2                                  # allineate a sinistra
+    ctx.close()
 
 
 def test_link_alla_prassi_dove_si_citano_i_prospetti(pagina):

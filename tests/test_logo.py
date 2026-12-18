@@ -3,6 +3,8 @@
 import pathlib
 import re
 import struct
+import subprocess
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FRONTEND = ROOT / "frontend"
@@ -42,3 +44,10 @@ def test_il_logo_non_e_nell_intestazione_blu():
         html = (FRONTEND / nome).read_text(encoding="utf-8")
         intestazione = html[html.index("<header"):html.index("</header>")]
         assert "logo" not in intestazione.lower(), nome
+
+
+def test_script_logo_senza_argomenti_spiega_come_si_usa():
+    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "prepara_logo.py")], capture_output=True, text=True)
+    assert r.returncode != 0 and "Uso: python scripts/prepara_logo.py ORIGINALE.jpg" in r.stderr and "Traceback" not in r.stderr
+    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "prepara_logo.py"), "non-esiste.jpg"], capture_output=True, text=True)
+    assert r.returncode != 0 and "File non trovato" in r.stderr
